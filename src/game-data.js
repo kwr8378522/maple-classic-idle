@@ -105,7 +105,7 @@ window.MAPLE_DATA = (() => {
     {
       id: "4001344", jobTier: 1, name: "럭키 세븐", type: "active", elem: "star",
       maxLv: 20, basePow: 0.72, perLvPow: 0.042, hits: 2, targets: 1, cd: 0, snare: 0, mpCost: 10, priority: 20,
-      desc: "2007 표도의 상징! 표창 2개를 연속 투척합니다 (LUK 극대화 공식).",
+      desc: "표창 두 발을 빠르게 던집니다. 각 표창이 적에게 닿을 때 피해를 줍니다.",
     },
     {
       id: "4000000", jobTier: 1, name: "님블 바디", type: "passive", elem: "none",
@@ -182,7 +182,7 @@ window.MAPLE_DATA = (() => {
     {
       id: "4121003", jobTier: 4, name: "쇼다운", type: "active", elem: "star",
       maxLv: 30, basePow: 1.85, perLvPow: 0.11, hits: 1, targets: 6, cd: 4.0, snare: 0, mpCost: 34, priority: 82,
-      desc: "적 6마리를 도발해 광역 타격하고 보스 표창 드랍률·경험치를 높입니다 (+1%/Lv).",
+      desc: "적 6마리를 도발해 광역 타격하고 보스 표창 드롭률·경험치를 높입니다 (+1%/Lv).",
     },
     {
       id: "4121004", jobTier: 4, name: "닌자 앰부쉬", type: "active", elem: "ambush",
@@ -207,16 +207,16 @@ window.MAPLE_DATA = (() => {
   // Authentic 2007 Throwing Stars (Boss-drop farming progression!)
   const THROWING_STARS = [
     { id: "2070000", name: "수비 표창", att: 15, tier: "기본", sourceStage: null, dropRate: 0, desc: "1차 로그 전직 시 기본 지급되는 입문용 표창." },
-    { id: "2070001", name: "월비 표창", att: 17, tier: "일반", sourceStage: 0, dropRate: 0.40, desc: "초록버섯 보스 처치 시 40% 확률 드랍." },
-    { id: "2070002", name: "목비 표창", att: 19, tier: "일반", sourceStage: 1, dropRate: 0.36, desc: "우두머리 좀비버섯 처치 시 36% 확률 드랍." },
-    { id: "2070010", name: "고드름", att: 21, tier: "레어", sourceStage: 2, dropRate: 0.34, desc: "스텀피 보스 처치 시 34% 확률 드랍." },
-    { id: "2070003", name: "금비 표창", att: 22, tier: "레어", sourceStage: 3, dropRate: 0.30, desc: "대장 마스터 크로노스 처치 시 30% 확률 드랍." },
-    { id: "2070004", name: "토비 표창", att: 23, tier: "레어", sourceStage: 4, dropRate: 0.28, desc: "좀비머쉬맘 보스 처치 시 28% 확률 드랍." },
-    { id: "2070005", name: "뇌전 수리검", att: 25, tier: "영웅", sourceStage: 5, dropRate: 0.24, desc: "2007 국민 종결! 예티와 페페 처치 시 24% 드랍." },
-    { id: "2070006", name: "일비 표창", att: 27, tier: "영웅", sourceStage: 6, dropRate: 0.20, desc: "크림슨 발록 처치 시 20% 확률 드랍." },
-    { id: "2070007", name: "화비 표창", att: 28, tier: "전설", sourceStage: 7, dropRate: 0.18, desc: "그리프 보스 처치 시 18% 확률 드랍." },
-    { id: "2070016", name: "크리스탈 일비", att: 29, tier: "전설", sourceStage: 8, dropRate: 0.18, desc: "자쿰 처치 시 18% 확률 드랍." },
-    { id: "2070018", name: "밸런스드 퓨리", att: 31, tier: "신화", sourceStage: 8, dropRate: 0.10, desc: "2007 최강 표창! 자쿰 처치 시 10% 드랍." },
+    { id: "2070001", name: "월비 표창", att: 17, tier: "일반", sourceStage: 0, dropRate: 0.40, desc: "초록버섯 보스 처치 시 40% 확률 드롭." },
+    { id: "2070002", name: "목비 표창", att: 19, tier: "일반", sourceStage: 1, dropRate: 0.36, desc: "우두머리 좀비버섯 처치 시 36% 확률 드롭." },
+    { id: "2070010", name: "고드름", att: 21, tier: "레어", sourceStage: 2, dropRate: 0.34, desc: "스텀피 보스 처치 시 34% 확률 드롭." },
+    { id: "2070003", name: "금비 표창", att: 22, tier: "레어", sourceStage: 3, dropRate: 0.30, desc: "대장 마스터 크로노스 처치 시 30% 확률 드롭." },
+    { id: "2070004", name: "토비 표창", att: 23, tier: "레어", sourceStage: 4, dropRate: 0.28, desc: "좀비머쉬맘 보스 처치 시 28% 확률 드롭." },
+    { id: "2070005", name: "뇌전 수리검", att: 25, tier: "영웅", sourceStage: 5, dropRate: 0.24, desc: "2007 국민 종결! 예티와 페페 처치 시 24% 드롭." },
+    { id: "2070006", name: "일비 표창", att: 27, tier: "영웅", sourceStage: 6, dropRate: 0.20, desc: "크림슨 발록 처치 시 20% 확률 드롭." },
+    { id: "2070007", name: "화비 표창", att: 28, tier: "전설", sourceStage: 7, dropRate: 0.18, desc: "그리프 보스 처치 시 18% 확률 드롭." },
+    { id: "2070016", name: "크리스탈 일비", att: 29, tier: "전설", sourceStage: 8, dropRate: 0.18, desc: "자쿰 처치 시 18% 확률 드롭." },
+    { id: "2070018", name: "밸런스드 퓨리", att: 31, tier: "신화", sourceStage: 8, dropRate: 0.10, desc: "2007 최강 표창! 자쿰 처치 시 10% 드롭." },
   ];
 
   // Classic 2007 hunting grounds with real GMS v62 maps, mobs, EXACT levels, matching BGMs, and boss star drops
@@ -369,7 +369,7 @@ window.MAPLE_DATA = (() => {
     { key: "chrono", name: "시간의 모래시계", icon: "2000006", baseCost: 1, growth: 1.6, maxLv: 40, desc: "획득 경험치 +45% / Lv" },
     { key: "mapleLeaf", name: "황금 단풍잎", icon: "2000005", baseCost: 1, growth: 1.55, maxLv: 40, desc: "메소 획득량 +45% / Lv" },
     { key: "prodigy", name: "천재 암살자", icon: "4121000", baseCost: 2, growth: 1.8, maxLv: 25, desc: "환생 시작 Lv+2, 보너스 SP+2, 크리+2% / Lv" },
-    { key: "starSeeker", name: "표창 사냥꾼", icon: "2070018", baseCost: 2, growth: 1.75, maxLv: 20, desc: "보스 표창 드랍률 +12% / Lv & 공격력 +10%" },
+    { key: "starSeeker", name: "표창 사냥꾼", icon: "2070018", baseCost: 2, growth: 1.75, maxLv: 20, desc: "보스 표창 드롭률 +12% / Lv & 공격력 +10%" },
     { key: "memory", name: "나이트로드의 기억", icon: "4111002", baseCost: 2, growth: 1.75, maxLv: 25, desc: "장비 가격 -4% & 시작 메소↑ / Lv" },
   ];
 
