@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MapleClassicIdle — 2007 나이트로드 (표도)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+  <style>
+    /* 100% Pure Self-Contained Native CSS — Zero External CDN/Tailwind JIT! */
+    .hidden { display: none !important; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 640px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      color: inherit;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    button:disabled { cursor: default; opacity: 0.48; }
+    img { display: block; }
+
+    .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* App Shell — iframe-safe concrete min-heights (never collapses to 0px!) */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 640px;
+      background: #0f172a;
+      border-left: 1px solid rgba(148,163,184,0.22);
+      border-right: 1px solid rgba(148,163,184,0.22);
+    }
+
+    /* TOP PANE: Live Game */
+    .top-pane {
+      flex: 0 0 auto;
+      height: 330px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background: #1e3a5f;
+    }
+
+    .ms-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 6px;
+      padding: 4px 6px;
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #5da4e8 0%, #3474c4 48%, #21559c 52%, #2964b5 100%);
+      border-bottom: 2px solid #163766;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+      z-index: 20;
+    }
+    .stage-ctrl { display: flex; align-items: center; gap: 4px; min-width: 0; width: 100%; }
+    .stage-select-btn {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      min-width: 0;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(186,230,253,0.55);
+      background: rgba(15,34,62,0.78);
+    }
+    .stage-select-btn:active { background: rgba(15,34,62,0.95); }
+    .stage-title-line { display: flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; flex: 1 1 auto; }
+    .stage-name { font-weight: 800; color: #fde68a; font-size: 11px; }
+    .stage-lv-pill {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: rgba(251,191,36,0.22);
+      border: 1px solid rgba(251,191,36,0.55);
+      color: #fef3c7;
+      font-size: 9px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stage-sub { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #bae6fd; white-space: nowrap; flex-shrink: 0; }
+    .weak-tag {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: rgba(14,165,233,0.32);
+      color: #e0f2fe;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .nav-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #335c8e 0%, #17345b 100%);
+      border: 1px solid rgba(219,234,254,0.7);
+      color: #fef08a;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; flex-shrink: 0; }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill-meso { background: rgba(15,23,42,0.88); border: 1px solid rgba(251,191,36,0.65); color: #fcd34d; margin-right: auto; }
+    .pill-crystal { background: rgba(59,7,100,0.88); border: 1px solid rgba(192,132,252,0.65); color: #e9d5ff; }
+    .meso-icon { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .btn-dmg {
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ffb838 0%, #e07b10 100%);
+      border: 1px solid #ffe08a;
+      color: #1f1300;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .btn-icon {
+      width: 26px;
+      height: 24px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #1f3b5c 0%, #0f2136 100%);
+      border: 1px solid rgba(219,234,254,0.72);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Live Canvas Viewport — bright MapleStory sky/grass fallback (NEVER black!) */
+    .canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 175px;
+      width: 100%;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 68%, #65a30d 68%, #365314 100%);
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    /* Floating canvas overlays */
+    .boss-bar-wrap {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 420px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .boss-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef3c7;
+      text-shadow: 0 1px 3px #000;
+      padding: 0 4px 2px;
+    }
+    .boss-timer { color: #fecdd3; }
+    .btn-retreat {
+      pointer-events: auto;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(15,23,42,0.88);
+      border: 1px solid #fda4af;
+      color: #fecdd3;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .boss-ctrl-wrap {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-boss {
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+      border: 1px solid rgba(253,164,175,0.85);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+      white-space: nowrap;
+    }
+    .btn-boss.ready {
+      background: linear-gradient(180deg, #ffb838 0%, #ea580c 100%);
+      border-color: #fef08a;
+      color: #1c1000;
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+    .btn-boss-menu {
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: rgba(15,23,42,0.88);
+      border: 1px solid rgba(148,163,184,0.65);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      white-space: nowrap;
+    }
+    .btn-boss-menu.on {
+      background: rgba(5,150,105,0.92);
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+    .chaos-wrap {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .btn-chaos {
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(30,41,59,0.88);
+      color: #e2e8f0;
+    }
+    .btn-chaos.on {
+      background: rgba(126,34,206,0.92);
+      border-color: #d8b4fe;
+      color: #ffffff;
+    }
+
+    .bgm-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.86);
+      border: 1px solid rgba(251,191,36,0.72);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 800;
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+
+    .job-banner {
+      position: absolute;
+      top: 36px;
+      left: 8px;
+      z-index: 20;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      white-space: nowrap;
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(251,191,36,0.65); }
+      50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(251,191,36,0.95); }
+    }
+
+    /* Classic MapleStory Windows & Gauges */
+    .ms-window {
+      background: linear-gradient(180deg, rgba(24,42,66,0.96) 0%, rgba(15,27,43,0.98) 100%);
+      border: 2px solid #7ca5d1;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+      color: #f8fafc;
+    }
+    .dmg-win {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      bottom: 8px;
+      width: 256px;
+      max-width: calc(100% - 16px);
+      border-radius: 6px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .win-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: linear-gradient(180deg, #5da4e8 0%, #2d6ec2 48%, #1e4e94 52%, #2962b3 100%);
+      border-bottom: 1.5px solid #93c5fd;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+      flex: 0 0 auto;
+    }
+    .win-head-purple { background: rgba(88,28,135,0.95); border-bottom-color: rgba(192,132,252,0.5); }
+    .win-title { font-weight: 800; color: #fcd34d; font-size: 12px; }
+    .win-close {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: #be123c;
+      color: #ffffff;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-skin {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1e293b;
+      border: 1px solid rgba(125,211,252,0.45);
+      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .dw-stats {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(56,189,248,0.3);
+      background: rgba(2,6,23,0.42);
+      flex: 0 0 auto;
+    }
+    .dw-stat-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-weight: 700; }
+    .dw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 11px; }
+    .dw-kv { display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; }
+    .dw-last {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      padding-top: 4px;
+      margin-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .dw-log-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(15,23,42,0.6);
+      border-bottom: 1px solid rgba(56,189,248,0.22);
+      flex: 0 0 auto;
+    }
+    .dw-log {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+    }
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .log-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .log-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .tag-weak { padding: 0 3px; border-radius: 2px; background: rgba(6,182,212,0.3); color: #a5f3fc; font-size: 10px; font-weight: 800; }
+    .tag-cri { padding: 0 3px; border-radius: 2px; background: rgba(245,158,11,0.3); color: #fde68a; font-size: 10px; font-weight: 800; }
+
+    /* Classic 2007 MapleStory Silver-Metallic Bottom Status Bar (UI/StatusBar.img) */
+    .ms-statusbar {
+      flex: 0 0 auto;
+      padding: 5px 7px 6px;
+      background: linear-gradient(180deg, #eff8ff 0%, #dce7ef 22%, #b9c9d4 65%, #8da4b6 100%);
+      border-top: 2px solid #ffffff;
+      box-shadow: inset 0 1px 0 #ffffff, inset 0 -2px 0 #5b7285;
+      color: #0f172a;
+      z-index: 20;
+    }
+    .status-main { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .status-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+    .ms2007-identity { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .ms2007-lv-plate {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #4b5563 0%, #1e293b 48%, #0f172a 100%);
+      border: 1.5px solid #596c82;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.75), inset 0 1px 3px rgba(0,0,0,0.85);
+      flex-shrink: 0;
+    }
+    .ms2007-lv-tag {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 1px #000;
+    }
+    .lv-digits { display: inline-flex; align-items: center; gap: 1px; line-height: 1; }
+    .lv-digit { height: 13px; width: auto; display: inline-block; }
+    .lv-fallback { font-size: 12px; font-weight: 900; color: #fde047; text-shadow: 0 1px 1px #000; }
+    .ms2007-job-plate {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1.5px solid #64748b;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.65), inset 0 1px 2px rgba(0,0,0,0.6);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sp-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fde047;
+      flex-shrink: 0;
+    }
+    .rb-badge {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: rgba(147,51,234,0.9);
+      border: 1px solid rgba(216,180,254,0.75);
+      font-size: 9px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .ms2007-gauges {
+      background: #0d141c;
+      border: 1.5px solid #6b8094;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.7);
+      border-radius: 4px;
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ms2007-hpmp { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+    .ms2007-exp-row { width: 100%; }
+    .ms-gauge-bg {
+      background: #1a222c;
+      border: 1px solid #475569;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      height: 13px;
+    }
+    .ms-gauge-bg.exp { height: 14px; }
+    .ms-gauge-bg.boss { height: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.45); background: #0d141c; border-color: #596c82; border-radius: 3px; }
+    .ms-hp-fill { height: 100%; background: linear-gradient(180deg, #ff7a88 0%, #ee0000 50%, #a80000 100%); }
+    .ms-mp-fill { height: 100%; background: linear-gradient(180deg, #5ce1ff 0%, #0088ee 50%, #004ea8 100%); }
+    .ms-exp-fill { height: 100%; background: linear-gradient(180deg, #f4ff4d 0%, #c6ee00 52%, #7fa800 100%); }
+    .ms2007-exp-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(10% - 1px),
+        rgba(15,23,42,0.52) calc(10% - 1px),
+        rgba(15,23,42,0.52) 10%
+      );
+      background-size: 100% 100%;
+    }
+    .ms-boss-fill { height: 100%; background: linear-gradient(180deg, #ff9944 0%, #e11d48 60%, #881337 100%); }
+    .ms-rb-fill { height: 100%; background: linear-gradient(90deg, #a855f7 0%, #f59e0b 100%); }
+    .gauge-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #000, 0 0 2px #000, 1px 0 1px #000, -1px 0 1px #000;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .quickslots-desktop {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      padding: 4px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1.5px solid #64748b;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    .quickslots-mobile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid #596c82;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.55);
+    }
+    .qs-row { display: flex; align-items: center; gap: 4px; }
+    .quickslot {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #1b2836 0%, #0f1720 100%);
+      border: 1.5px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .quickslot.active-buff { border-color: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.55); }
+    .quickslot-cd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.68); pointer-events: none; }
+    .qs-key { position: absolute; top: 0; left: 2px; font-size: 9px; font-weight: 800; color: #fde68a; text-shadow: 0 1px 2px #000; }
+    .sp-chip { font-size: 11px; font-weight: 800; color: #fde047; flex-shrink: 0; }
+    .badge-violet { background: rgba(168,85,247,0.28); color: #e9d5ff; }
+    .stage-item-card { cursor: pointer; }
+    .stage-item-card.current { border-color: #fbbf24; background: #26354d; }
+    .stage-item-card.locked { opacity: 0.58; cursor: default; }
+
+    /* BOTTOM PANE: Authentic 2007 MapleStory UIWindow (Ice-Blue/Ivory + Folder Tabs) */
+    .bottom-pane {
+      flex: 1 1 auto;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #e8f0f8;
+      border-top: 2px solid #2b64ad;
+      color: #10243e;
+    }
+    .tab-strip {
+      display: flex;
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      min-height: 40px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      background: linear-gradient(180deg, #5298e0 0%, #2a68b8 55%, #1d5196 100%);
+      border-bottom: 2px solid #ffffff;
+      padding: 5px 6px 0;
+      gap: 3px;
+      align-items: flex-end;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1 0 auto;
+      min-width: 52px;
+      padding: 7px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #eef6ff;
+      background: linear-gradient(180deg, #7aa3cc 0%, #4b74a2 100%);
+      border: 1px solid #214570;
+      border-bottom: 0;
+      border-radius: 6px 6px 0 0;
+      position: relative;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: #123666;
+      background: linear-gradient(180deg, #ffffff 0%, #e8f0f8 100%);
+      border-color: #ffffff;
+      border-bottom: 0;
+      box-shadow: 0 -1px 4px rgba(15,23,42,0.18);
+    }
+    .notif-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 0 1.5px #ffffff;
+    }
+    .tab-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 10px 22px;
+      background: #e8f0f8;
+      color: #10243e;
+    }
+
+    /* Classic 2007 UIWindow Upgrade / Skill / Equip / Job / Rebirth Cards */
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 6px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f6fb 100%);
+      border: 1.5px solid #9db7d2;
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(20,45,80,0.1);
+      color: #10243e;
+    }
+    .item-card.equipped { border-color: #e07b10; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); }
+    .item-card.equipped-armor { border-color: #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); }
+    .item-card.ready { border-color: #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.3); }
+    .item-card.locked { opacity: 0.62; }
+    .card-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; }
+    .card-text { min-width: 0; flex: 1 1 auto; }
+    .card-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+    .card-title { font-weight: 800; font-size: 13px; color: #10243e; }
+    .card-sub { font-size: 11px; color: #4a627d; margin-top: 2px; line-height: 1.3; }
+    .lv-accent { font-size: 12px; font-weight: 800; color: #c25e00; flex-shrink: 0; }
+    .rb-accent { font-size: 11px; font-weight: 800; color: #7e22ce; flex-shrink: 0; }
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #c7d7e8 0%, #dfe9f4 100%);
+      border: 1.5px solid #7f9cb8;
+      box-shadow: inset 1px 1px 2px rgba(20,40,70,0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-box.purple { background: linear-gradient(180deg, #e9d5ff 0%, #f3e8ff 100%); border-color: #a855f7; }
+    .icon-box img { width: 28px; height: 28px; }
+    .npc-box {
+      width: 48px;
+      height: 54px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #c7d7e8 0%, #dfe9f4 100%);
+      border: 1.5px solid #7f9cb8;
+      box-shadow: inset 1px 1px 2px rgba(20,40,70,0.26);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .npc-box img { max-width: 100%; max-height: 100%; }
+
+    .badge { padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+    .badge-sky { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .badge-violet { background: #f3e8ff; color: #7e22ce; border: 1px solid #c084fc; }
+    .badge-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-rose { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+    .badge-gold { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+    .star-hero {
+      padding: 11px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #164e63 100%);
+      border: 1.5px solid #38bdf8;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: #f8fafc;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .qty-group { display: flex; align-items: center; gap: 4px; }
+    .qty-btn {
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #d5e2f0;
+      border: 1px solid #8eaac7;
+      color: #1d3a5f;
+    }
+    .qty-btn.active { background: #f59e0b; border-color: #d97706; color: #1c1000; }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #ffb838 0%, #e07b10 100%);
+      border: 1px solid #ffe08a;
+      color: #1f1300;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      box-shadow: 0 2px 0 #803c00, inset 0 1px 0 rgba(255,255,255,0.45);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-blue {
+      background: linear-gradient(180deg, #4b8fe2 0%, #2457a3 100%);
+      border: 1px solid #96c5ff;
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11px;
+      box-shadow: 0 2px 0 #122d57;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-purple {
+      background: linear-gradient(180deg, #9d5cf6 0%, #6328bd 100%);
+      border: 1px solid #d4b8ff;
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      box-shadow: 0 2px 0 #37136f;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-muted {
+      background: linear-gradient(180deg, #7188a3 0%, #4e647d 100%);
+      border: 1px solid #3c5068;
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-emerald {
+      background: #059669;
+      border: 1px solid #6ee7b7;
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .btn-danger {
+      background: #9f1239;
+      border: 1px solid #fda4af;
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .info-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #dce7f3;
+      border: 1.5px solid #94b0cd;
+      color: #10243e;
+      font-size: 12px;
+    }
+    .hint-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #fff8db;
+      border: 1.5px solid #eab308;
+      color: #78350f;
+      font-size: 12px;
+      text-align: center;
+    }
+    .sec-title { font-size: 12px; font-weight: 800; color: #1b4d8f; padding: 2px 2px 3px; border-bottom: 1px solid #c1d4e8; }
+    .sec-title.sky { color: #0369a1; }
+    .sec-title.purple { color: #6b21a8; }
+    .rb-hero {
+      padding: 12px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(88,28,135,0.92) 0%, #1e1b4b 100%);
+      border: 1.5px solid rgba(192,132,252,0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #f8fafc;
+    }
+    .full-btn { width: 100%; padding: 10px; font-size: 13px; text-align: center; }
+    .card-actions-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .card-actions-row { display: flex; align-items: center; gap: 4px; }
+    .btn-reset-scroll {
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .btn-reset-scroll.armed {
+      background: #be123c;
+      border-color: #fda4af;
+      color: #ffffff;
+    }
+    .btn-reset-scroll:disabled { opacity: 0.52; }
+    .rb-preview-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(15,23,42,0.58);
+      border: 1px solid rgba(192,132,252,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #e9d5ff;
+    }
+    .rb-preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+
+    /* Dark-friendly card overrides inside floating .ms-window modals */
+    .ms-window .item-card {
+      background: #1e293b;
+      border-color: rgba(148,163,184,0.35);
+      color: #f8fafc;
+      box-shadow: none;
+    }
+    .ms-window .card-title { color: #f8fafc; }
+    .ms-window .card-sub { color: #cbd5e1; }
+    .ms-window .stage-item-card .card-title-row { flex-wrap: wrap; }
+    .ms-window .stage-item-card.current { border-color: #fbbf24; background: #26354d; }
+    .ms-window .stage-item-card.locked { opacity: 0.78; }
+    .ms-window .badge-sky { background: rgba(14,165,233,0.25); color: #7dd3fc; border-color: rgba(125,211,252,0.4); }
+    .ms-window .badge-amber { background: rgba(245,158,11,0.28); color: #fde68a; border-color: rgba(251,191,36,0.5); }
+    .ms-window .info-bar { background: rgba(15,23,42,0.75); border-color: rgba(148,163,184,0.35); color: #f8fafc; }
+    .btn-amber:disabled, .btn-blue:disabled, .btn-purple:disabled {
+      background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+      border-color: #cbd5e1;
+      color: #f8fafc;
+      box-shadow: none;
+      opacity: 0.88;
+    }
+    .auto-boss-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: rgba(15,23,42,0.78);
+      border: 1px solid rgba(125,211,252,0.35);
+      font-size: 11px;
+      color: #e0f2fe;
+    }
+    .btn-toggle-auto {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #334155;
+      border: 1px solid rgba(148,163,184,0.5);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .btn-toggle-auto.on {
+      background: #059669;
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-card { width: 100%; max-width: 380px; border-radius: 8px; overflow: hidden; }
+    .modal-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+    .npc-dialog {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      background: rgba(2,6,23,0.55);
+      border: 1px solid rgba(56,189,248,0.35);
+    }
+    .npc-dialog-img {
+      width: 64px;
+      height: 78px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid rgba(125,211,252,0.35);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .npc-dialog-img img { max-width: 100%; max-height: 100%; }
+    .modal-req {
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(8,47,73,0.65);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: #e0f2fe;
+      line-height: 1.5;
+    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .save-textarea {
+      width: 100%;
+      border-radius: 6px;
+      background: #020617;
+      border: 1px solid rgba(56,189,248,0.45);
+      color: #e0f2fe;
+      font-family: monospace;
+      font-size: 11px;
+      padding: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .rb-summary {
+      padding: 10px;
+      border-radius: 6px;
+      background: rgba(59,7,100,0.75);
+      border: 1px solid rgba(192,132,252,0.45);
+      text-align: center;
+    }
+    .rb-gain { font-size: 24px; font-weight: 900; color: #fcd34d; margin: 2px 0; }
+    .rb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; line-height: 1.5; }
+    .rb-col-red { padding: 8px; border-radius: 6px; background: rgba(136,19,55,0.38); border: 1px solid rgba(251,113,133,0.35); }
+    .rb-col-green { padding: 8px; border-radius: 6px; background: rgba(6,78,59,0.38); border: 1px solid rgba(52,211,153,0.35); }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(251,191,36,0.75);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 640px) {
+      .ms-topbar { flex-wrap: nowrap; padding: 6px 8px; }
+      .stage-ctrl { width: auto; flex: 1 1 auto; }
+      .top-right { width: auto; }
+      .pill-meso { margin-right: 0; }
+      .toast { font-size: 12px; }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .quickslots-desktop { display: flex; }
+      .quickslots-mobile { display: none; }
+      .top-pane { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ==================== TOP PANE: LIVE GAME ==================== -->
+    <section class="top-pane" id="topPane" aria-label="게임 화면">
+      <header class="ms-topbar">
+        <div class="stage-ctrl">
+          <button id="btnPrevStage" class="nav-btn" title="이전 사냥터">◀</button>
+          <button id="stageSelectBtn" class="stage-select-btn" title="사냥터 목록 보기">
+            <div class="stage-title-line">
+              <span id="stageName" class="stage-name truncate">헤네시스 사냥터 I</span>
+              <span id="stageRecLv" class="stage-lv-pill tabular">Lv.1~15</span>
+            </div>
+            <div class="stage-sub tabular">
+              <span id="stageProgress">0/10</span>
+              <span id="stageWeakness" class="weak-tag hidden"></span>
+              <span style="color:#93c5fd;font-size:9px;">▾ 맵</span>
+            </div>
+          </button>
+          <button id="btnNextStage" class="nav-btn" title="다음 사냥터">▶</button>
+        </div>
+
+        <div class="top-right">
+          <div class="pill pill-meso tabular" title="메소">
+            <img id="hudMesoIcon" class="meso-icon pixelated" alt="메소" />
+            <span id="hudMeso">0</span>
+          </div>
+          <div class="pill pill-crystal tabular" title="환생의 결정">
+            <span>✦</span>
+            <span id="hudCrystals">0</span>
+          </div>
+          <button id="btnToggleDmgWin" class="btn-dmg" title="데미지 창 열기/닫기">데미지</button>
+          <button id="btnBgm" class="btn-icon" title="배경음 (BGM)">🎵</button>
+          <button id="btnSound" class="btn-icon" title="효과음 (SFX)">🔊</button>
+          <button id="btnSaveModal" class="btn-icon" title="저장/백업">💾</button>
+        </div>
+      </header>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="bossBarWrap" class="boss-bar-wrap hidden">
+          <div class="boss-bar-head">
+            <span id="bossName" class="truncate">초록버섯</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="bossTimer" class="boss-timer tabular">30.0s</span>
+              <button id="btnRetreatBoss" class="btn-retreat">포기</button>
+            </div>
+          </div>
+          <div class="ms-gauge-bg boss">
+            <div id="bossHpFill" class="ms-boss-fill" style="width:100%"></div>
+            <div id="bossHpText" class="gauge-label tabular"></div>
+          </div>
+        </div>
+
+        <div id="bossCtrlWrap" class="boss-ctrl-wrap hidden">
+          <button id="btnChallengeBoss" class="btn-boss">⚔ 보스 바로 도전</button>
+          <button id="btnBossMenu" class="btn-boss-menu" title="보스 목록 및 자동 진입 설정">목록·자동</button>
+        </div>
+
+        <div class="chaos-wrap">
+          <button id="bgmHintPill" class="bgm-pill">🎵 탭하여 메이플 BGM 켜기</button>
+          <button id="btnChaosToggle" class="btn-chaos hidden"></button>
+        </div>
+
+        <button id="jobReadyBanner" class="job-banner btn-amber hidden">⚡ 전직 가능! 클릭하여 도전</button>
+
+        <!-- Classic 2007 Floating Damage & Stat Window -->
+        <aside id="damageWindow" class="ms-window dmg-win hidden">
+          <div class="win-head">
+            <span class="win-title">⚔ 데미지 창 (2007)</span>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button id="btnDmgSkinToggle" class="btn-skin" title="데미지 스킨 변경">기본</button>
+              <button id="btnCloseDmgWin" class="win-close">×</button>
+            </div>
+          </div>
+          <div class="dw-stats tabular">
+            <div class="dw-stat-top">
+              <span style="color:#bae6fd;">스탯 공격력</span>
+              <span id="dwStatRange" style="color:#fde68a;">0 ~ 0</span>
+            </div>
+            <div class="dw-grid">
+              <div class="dw-kv"><span style="color:#cbd5e1;">실시간 DPS</span><span id="dwDps" style="color:#6ee7b7;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#cbd5e1;">최고 타격</span><span id="dwMaxDmg" style="color:#fda4af;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#cbd5e1;">공격력(ATT)</span><span id="dwATT" style="color:#bae6fd;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#cbd5e1;">LUK / DEX</span><span id="dwLukDex" style="font-weight:800;">0/0</span></div>
+              <div class="dw-kv"><span style="color:#cbd5e1;">크리</span><span id="dwCrit" style="color:#fde047;font-weight:800;">0%</span></div>
+              <div class="dw-kv"><span style="color:#cbd5e1;">총 처치</span><span id="dwKills" style="font-weight:800;">0</span></div>
+            </div>
+            <div class="dw-last">
+              <span style="color:#cbd5e1;">장착 표창</span>
+              <span id="dwStar" class="truncate" style="color:#fcd34d;font-weight:800;max-width:135px;">-</span>
+            </div>
+            <div class="dw-last">
+              <span style="color:#cbd5e1;">최근 스킬</span>
+              <span id="dwLastSkill" class="truncate" style="color:#a5f3fc;font-weight:800;max-width:135px;">-</span>
+            </div>
+          </div>
+          <div class="dw-log-head">
+            <span>실시간 타격 로그</span>
+            <button id="btnClearLog" style="font-size:11px;color:#cbd5e1;">초기화</button>
+          </div>
+          <div id="dwHitLog" class="dw-log tabular"></div>
+        </aside>
+      </div>
+
+      <!-- Classic 2007 MapleStory Silver-Metallic Bottom Status Bar -->
+      <footer class="ms-statusbar">
+        <div class="status-main">
+          <div class="status-left">
+            <div class="ms2007-identity">
+              <div class="ms2007-lv-plate" title="레벨">
+                <span class="ms2007-lv-tag">LV.</span>
+                <span id="hudLvDigits" class="lv-digits"></span>
+                <span id="hudLv" class="hidden">1</span>
+              </div>
+              <div class="ms2007-job-plate">
+                <span id="hudJob" class="truncate">초보자</span>
+                <span id="hudRebirthBadge" class="rb-badge tabular hidden"></span>
+                <span id="hudSpInline" class="sp-badge tabular">SP 0</span>
+              </div>
+            </div>
+            <div class="ms2007-gauges">
+              <div class="ms2007-hpmp">
+                <div class="ms-gauge-bg">
+                  <div id="hudHpFill" class="ms-hp-fill" style="width:100%"></div>
+                  <div id="hudHpText" class="gauge-label tabular">HP 0/0</div>
+                </div>
+                <div class="ms-gauge-bg">
+                  <div id="hudMpFill" class="ms-mp-fill" style="width:100%"></div>
+                  <div id="hudMpText" class="gauge-label tabular">MP 0/0</div>
+                </div>
+              </div>
+              <div class="ms2007-exp-row">
+                <div class="ms-gauge-bg exp">
+                  <div id="hudExpFill" class="ms-exp-fill" style="width:0%"></div>
+                  <div id="hudExpTicks" class="ms2007-exp-ticks"></div>
+                  <div id="hudExpText" class="gauge-label tabular">EXP 0 [0.00%]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="quickslots" class="quickslots-desktop"></div>
+        </div>
+        <div id="quickslotsMobile" class="quickslots-mobile"></div>
+      </footer>
+    </section>
+
+    <!-- ==================== BOTTOM PANE: UPGRADES / SKILLS / EQUIP / JOB / REBIRTH ==================== -->
+    <section class="bottom-pane" aria-label="육성 및 업그레이드 창">
+      <nav class="tab-strip" role="tablist">
+        <button class="tab-btn active" data-tab="stats" role="tab">스탯</button>
+        <button class="tab-btn" data-tab="skills" role="tab">스킬<span id="dotSkills" class="notif-dot hidden"></span></button>
+        <button class="tab-btn" data-tab="stars" role="tab">표창<span id="dotStars" class="notif-dot hidden"></span></button>
+        <button class="tab-btn" data-tab="equip" role="tab">장비<span id="dotEquip" class="notif-dot hidden"></span></button>
+        <button class="tab-btn" data-tab="job" role="tab">전직<span id="dotJob" class="notif-dot hidden"></span></button>
+        <button class="tab-btn" data-tab="rebirth" role="tab">환생<span id="dotRebirth" class="notif-dot hidden"></span></button>
+      </nav>
+      <div id="tabBody" class="tab-body"></div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: STAGE SELECTOR (2007 WORLD MAP) ==================== -->
+  <div id="stageModal" class="modal-backdrop hidden">
+    <div class="ms-window modal-card">
+      <div class="win-head">
+        <span class="win-title">🗺 사냥터 선택 (2007 실게임 레벨대)</span>
+        <button id="btnCloseStageModal" class="win-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11px;color:#bae6fd;">보스 처치 및 적정 레벨 달성 시 다음 사냥터가 개방됩니다.</div>
+        <div id="stageListBody" class="stack-sm" style="max-height:58vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BOSS ENTRY SELECTOR ==================== -->
+  <div id="bossModal" class="modal-backdrop hidden">
+    <div class="ms-window modal-card" style="max-height:86vh;display:flex;flex-direction:column;">
+      <div class="win-head">
+        <span class="win-title">⚔ 보스 선택 · 자동 설정</span>
+        <button id="btnCloseBossModal" class="win-close">×</button>
+      </div>
+      <div class="modal-body" style="min-height:0;">
+        <button id="btnDirectBossNow" class="btn-amber full-btn" style="padding:8px;font-size:12px;">⚔ 현재 맵 보스 바로 도전</button>
+        <div class="auto-boss-row">
+          <span>사냥 10/10 도달 시 보스 자동 진입</span>
+          <button id="btnToggleAutoBoss" class="btn-toggle-auto">자동 보스: OFF</button>
+        </div>
+        <div id="bossListBody" class="stack-sm" style="min-height:160px;max-height:46vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: JOB ADVANCEMENT ==================== -->
+  <div id="jobModal" class="modal-backdrop hidden">
+    <div class="ms-window modal-card">
+      <div class="win-head">
+        <span id="jobModalTitle" class="win-title">전직 의뢰</span>
+        <button id="btnCloseJobModal" class="win-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="npc-dialog">
+          <div class="npc-dialog-img"><img id="jobModalNpcImg" class="pixelated" alt="전직관 NPC" /></div>
+          <div style="min-width:0;">
+            <div id="jobModalNpcName" style="font-weight:800;color:#fcd34d;font-size:14px;">하인즈</div>
+            <div id="jobModalLocation" style="font-size:11px;color:#bae6fd;margin-bottom:4px;">엘리니아 · 마법도서관</div>
+            <div id="jobModalDesc" style="font-size:12px;color:#f1f5f9;line-height:1.45;white-space:pre-line;"></div>
+          </div>
+        </div>
+        <div id="jobModalReqBox" class="modal-req"></div>
+        <div class="modal-actions">
+          <button id="btnJobCancel" class="btn-muted" style="padding:10px;">나중에</button>
+          <button id="btnJobAction" class="btn-amber" style="padding:10px;">전직 시험 도전!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REBIRTH CONFIRM ==================== -->
+  <div id="rebirthModal" class="modal-backdrop hidden">
+    <div class="ms-window modal-card">
+      <div class="win-head win-head-purple">
+        <span class="win-title" style="color:#e9d5ff;">✦ 환생의 제단</span>
+        <button id="btnCloseRebirthModal" class="win-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:#f1f5f9;line-height:1.45;">
+          현재까지의 성장 상태(레벨·전직·사냥터·스탯 강화·장비 작)를 정산해 <strong style="color:#d8b4fe;">환생의 결정</strong>과 <strong style="color:#fde68a;">차등 영구 효과</strong>를 얻고, <strong>Lv.1 초보자</strong>부터 새 여정을 시작합니다.
+        </p>
+        <div class="rb-summary">
+          <div style="color:#e9d5ff;">획득 예정 환생의 결정</div>
+          <div id="rbModalGain" class="rb-gain tabular">+0</div>
+          <div id="rbModalInfo" class="tabular" style="color:#d8b4fe;font-size:11px;"></div>
+          <div id="rbModalEffects" class="tabular" style="color:#fde68a;font-size:11px;font-weight:800;margin-top:4px;"></div>
+        </div>
+        <div class="rb-cols">
+          <div class="rb-col-red"><div style="font-weight:800;color:#fda4af;margin-bottom:2px;">초기화 항목</div>• 레벨 / 직업 / EXP<br>• 메소 / 일반 강화<br>• 스킬 레벨 / 사냥터<br>• 일반 장비 착용</div>
+          <div class="rb-col-green"><div style="font-weight:800;color:#6ee7b7;margin-bottom:2px;">영구 유지 항목</div>• 환생 횟수 &amp; 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 누적 처치 기록<br>• 누적 영구 환생 효과</div>
+        </div>
+        <div class="modal-actions">
+          <button id="btnRbCancel" class="btn-muted" style="padding:10px;">취소</button>
+          <button id="btnRbConfirm" class="btn-purple" style="padding:10px;">환생 실행!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SAVE / BACKUP ==================== -->
+  <div id="saveModal" class="modal-backdrop hidden">
+    <div class="ms-window modal-card">
+      <div class="win-head">
+        <span class="win-title">💾 저장 / 파일·코드 백업</span>
+        <button id="btnCloseSaveModal" class="win-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="saveStatus" style="color:#6ee7b7;font-weight:800;">브라우저 캐시 자동 저장 활성화 (10초 주기)</div>
+        <p style="margin:0;color:#e2e8f0;line-height:1.4;">플레이 상태는 브라우저 캐시(<code>localStorage</code>)에 자동 저장되며, 화면 전환·종료 시에도 즉시 저장됩니다. 기기 이동·백업용으로 <strong>.json 파일 저장</strong> 또는 <strong>세이브 코드</strong>를 사용하세요.</p>
+        <div class="modal-actions">
+          <button id="btnDownloadSave" class="btn-amber" style="padding:9px;font-size:11px;">📥 파일로 저장 (.json)</button>
+          <button id="btnUploadSave" class="btn-emerald" style="padding:9px;font-size:11px;">📂 파일 불러오기</button>
+        </div>
+        <input id="saveFileInput" type="file" accept=".json,application/json" class="hidden" />
+        <textarea id="saveCodeBox" rows="3" class="save-textarea" placeholder="세이브 코드가 여기에 표시됩니다..."></textarea>
+        <div class="modal-actions">
+          <button id="btnManualSave" class="btn-blue" style="padding:9px;font-size:11px;">지금 저장</button>
+          <button id="btnExportSave" class="btn-blue" style="padding:9px;font-size:11px;">코드 내보내기/복사</button>
+          <button id="btnImportSave" class="btn-emerald" style="padding:9px;font-size:11px;">코드 불러오기</button>
+          <button id="btnResetGame" class="btn-danger" style="padding:9px;font-size:11px;">처음부터 초기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ASSETS_PLACEHOLDER -->
+  <!-- GAME_DATA_PLACEHOLDER -->
+  <!-- GAME_ENGINE_PLACEHOLDER -->
+</body>
+</html>
+<!-- BUILD_STAMP: pending -->
