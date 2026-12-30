@@ -4,9 +4,9 @@ window.MAPLE_RULES = (() => {
   const data = window.MAPLE_DATA;
   // Keep n/c keys for pre-0.4 ordinary/chaos saves. Timed clears are run-local.
   const difficulties = [
-    {id:"n", name:"EASY", unlock:0, hp:1, boss:1, loot:1, drop:1, crystals:0},
-    {id:"c", name:"NORMAL", unlock:1, hp:2.5, boss:3, loot:2, drop:1.3, crystals:30},
-    {id:"h", name:"HARD", unlock:5, hp:8, boss:10, loot:5, drop:1.8, crystals:100}
+    {id:"n", name:"EASY", unlock:0, hp:1, boss:1, loot:1, exp:1, meso:1.35, drop:1, gear:.15, crystals:0, purpose:"빠른 성장 · 메소"},
+    {id:"c", name:"NORMAL", unlock:1, hp:2.5, boss:3, loot:2, exp:2.2, meso:2, drop:2.4, gear:.18, crystals:30, purpose:"표창 파밍"},
+    {id:"h", name:"HARD", unlock:5, hp:8, boss:10, loot:5, exp:5.5, meso:5, drop:1.8, gear:.32, crystals:100, purpose:"희귀 장비 · 별빛 조각"}
   ];
   const rewardNames = {att:"공격력", luk:"LUK", dmg:"최종 피해", crit:"크리티컬", exp:"경험치", meso:"메소"};
   const rewards = [
@@ -22,6 +22,17 @@ window.MAPLE_RULES = (() => {
     const stats = {att:0,luk:0,dmg:0,crit:0,exp:0,meso:0};
     for (const m of milestones) if (records[m.key]) stats[m.stat] += m.amount;
     return stats;
+  }
+  function estimateFarm({hp, bossHp, damage, bossDamage, interval, exp, meso, expMult, mesoMult}) {
+    const mobCasts = Math.max(1, Math.ceil(hp / Math.max(1,damage)));
+    const bossCasts = Math.max(1, Math.ceil(bossHp / Math.max(1,bossDamage)));
+    const seconds = mobCasts * interval + .15;
+    const bossSeconds = bossCasts * interval + .2;
+    return {kills:60/seconds, exp:60/seconds*exp*expMult, meso:60/seconds*meso*mesoMult, bossSeconds};
+  }
+  function hardReward(shards, bosses) {
+    const total = Math.max(0, Math.floor(shards || 0)) + Math.max(0, Math.floor(bosses || 0));
+    return {crystals:Math.floor(total/10), shards:total%10};
   }
   function available(tier, rebirths) {
     return Number.isInteger(tier) && !!difficulties[tier] && rebirths >= difficulties[tier].unlock;
@@ -105,5 +116,5 @@ window.MAPLE_RULES = (() => {
     }
     return nearest;
   }
-  return { difficulties, milestones, mapBonuses, available, bestCleared, gearGrade, followupTarget, star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
+  return { estimateFarm, hardReward, difficulties, milestones, mapBonuses, available, bestCleared, gearGrade, followupTarget, star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
 })();

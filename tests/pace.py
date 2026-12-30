@@ -50,7 +50,7 @@ if __name__ == "__main__":
     smoke.GAME = smoke.GAME.replace(b'      renderFrame();', b'      /* skip scene painting */')
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-        for seed, cadence in [(11,30), (22,60), (33,120), (44,180)]:
+        for seed, cadence in [(seed,cadence) for seed in (11,22) for cadence in (30,60,120,180)]:
             route(browser,seed,cadence)
         browser.close()
     assert not smoke.ERRORS, smoke.ERRORS[:3]

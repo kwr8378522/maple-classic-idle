@@ -155,3 +155,22 @@ test("난이도별 보스 장비와 해금 조건", () => {
   assert.equal(R.gearGrade(.01,2,false),0);
   for (const tier of [-1,1.5,3,"2"]) assert.equal(R.available(tier,10),false);
 });
+
+test("v0.5 첫 환생 보상은 이야기 순서와 독립적으로 한 번만 지급",()=>{
+  const s=adventurer();s.rebirthCount=1;
+  assert.equal(s.quests.chapter,0);
+  assert.equal(Q.claimFirstRebirth(s).crystals,5);
+  assert.equal(Q.claimFirstRebirth(s),null);
+  assert.equal(s.rebirthCrystals,5);
+  s.quests.chapter=10;Q.observe(s);
+  assert.equal(s.quests.chapter,11);
+  assert.equal(Q.firstRebirth({...s,quests:Q.journal({chapter:11})}).claimed,true);
+});
+test("난이도별 역할, HARD 조각 정산, 예상 처치 시간",()=>{
+  assert.ok(R.difficulties[0].meso>1);
+  assert.ok(R.difficulties[1].drop>R.difficulties[2].drop);
+  assert.ok(R.difficulties[2].gear>R.difficulties[1].gear);
+  assert.deepEqual(R.hardReward(9,21),{crystals:3,shards:0});
+  const e=R.estimateFarm({hp:12,bossHp:48,damage:6,bossDamage:6,interval:1,exp:10,meso:9,expMult:1,mesoMult:1});
+  assert.ok(e.bossSeconds===8.2 && e.exp>e.meso && e.kills<30);
+});

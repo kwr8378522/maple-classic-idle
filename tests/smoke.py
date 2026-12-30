@@ -48,8 +48,8 @@ def launch(browser, save, stepped=False, title=False):
             frame = cb;
             if (now === undefined) now = performance.now();
           };
-          window.advanceCombat = seconds => {
-            for (let i=0; i<Math.round(seconds*50); i++) frame(now += 20);
+          window.advanceCombat = (seconds, frameMs=20) => {
+            for (let i=0; i<Math.round(seconds*1000/frameMs); i++) frame(now += frameMs);
           };
         }""")
     page.goto(ORIGIN)

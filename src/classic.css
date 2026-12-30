@@ -509,3 +509,19 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .g5{color:#0755b5}.g6{color:#9f248f}
 @media(max-height:510px){#stageListBody{flex:none;max-height:none}}
 .map-stars{display:block;font-size:11px;color:#186392}
+
+/* v0.5: parchment progress cards and compact inventory comparisons. */
+.first-rebirth,.automation-card{background:linear-gradient(#fff9e6,#f5e4b8);border:1px solid #be9955;border-radius:6px;color:#563b1e;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:11px;line-height:1.4}
+.first-rebirth b,.automation-card b{font-size:12px;color:#714213}.first-rebirth button{align-self:flex-start}
+.automation-card label{display:flex;align-items:center;gap:6px;background:#fffcf3;border:1px solid #dfc99a;border-radius:4px;padding:5px;min-height:30px}
+.automation-card label input{accent-color:#db8a22;width:16px;height:16px}
+.strategy-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:#305073;padding:3px 0}
+.strategy-row button{min-height:30px;flex:1}.strategy-row button[aria-pressed="true"]{background:linear-gradient(#ffedab,#fba53d);border-color:#b66a19;color:#643a0b;font-weight:900}
+.compare-row,.map-estimate{font-size:10px;color:#14634f;white-space:normal;overflow-wrap:anywhere;font-weight:700}.shop-sign{display:flex;align-items:center;gap:8px;padding:7px 10px;border:2px solid #ac7338;border-radius:6px;background:linear-gradient(#f9e9ae,#e3bb76);color:#603c1b;box-shadow:inset 0 1px #fffcdd}.shop-sign img{max-height:44px;max-width:44px;image-rendering:pixelated}.shop-sign small,.loot-banner small{display:block;font-size:10px;font-weight:600}
+.loot-banner{position:absolute;top:32%;left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:85%;padding:6px 10px;border:2px solid #deb560;border-radius:6px;background:linear-gradient(#ffffe1,#ffe59b);color:#67431e;box-shadow:0 2px 8px #3a2b2340;font-size:12px;text-align:left}
+.loot-banner img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.loot-banner[data-rare="true"]{border-color:#f58dff;background:linear-gradient(#fdf3ff,#e8c6ff);color:#70328b;box-shadow:0 0 15px #db69ffb0}
+.loot-pop{animation:loot-in .35s ease-out}@keyframes loot-in{from{opacity:0;transform:translate(-50%,18px) scale(.8)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.scroll-success{animation:scroll-ok .65s ease-out}.scroll-failure{animation:scroll-no .55s ease-out}@keyframes scroll-ok{from{box-shadow:inset 0 0 15px 5px #ffcd39}to{box-shadow:none}}@keyframes scroll-no{from{box-shadow:inset 0 0 15px 4px #ee6f66}to{box-shadow:none}}
+#saveWarning{background:#ffefe6;color:#9b341d;border:1px solid #e09271;font-size:11px;line-height:1.35;padding:5px;position:relative;z-index:20;text-align:center;font-weight:800}
+#saveWarning[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.loot-pop,.scroll-success,.scroll-failure{animation:none}}

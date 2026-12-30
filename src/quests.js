@@ -41,6 +41,7 @@ window.MAPLE_QUESTS = (() => {
     const active = Object.hasOwn(jobs, raw?.active) ? raw.active : null;
     return {
       chapter: Math.min(chapters.length, count(raw?.chapter)),
+      firstRebirthClaimed: !!raw?.firstRebirthClaimed || count(raw?.chapter)>10,
       level: count(raw?.level), job: Math.min(4, count(raw?.job)),
       completed: count(raw?.completed), active,
       progress: active ? Math.min(jobs[active].target, count(raw.progress)) : 0,
@@ -49,6 +50,17 @@ window.MAPLE_QUESTS = (() => {
   function observe(s) {
     s.quests.level = Math.max(s.quests.level, s.level);
     s.quests.job = Math.max(s.quests.job, s.jobTier);
+    if (s.quests.chapter === 10 && s.quests.firstRebirthClaimed) s.quests.chapter++;
+  }
+  function firstRebirth(s) {
+    return { ...chapters[10], ready: s.rebirthCount >= 1 && !s.quests.firstRebirthClaimed, claimed:s.quests.firstRebirthClaimed };
+  }
+  function claimFirstRebirth(s) {
+    if (!firstRebirth(s).ready) return null;
+    s.quests.firstRebirthClaimed = true;
+    s.rebirthCrystals += chapters[10].crystals;
+    observe(s);
+    return chapters[10];
   }
   function story(s) {
     const q = s.quests;
@@ -70,7 +82,9 @@ window.MAPLE_QUESTS = (() => {
   function claimStory(s, chapter) {
     const current = story(s);
     if (!current?.ready || s.quests.chapter !== chapter) return null;
+    if (chapter === 10) return claimFirstRebirth(s);
     s.quests.chapter++;
+    observe(s);
     s.meso += current.meso;
     s.sp += current.sp;
     s.rebirthCrystals += current.crystals;
@@ -83,5 +97,5 @@ window.MAPLE_QUESTS = (() => {
     q.completed++;
     return jobs[id];
   }
-  return { chapters, jobs, journal, observe, story, accept, credit, claimStory, claimJob };
+  return { chapters, jobs, journal, observe, firstRebirth, claimFirstRebirth, story, accept, credit, claimStory, claimJob };
 })();
