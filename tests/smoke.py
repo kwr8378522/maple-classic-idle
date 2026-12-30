@@ -181,7 +181,20 @@ def display(browser):
     normal = panel.screenshot(animations="disabled")
     page.emulate_media(color_scheme="dark")
     page.context.new_cdp_session(page).send("Emulation.setAutoDarkModeOverride", {"enabled": True})
-    assert normal == panel.screenshot(animations="disabled")
+    dark = panel.screenshot(animations="disabled")
+    if normal != dark:
+        # Chromium may quantize a few antialiased composite pixels by one
+        # or two RGB levels when Auto Dark is toggled. Still reject *any*
+        # substantive recoloring and keep the computed-style checks above.
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        before = Image.open(BytesIO(normal)).convert("RGB")
+        after = Image.open(BytesIO(dark)).convert("RGB")
+        assert before.size == after.size
+        delta = ImageChops.difference(before, after)
+        assert max(hi for _, hi in delta.getextrema()) <= 2
+        changed = sum(any(pixel) for pixel in delta.getdata())
+        assert changed <= before.width * before.height * .001, changed
     page.close()
     print("7 tabs × 5 widths, light/dark colors and auto-dark settings pixels OK", flush=True)
 

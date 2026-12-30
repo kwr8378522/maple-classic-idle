@@ -104,6 +104,13 @@ def hd_density(browser):
     p.wait_for_timeout(500)
     assert p.evaluate("damageCanvas.width===gameCanvas.width && gameCanvas.width===Math.floor(canvasWrap.clientWidth*1.5)")
     p.click("#btnToggleDmgWin");assert p.inner_text("#btnDmgQuality")=="클래식"
+    assert p.inner_text("#btnDmgFormat")=="간략"
+    p.click("#btnDmgFormat");assert p.inner_text("#btnDmgFormat")=="최소" and smoke.read(p)["dmgFormat"]=="minimal"
+    p.click("#btnDmgFormat");assert p.inner_text("#btnDmgFormat")=="상세" and smoke.read(p)["dmgFormat"]=="full"
+    p.click("#btnDmgFormat");assert p.inner_text("#btnDmgFormat")=="간략" and smoke.read(p)["dmgFormat"]=="brief"
+    p.set_viewport_size({"width":320,"height":700})
+    assert p.evaluate("damageWindow.scrollWidth<=damageWindow.clientWidth+1")
+    p.set_viewport_size({"width":430,"height":932})
     p.click("#btnDmgQuality")
     assert p.evaluate("damageCanvas.width===canvasWrap.clientWidth*3 && gameCanvas.width===Math.floor(canvasWrap.clientWidth*1.5)")
     p.click("#btnDmgScale");assert smoke.read(p)["dmgScale"]==1 and smoke.read(p)["dmgQuality"]=="hd"

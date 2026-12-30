@@ -25,16 +25,17 @@ def mask_for_digit(d):
  p=Image.new('L',(260,260));ImageDraw.Draw(p).text((15,0),d,font=digit_font,fill=255,stroke_width=3)
  return p.crop(p.getbbox())
 def mask_for_unit(ch):
- p=Image.new('L',(260,260));ImageDraw.Draw(p).text((10,0),ch,font=font,fill=255,stroke_width=4)
+ p=Image.new('L',(260,260));ImageDraw.Draw(p).text((10,0),ch,font=font,fill=255,stroke_width=8)
  return p.crop(p.getbbox())
 def glyph(ch,style):
  crit=style=='NoCri0'; unit=ch in units
- h=39 if crit else 33
- fill_h=(27 if crit else 22) if unit else (32 if crit else 27)
+ h=(39 if crit else 33)+(2 if unit else 0)
+ fill_h=(32 if crit else 26) if unit else (32 if crit else 27)
  orig=mask_for_unit(ch) if unit else mask_for_digit(ch)
- # Keep round, heavy digits with consistent baselines and width.
+ # Retain the glyph's original proportions for Hangul. Its larger height
+ # must also increase its width; fitting happens uniformly at render time.
  fill_w=max(9,round(fill_h*orig.width/orig.height*(1.06 if not unit else 1)))
- w=fill_w+6
+ w=fill_w+(8 if unit else 6)
  mw,mh=fill_w*S,fill_h*S
  m=orig.resize((mw,mh),Image.Resampling.BICUBIC)
  field=np.zeros((h*S,w*S),dtype=np.float64)
@@ -47,16 +48,16 @@ def glyph(ch,style):
  sdf=(distance_transform_edt(shape)-distance_transform_edt(~shape))/S
  aa=lambda threshold: np.clip((sdf+threshold)*S+.5,0,1)
  fills=aa(0)
- border=aa(2.0)
- white=aa(1.22)
+ border=aa(2.9 if unit else 2.0)
+ white=aa(1.85 if unit else 1.22)
  shadow=Image.fromarray(np.uint8(aa(1.65)*125)).filter(ImageFilter.GaussianBlur(1.1))
  def layer(color,alpha):
   x=Image.new('RGBA',(w*S,h*S),color)
   x.putalpha(Image.fromarray(np.uint8(alpha*255)) if isinstance(alpha,np.ndarray) else alpha);return x
  result=Image.new('RGBA',(w*S,h*S))
  result.alpha_composite(layer((28,16,35,255),shadow),(0,2))
- result.alpha_composite(layer((40,20,36,255),border))
- result.alpha_composite(layer((255,253,248,255),white))
+ result.alpha_composite(layer((23,16,27,255) if unit else (40,20,36,255),border))
+ result.alpha_composite(layer((255,255,252,255) if unit else (255,253,248,255),white))
  # A continuous gradient is recomputed across every silhouette, so digits
  # and Hangul share highlights and chroma with no pixelated banding.
  y=np.clip((np.arange(h*S)-top)/max(1,mh-1),0,1)

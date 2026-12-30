@@ -559,3 +559,239 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 #damageCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;image-rendering:auto}
 
 #damageWindow .btn-skin{min-width:32px;padding:3px 5px;white-space:nowrap;font-size:10px}.dmg-win .win-title{min-width:0;white-space:nowrap}
+
+/* Lower-pane skill and stat levels: restrained Maple-style enamel labels.
+   Scope to the relevant tabs; combat atlas, gear ranks and rebirth badges stay unchanged. */
+.tab-body:is([data-tab="skills"],[data-tab="stats"]){
+  --level-ui-font:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;
+}
+.tab-body:is([data-tab="skills"],[data-tab="stats"]) .card-title-row{
+  align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:3px;
+}
+.tab-body:is([data-tab="skills"],[data-tab="stats"]) .card-title-row .card-title{
+  flex:0 1 auto;min-width:0;max-width:100%;font-family:var(--level-ui-font);font-weight:750;line-height:1.26;letter-spacing:-.02em;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+.tab-body:is([data-tab="skills"],[data-tab="stats"]) .card-title-row .lv-accent{
+  display:inline-flex;justify-content:center;align-items:center;flex:0 0 auto;max-width:100%;
+  min-height:21px;padding:2px 6px;border:1px solid #d8b879;border-radius:4px;
+  background:linear-gradient(#fffdf3,#fbe9c6);box-shadow:inset 0 1px #fff9;
+  color:#744107;font-family:var(--level-ui-font);font-size:12px!important;font-weight:800;line-height:1.18;
+  font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em;white-space:nowrap;
+}
+.tab-body[data-tab="skills"] .card-title-row .badge{
+  flex:0 0 auto;white-space:nowrap;font-family:var(--level-ui-font);font-weight:700;line-height:1.3;
+  padding:2px 5px;border-radius:4px;
+}
+.tab-body[data-tab="skills"] .item-card.locked .card-title-row .lv-accent{
+  background:#e3ebef;border-color:#a9bbc5;color:#475c6a;box-shadow:inset 0 1px #f8fcff;
+}
+.tab-body[data-tab="skills"] .info-bar>strong.lv-accent{
+  flex:0 0 auto;white-space:nowrap;padding:3px 7px;border:1px solid #bb9954;border-radius:4px;
+  background:linear-gradient(#fff7ca,#f6d99b);color:#6c3c0c;font-family:var(--level-ui-font);
+  font-weight:800;line-height:1.2;letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums;
+}
+@media(max-width:409px){
+  .tab-body:is([data-tab="skills"],[data-tab="stats"]) .card-title-row{column-gap:4px;row-gap:3px}
+  .tab-body:is([data-tab="skills"],[data-tab="stats"]) .card-title-row .lv-accent{padding-inline:5px}
+}
+
+/* v0.7.4: compact, bevelled game windows. Use the existing art at its native
+   resolution; keep CSS chrome separate from the world and the damage atlas. */
+.app-shell,.modal-backdrop{
+  --metal:linear-gradient(#fff 0%,#eef4f7 45%,#d3dee6 46%,#c0d0dd 100%);
+  --blue:linear-gradient(#86d8f5 0%,#51b4e2 40%,#278bc1 41%,#378fbd 100%);
+  --orange:linear-gradient(#fff0ad 0%,#ffdb73 44%,#ffb53a 45%,#f7a329 100%);
+  --edge-lit:inset 1px 1px #fff,inset -1px -1px #71859470,0 1px #263d503b;
+}
+:is(.app-shell,.modal-backdrop) button{border-radius:3px}
+:is(.app-shell,.modal-backdrop) button:where(:not(.quickslot,.loot-slot,.map-row,.loot-card,.level-button)){
+  box-shadow:var(--edge-lit);text-rendering:optimizeLegibility
+}
+@media(hover:hover) and (pointer:fine){
+  :is(.app-shell,.modal-backdrop) button:enabled:hover{filter:brightness(1.06);outline:1px solid #dc8a29;outline-offset:-1px}
+}
+:is(.app-shell,.modal-backdrop) button:enabled:active{
+  translate:none;transform:none;filter:brightness(.94);
+  box-shadow:inset 1px 2px #42576980,inset -1px -1px #fff9
+}
+:is(.app-shell,.modal-backdrop) button:disabled:not(.map-row):not(.level-button){
+  color:#63727d;background:linear-gradient(#e9eef1,#d7e0e5);border-color:#a0afb9;
+  box-shadow:inset 1px 1px #f6f9fa;text-shadow:0 1px #fff;filter:saturate(.25)
+}
+:is(.app-shell,.modal-backdrop) button:focus-visible,.build-panel summary:focus-visible{
+  outline:2px solid #c75a00;outline-offset:-2px
+}
+
+/* Pale double window rail, hard one-pixel edges, and quiet white surfaces. */
+.diary,.inventory,.ms-window,.ms-window.journal{
+  border:1px solid #405b70;border-radius:6px;
+  background:#d6e7f0;box-shadow:inset 0 0 0 1px #f9feff,inset 0 0 0 2px #adc7d7,0 1px #3d5b70
+}
+.ms-window,.ms-window.journal{box-shadow:inset 0 0 0 1px #f9feff,inset 0 0 0 2px #a8c3d5,2px 3px 0 #142c4049}
+.diary h2,.title-bar,.win-head,.journal .win-head{
+  padding-inline:7px;background:linear-gradient(#cceefd 0%,#82c9e8 9%,#53aed5 42%,#3797c1 43%,#509ec1 92%,#287399 93%);
+  border:0;border-bottom:1px solid #476c84;box-shadow:inset 1px 1px #e4faff,inset -1px 0 #a4d6ec;
+  text-shadow:1px 1px #255376
+}
+.title-bar b,.diary h2,.win-title{letter-spacing:.01em}
+.diary h2:before,.title-bar:before,.win-title:before{width:16px;height:16px;transform:none}
+.ms-window .win-close{background:linear-gradient(#ffa083 0 45%,#dc5f47 46% 92%,#a44c3a 93%);border-color:#8e5146;color:#fff;text-shadow:0 1px #8e3a2b;font:900 18px/1 Tahoma,sans-serif;flex:none}
+.tab-body,.paper{background:#f4f8fa;border-radius:2px;border-color:#819eae;box-shadow:inset 1px 1px #dbe5eb}
+.tab-strip{gap:2px;padding-inline:5px}
+.tab-strip .tab-btn{height:34px;border-radius:3px 3px 0 0;background:var(--metal);color:#2d506b}
+.tab-strip .tab-btn.active,.journal-index button[aria-pressed=true]{
+  color:#fff;background:linear-gradient(#ed9d88 0%,#e88c79 45%,#cf6657 46%,#bf594b 100%);
+  text-shadow:0 1px #743e34;border-color:#995e53;box-shadow:inset 1px 1px #ffd5bc,inset -1px -1px #a65c4a
+}
+.journal-index button{background:var(--metal);color:#36556f;border-color:#829aa9;border-radius:3px 3px 0 0}
+.tab-body .item-card,.build-panel,.loot-detail,.loot-card,.tab-body .info-bar,.tab-body .hint-box{border-radius:3px}
+.tab-body .item-card,.tab-body[data-tab=stats] .item-card{background:#fffdf6;border-color:#abbac0;box-shadow:inset 1px 1px #fff}
+.tab-body .item-card:is(.equipped,.equipped-armor,.ready,.current){background:#fff1c1;border-color:#d19d46}
+.tab-body .item-card.locked{background:#e5ecf0;border-color:#c1cbd2}
+.tab-body .icon-box,.modal-body .icon-box{border-radius:2px;box-shadow:inset 1px 1px #687e8c99,0 1px #fff;background:#e1eaf0}
+.modal-body .item-card,.modal-body .save-textarea,.journal .parchment,.tab-body .badge{border-radius:3px}
+.ms-window .modal-body:not(.parchment){margin:4px;background:#f7fafb;border:1px solid #a4bac6;border-radius:2px}
+.modal-body .sound-row,.modal-body .hint-box{border-radius:2px}
+.tab-body[data-tab=skills] .card-grid{gap:0;border:1px solid #9baeb9;align-items:stretch;background:#fff}
+.tab-body[data-tab=skills] .card-grid>.item-card{border:0;border-bottom:1px solid #cad8df;border-radius:0;background:#fffdf8;padding:6px 7px}
+.tab-body[data-tab=skills] .card-grid>.item-card:nth-child(even){background:#f3f7f9}
+.tab-body[data-tab=skills] .card-grid>.item-card.locked{background:#e9eef1}
+.tab-body[data-tab=skills] .icon-box{background:#edf3f6;width:37px;height:37px}
+.tab-body[data-tab=skills] .icon-box img{width:32px;height:32px}
+.tab-body[data-tab=skills] .stack-sm>.row-between{border-bottom:1px solid #a1bacb;background:#e2eef5;min-height:23px}
+.skill-ups button{border-radius:2px;line-height:1;font-family:Tahoma,sans-serif}
+
+/* Item slots have a fixed icon well; the lock/equip, rarity and enhancement
+   labels never overlap the icon. The orange corner & frame identify selection
+   without changing the rarity color underneath. */
+.loot-grid-mode{min-width:0;background:#d8e5ed;border:1px solid #8ca6b9;box-shadow:inset 1px 1px #fff;padding:5px;border-radius:3px}
+.loot-grid-toolbar{align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 5px;color:#234c68;font-size:12px}
+.loot-view-switch{display:flex;gap:2px;align-items:center}
+.loot-view-switch button{padding:3px 8px;font-size:11px;min-height:26px}
+.loot-view-switch button[aria-pressed=true]{background:var(--blue);border-color:#477c9c;color:white;text-shadow:0 1px #296486}
+.loot-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;min-width:0}
+.loot-grid .loot-slot{
+  --rarity-rim:#9eafba;
+  display:grid;place-items:center;position:relative;isolation:isolate;
+  height:70px;min-width:0;padding:0;border:1px solid var(--rarity-rim);border-radius:2px;color:#37506a;
+  background:linear-gradient(145deg,#e7f0f5,#f6fafb 70%);box-shadow:inset 1px 1px #a7bac7,inset -1px -1px #fff;
+  white-space:normal
+}
+.loot-slot[data-rarity="1"]{--rarity-rim:#3c92c9}
+.loot-slot[data-rarity="2"]{--rarity-rim:#8959c1}
+.loot-slot[data-rarity="3"]{--rarity-rim:#b38f15}
+.loot-slot[data-rarity="4"]{--rarity-rim:#279354}
+.loot-slot[data-rarity="5"]{--rarity-rim:#c94b94}
+.loot-grid .loot-slot[aria-pressed=true]{outline:2px solid #ef941d;outline-offset:-2px;background:#fff1c1}
+.loot-slot .icon-box{width:32px;height:32px;border:0;box-shadow:none;background:none;overflow:visible}
+.loot-slot .icon-box img{display:block;max-width:32px;max-height:32px;object-fit:contain;image-rendering:pixelated}
+.loot-slot-marker,.loot-slot-plus,.loot-slot-rank{position:absolute;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 10px/13px Tahoma,"돋움",sans-serif}
+.loot-slot-marker{top:2px;left:3px;color:#874415}
+.loot-slot-plus{bottom:3px;right:4px;color:#784510}
+.loot-slot-rank{bottom:3px;left:3px;color:#314858;border-left:3px solid var(--rarity-rim);padding-left:2px;max-width:calc(100% - 23px)}
+.loot-grid .loot-slot.empty{pointer-events:none;opacity:.72;background:#dce7ed;box-shadow:inset 1px 1px #b4c5d0,inset -1px -1px #edf4f8;border-color:#b4c4ce}
+.loot-grid-pages{justify-content:center;margin:4px 0 0;color:#48657a;font-size:11px}
+.loot-grid-pages button{max-width:90px}
+
+@media(max-width:780px),(pointer:coarse){
+  /* Keep hit boxes in the flow, never overlap adjacent targets. */
+  .app-shell button:not(.loot-slot),.modal-backdrop button,.app-shell .build-panel summary{min-height:44px}
+  #appShell :is(.ms-topbar,.ms-statusbar,.tab-body,.title-bar,.loot-banner,.boss-ctrl-wrap,.chaos-wrap) button,
+  #appShell :is(#questButton,#btnDifficulty,.job-banner),#appShell #worldChatMount button,.ms-window :is(.win-close,.btn-skin),.modal-card .modal-body button{min-height:44px;min-width:44px}
+  #appShell .ms-topbar{gap:3px}
+  #appShell .stage-ctrl,#appShell .top-right{gap:3px}
+  #appShell .top-right{flex-wrap:nowrap}
+  #appShell .top-right .pill{min-width:0;overflow:hidden}
+  #appShell .pill-meso span,#appShell .pill-crystal span:last-child{overflow:hidden;text-overflow:ellipsis}
+  #appShell #stageSelectBtn{min-width:0}
+  #appShell .quickslots-desktop{display:flex;flex-wrap:wrap;max-width:136px;gap:2px}
+  #appShell .quickslot{position:relative;flex:none;width:44px;height:44px}
+  #appShell #worldChatMount .wc-bar{min-height:46px;padding-block:1px}
+  .title-bar{flex-wrap:nowrap}
+  .title-bar #nextGoal{min-width:0;flex:1;max-width:none}
+  .title-bar #planLabel{max-width:30%;text-overflow:ellipsis;overflow:hidden}
+  .tab-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:3px 1px 0;gap:0}
+  .tab-strip .tab-btn,.tab-strip .tab-btn.active{align-items:center;justify-content:center;height:44px;min-height:44px;min-width:0;padding:1px;gap:1px}
+  .tab-strip .tab-btn+.tab-btn{border-left-width:0}
+  .inventory .skill-ups{gap:0}
+  #appShell .skill-ups button,.ms-window button.win-close{
+    position:relative;isolation:isolate;height:44px;width:44px;min-height:44px;min-width:44px;padding:0;
+    background:transparent;box-shadow:none;border:0;filter:none
+  }
+  #appShell .skill-ups button:before,.ms-window button.win-close:before{
+    content:"";position:absolute;inset:8px;z-index:-1;background:var(--orange);border:1px solid #aa631e;
+    border-radius:2px;box-shadow:inset 1px 1px #fff8ba,inset -1px -1px #c68b41
+  }
+  #appShell .skill-ups button.btn-blue:before{background:var(--blue);border-color:#377da2;box-shadow:inset 1px 1px #d5f7ff,inset -1px -1px #3d87a7}
+  #appShell .skill-ups button:disabled:before{background:var(--metal);border-color:#a6b2bc;box-shadow:inset 1px 1px #fff}
+  .ms-window button.win-close:before{inset:10px;background:linear-gradient(#ffae95 0 45%,#d95b45 46%);border-color:#925849;box-shadow:inset 1px 1px #ffe3d4,inset -1px -1px #b15c4d}
+  #appShell .skill-ups button:active:enabled:before,.ms-window button.win-close:active:before{box-shadow:inset 1px 2px #4d392575}
+  .ms-window .win-head{padding-inline:7px 2px;min-height:44px}
+  #damageWindow .win-head{flex-wrap:wrap;gap:2px}
+  #damageWindow .win-head>div{margin-left:auto}
+  #damageWindow .win-head .btn-skin{min-height:44px;min-width:44px;padding-inline:3px}
+  #appShell .tab-body .stat-strip{flex-wrap:wrap;row-gap:3px}
+  #appShell .top-pane{height:clamp(325px,calc(47% + 20px),486px)}
+  .job-banner{top:56px}
+  .loot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:365px){
+  .top-right .pill{padding-inline:3px;font-size:10px}
+  #appShell .ms-topbar button{padding-inline:4px}
+  #damageWindow .win-head{display:grid;grid-template-columns:1fr}
+  #damageWindow .win-head>div{width:100%;justify-content:space-between}
+  .tab-body .card-grid>.item-card{min-width:0}
+  .tab-body[data-tab=skills] .card-left{gap:4px}
+  .skill-ups{flex-direction:column-reverse}
+  #appShell .title-bar{gap:2px}
+  .loot-grid{gap:2px}
+}
+
+/* Optical size is independent of target size on the most frequently tapped
+   controls: keep compact game faces centred inside a full tap rectangle. */
+@media(max-width:780px),(pointer:coarse){
+  #appShell :is(.ms-topbar,.title-bar,.qty-group,.wc-bar) button:not(.stage-select-btn){
+    --face:var(--metal);--rim:#687c8d;--cut:6px;
+    position:relative;isolation:isolate;border:0;background:none;box-shadow:none;filter:none
+  }
+  #appShell :is(.ms-topbar,.title-bar,.qty-group,.wc-bar) button:not(.stage-select-btn):before{
+    content:"";position:absolute;inset:var(--cut) 1px;z-index:-1;background:var(--face);border:1px solid var(--rim);
+    border-radius:2px;box-shadow:inset 1px 1px #fffd,inset -1px -1px #485b7060
+  }
+  #appShell .ms-topbar :is(.btn-dmg,#btnSaveModal),#appShell .qty-group .qty-btn.active{
+    --face:var(--orange);--rim:#b57a33;color:#603609;text-shadow:0 1px #fff6bd
+  }
+  #appShell .ms-topbar .btn-icon[aria-pressed=true]{--face:var(--blue);--rim:#427c9c}
+  #appShell .title-bar #nextGoal{--face:linear-gradient(#fffce9,#ffedba);--rim:#a8864c;color:#754615}
+  #appShell .ms-topbar button:disabled:before{background:#e1e7eb;border-color:#a9b6bf;box-shadow:inset 1px 1px #fff9}
+  #appShell :is(.ms-topbar,.title-bar,.qty-group,.wc-bar) button:active:enabled:not(.stage-select-btn):before{
+    box-shadow:inset 1px 2px #47617477,inset -1px -1px #fff8
+  }
+}
+@media(max-width:355px){#appShell .title-bar b{display:block;font-size:11px}}
+
+/* Compact combat button faces at the smallest handset sizes. Their outer
+   44px hit boxes remain in place; controls don't obscure the moving sprites. */
+@media(max-width:365px) and (max-height:760px){
+  #appShell .top-pane{height:clamp(325px,47%,400px)}
+  #appShell :is(.boss-ctrl-wrap,.chaos-wrap) button,#appShell #questButton{
+    --combat-face:var(--metal);--combat-edge:#647c8c;
+    position:relative;isolation:isolate;border:0;background:none;box-shadow:none;filter:none
+  }
+  #appShell #questButton{position:absolute;bottom:3px;right:4px;--combat-face:linear-gradient(#fff0b9,#efb64d);--combat-edge:#85501e}
+  #appShell .boss-ctrl-wrap .btn-boss{--combat-face:linear-gradient(#ffa58b,#dc6653 46%,#bc4836 47%,#ed7355);--combat-edge:#95402e}
+  #appShell .chaos-wrap button{--combat-face:#19334bd9;--combat-edge:#c3e3f1}
+  #appShell .chaos-wrap #btnDifficulty{--combat-face:var(--tone);--combat-edge:#f2f6f7}
+  #appShell :is(.boss-ctrl-wrap,.chaos-wrap) button:before,#appShell #questButton:before{
+    content:"";position:absolute;inset:7px 1px;z-index:-1;background:var(--combat-face);
+    border:1px solid var(--combat-edge);border-radius:3px;box-shadow:inset 1px 1px #fff9,inset -1px -1px #45627360
+  }
+  #appShell :is(.boss-ctrl-wrap,.chaos-wrap) button:active:before,#appShell #questButton:active:before{
+    box-shadow:inset 1px 2px #324a5b99
+  }
+  #appShell .boss-ctrl-wrap{gap:1px;left:3px;top:2px}
+  #appShell .chaos-wrap{gap:0;right:3px;top:2px}
+  #appShell .chaos-wrap button{font-size:10px}
+  #appShell #questButton{gap:4px}
+}

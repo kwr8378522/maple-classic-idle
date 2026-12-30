@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.7.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.7.4) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -441,6 +441,27 @@
     playBuffer(ticks[k], [0.60,0.70,0.54][k]);
   }
 
+  let uiClickSource=null,uiClickTicket=0;
+  function stopUiClick(){uiClickTicket++;if(uiClickSource){try{uiClickSource.stop();}catch{}uiClickSource=null;}}
+  function playUiClick(){
+    if(!state.sound||!userInteracted)return;
+    stopUiClick();
+    const ticket=uiClickTicket,req=performance.now(),c=ensureAudio();
+    if(!c)return;
+    const start=buf=>{
+      if(!buf||!state.sound||ticket!==uiClickTicket||performance.now()-req>350)return;
+      try{
+        const src=c.createBufferSource(),g=c.createGain();
+        src.buffer=buf;g.gain.value=.52;src.connect(g);g.connect(sfxGain||c.destination);
+        uiClickSource=src;src.onended=()=>{if(uiClickSource===src)uiClickSource=null;try{src.disconnect();g.disconnect();}catch{}};
+        src.start(0);
+      }catch{}
+    };
+    if(_sfxBuffers.click)start(_sfxBuffers.click);
+    else if(RAW_ASSETS.sfx?.click)decodeSfxKey("click").then(start);
+    else playTone(620,420,.05,"triangle",.02);
+  }
+
   const SFX = {
     skill: (skillId, vol = 0.84) => playRealSfx(`s_${skillId}`, {
       vol, minGapMs: 70, jitter: true,
@@ -461,7 +482,7 @@
       playRealSfx("jobUp", { vol: 0.95, minGapMs: 0 });
       setTimeout(() => playRealSfx("levelUp", { vol: 0.75, minGapMs: 0 }), 220);
     },
-    click: () => playRealSfx("click", { vol: 0.52, minGapMs: 50, fallback: () => playTone(620, 420, 0.05, "triangle", 0.02) }),
+    click: playUiClick,
     melee: (kind = "sword") => playRealSfx(kind === "axe" ? "axeSwing" : "swordSwing", {
       vol: 0.78, minGapMs: 80, jitter: true, fallback: () => playTone(320, 140, 0.09, "triangle", 0.03),
     }),
@@ -523,6 +544,8 @@
       sound: statsKeep.sound !== undefined ? statsKeep.sound : true,
       bgm: statsKeep.bgm !== undefined ? statsKeep.bgm : true,
       dmgSkin: statsKeep.dmgSkin || "classic",
+      bagLayout:statsKeep.bagLayout==="list"?"list":"grid",
+      dmgFormat:["brief","minimal","full"].includes(statsKeep.dmgFormat)?statsKeep.dmgFormat:"brief",
       dmgQuality:statsKeep.dmgQuality==="hd"?"hd":"retro",dmgScale:[.75,.9,1,1.15].includes(statsKeep.dmgScale)?statsKeep.dmgScale:.9,
       buyQty: 1,
       activeTab: "stats",
@@ -730,7 +753,7 @@
     const slot=slotOf(item);state.equipUids[slot]=uid;state[slotFields[slot]]=item.id;
     if(slot==="star"){if(manual)state.pinStar=true;getStarBullet(item.id);}
     if(slot==="weapon")prewarmCurrentStage();
-    if(manual){state.newestLoot=null;showToast(itemLabel(i)+" 장착!");SFX.click();renderQuickslots();saveGame(true);updateHud();renderBottomTab();}
+    if(manual){state.newestLoot=null;showToast(itemLabel(i)+" 장착!");renderQuickslots();saveGame(true);updateHud();renderBottomTab();}
     return true;
   }
   function starInstance(id,uid){
@@ -1504,8 +1527,8 @@
 
   function addDamagePopup(x, y, amount, { crit, stackIndex, isViolet }) {
     dmgPopups.push({
-      x: x + rand(-3, 3),
-      y: y - stackIndex * 21,
+      x: x + rand(-1.25, 1.25),
+      y, stackIndex,
       amount: Math.floor(amount),
       crit: !!crit,
       isViolet: !!isViolet,
@@ -1856,7 +1879,7 @@
       bossKills: state.bossKills,
       sound: state.sound,
       bgm: state.bgm,
-      dmgSkin: state.dmgSkin,dmgQuality:state.dmgQuality,dmgScale:state.dmgScale,
+      dmgSkin: state.dmgSkin,dmgQuality:state.dmgQuality,dmgScale:state.dmgScale,dmgFormat:state.dmgFormat,bagLayout:state.bagLayout,
       equippedStar: state.equippedStar, nickname:state.nickname,
     };
     const prevRb = state.rebirthBonus || { dmgPct: 0, attPct: 0, expPct: 0, mesoPct: 0 };
@@ -1965,40 +1988,38 @@
     return true;
   }
 
-  // Both digits and Hangul units share the new antialiased 4× atlas.
-  // Long values are uniformly scaled, never squashed into a plain-text label.
+  // Classic and HD use separate, sprite-derived silhouette and baseline metrics.
   function damageLayout(d){
     const ratio=clamp(d.age/d.life,0,1);
     const popScale=d.age<.05?.88+(d.age/.05)*.17:d.age<.11?1.05-((d.age-.05)/.06)*.05:1;
-    const str=damageText(d.amount),large=d.amount>=10000;
+    const str=window.MAPLE_DAMAGE.popup(d.amount,state.dmgFormat),large=d.amount>=10000;
     const setName=d.crit?"NoCri0":d.isViolet?"NoViolet0":"NoRed0";
-    const sprites=[];let totalW=0,refH=0,ready=true;
-    for(let i=0;i<str.length;i++){
-      const ch=str[i],sp=getDamageSprite(setName,ch);
+    const retro=state.dmgQuality!=="hd",size=state.dmgScale||.9;
+    const run=window.MAPLE_DAMAGE.measure(str,window.MAPLE_DAMAGE_SPACING[retro?"retro":"hd"][setName]);
+    const sprites=[];let ready=!!run,nominalW=0;
+    for(const [i,item] of (run?.glyphs||[]).entries()){
+      const sp=getDamageSprite(setName,item.ch);
       if(!sp){ready=false;break;}
       if(!sp.img?.complete||!sp.img.naturalWidth)ready=false;
-      const unit=!/^\d$/.test(ch);
-      // Extra tracking on long strings keeps the outline and syllables distinct.
-      const adv=large?sp.w-(unit?2:3):Math.max(12,sp.w-4);
-      sprites.push({sp,adv,i,unit});refH=Math.max(refH,sp.h);
-      totalW+=i===str.length-1?sp.w:adv;
+      sprites.push({sp,x:item.x,y:item.y});
+      nominalW+=i===str.length-1?sp.w:large?sp.w-(/^[0-9]$/.test(item.ch)?3:2):Math.max(12,sp.w-4);
     }
-    if(!refH)refH=d.crit?39:33;
-    if(!ready){ctx.font="bold "+refH+"px sans-serif";totalW=Math.max(totalW,ctx.measureText(str).width);}
-    const retro=state.dmgQuality!=="hd";
-    const size=state.dmgScale||.9;
-    // Match classic combat proportions: numbers complement, not cover, sprites.
+    const refH=run?.height||(d.crit?39:33);
+    if(!run){ctx.font="bold "+refH+"px sans-serif";nominalW=ctx.measureText(str).width;}
+    const totalW=run?.width||nominalW;
     const widthLimit=large?Math.max(96,viewW*(activeBoss?(retro?.55:.60):(retro?.49:.54)))*size:Math.max(42,viewW*(activeBoss?.35:.15))*size;
     const ds=clamp((d.worldScale||.9)*.95,.62,.95);
-    const scale=Math.min((d.crit?.90:.86)*popScale*ds*size,widthLimit/Math.max(1,totalW));
+    // Keep the previous font size even at the width cap: fitting against only
+    // the newly kerned width would enlarge the glyphs and undo compact tracking.
+    const scale=Math.min((d.crit?.90:.86)*popScale*ds*size,widthLimit/Math.max(1,totalW,nominalW));
     return {str,setName,sprites,ready,totalW,refH,scale,large,retro,
-      y:d.y-(1-Math.pow(1-ratio,2))*38,
+      y:d.y-Math.min(d.stackIndex||0,8)*Math.min(17,refH*scale+.75)-(1-Math.pow(1-ratio,2))*33,
       alpha:ratio>.68?1-(ratio-.68)/.32:1};
   }
   function drawMapleDamage(d,placement,layout) {
     if(d.age<0)return;
     const l=layout||damageLayout(d);
-    if(l.large&&!placement)return;
+    if(!placement)return;
     const margin=l.totalW*l.scale*.5+3;
     const x=placement?placement.x:clamp(d.x,margin,viewW-margin),y=placement?placement.y:l.y;
     ctx.save();ctx.globalAlpha=l.alpha;ctx.translate(x,y);ctx.scale(l.scale,l.scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=l.retro?"medium":"high";
@@ -2027,12 +2048,9 @@
       g.addColorStop(0,"#fff5c6aa");g.addColorStop(.5,"#ffb9da55");g.addColorStop(1,"#ff88ba00");
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(fx,fy,fr,0,Math.PI*2);ctx.fill();ctx.restore();
     }
-    for(const item of l.sprites){
-      const waveY=l.retro?Math.sin(item.i*1.9)*.55:0;
-      const baseTop=-l.refH+(l.refH-item.sp.h)*.5+(item.unit?1:0);
-      ctx.drawImage(item.sp.img,l.retro?Math.round(cursorX):cursorX,baseTop+waveY,item.sp.w,item.sp.h);
-      cursorX+=item.adv;
-    }
+    // Do not round each advance: the shared transform keeps consecutive
+    // narrow digits and the shorter Hangul baseline steady while the hit rises.
+    for(const item of l.sprites)ctx.drawImage(item.sp.img,item.x,item.y,item.sp.w,item.sp.h);
     ctx.restore();
   }
 
@@ -2277,16 +2295,20 @@
     const mainCtx=ctx;
     if(damageCtx){ctx=damageCtx;ctx.clearRect(0,0,viewW,viewH);ctx.save();ctx.translate(shakeX,shakeY);}
     try{
-      const large=[],layouts=new Map();
+      const labels=[],layouts=new Map();
       ctx.save();
       for(const d of dmgPopups.slice().reverse()){
         if(d.age<0)continue;
         d.worldScale=worldScale;
         const l=damageLayout(d);layouts.set(d,l);
-        if(l.large)large.push({key:d,x:d.x,y:l.y,width:l.totalW*l.scale+6,height:l.refH*l.scale+4});
+        labels.push({key:d,x:d.x,y:l.y,width:l.totalW*l.scale+1,height:l.refH*l.scale+1});
       }
       ctx.restore();
-      const placed=window.MAPLE_DAMAGE.place(large,viewW,34,Math.max(34,groundY-25));
+      const maxBaseline=Math.max(34,groundY-25);
+      // Short/narrow mobile scenes have a larger tap-safe toolbar. Keep
+      // label ink below that toolbar without changing glyph size or format.
+      const minBaseline=viewW<=365?Math.min(maxBaseline,Math.max(34,44+Math.max(0,...labels.map(l=>l.height)))):34;
+      const placed=window.MAPLE_DAMAGE.place(labels,viewW,minBaseline,maxBaseline);
       for(const d of dmgPopups) drawMapleDamage(d,placed.get(d),layouts.get(d));
     }finally{if(damageCtx){ctx.restore();ctx=mainCtx;}}
 
@@ -2691,6 +2713,7 @@
     $("dwLastSkill").textContent = lastSkillName;
     $("btnDmgSkinToggle").textContent = state.dmgSkin === "violet" ? "보라" : "기본";
     $("btnDmgQuality").textContent=state.dmgQuality==="hd"?"HD":"클래식";
+    $("btnDmgFormat").textContent=({brief:"간략",minimal:"최소",full:"상세"})[state.dmgFormat]||"간략";
     $("btnDmgScale").textContent=Math.round((state.dmgScale||.9)*100)+"%";
 
     $("dwHitLog").innerHTML = hitHistory.slice(0, 18).map(h => {
@@ -2787,7 +2810,7 @@
       if (bulk.count > 0 && state.meso >= bulk.total) {
         state.meso -= bulk.total;
         state.upgrades[key] = (state.upgrades[key] || 0) + bulk.count;
-        SFX.click();
+
         updateHud();
         renderStatsTab(container);
         const row = container.querySelector(`[data-up="${key}"]`).closest(".item-card");
@@ -2861,7 +2884,7 @@
       if (give <= 0) return;
       state.skills[sid] = skillLv(sid) + give;
       state.sp -= give;
-      SFX.click();
+
       prewarmSfx();
       renderQuickslots();
       updateNotifDots();
@@ -2997,13 +3020,23 @@
     const craft='<div class="craft-row"><b>강화 가루 '+fmt(state.powder)+'</b><div>'+Object.keys(craftCosts).map(type=>'<button class="btn-blue" data-craft="'+type+'" '+(state.powder<craftCosts[type]?"disabled":"")+'>'+type+'% 제작 ('+craftCosts[type]+')</button>').join("")+'</div></div>';
     let content="";
     if(view==="bag"){
-      const sorted=all.slice().sort((a,b)=>Number(b.uid===state.newestLoot)-Number(a.uid===state.newestLoot)||Number(b.uid===lootSelected[k])-Number(a.uid===lootSelected[k])||b.rarity-a.rarity||scoreRoll(b)-scoreRoll(a));
-      const lastPage=Math.max(0,Math.ceil(sorted.length/8)-1);lootPage[k]=Math.min(lastPage,lootPage[k]);const page=lootPage[k];
-      content=renderLootDetail(selected,k)+'<div class="row-between"><b>가방 '+all.length+'개 · 전체 '+inventory().length+'/'+BAG_LIMIT+'</b><span>'+ (page+1)+'/'+(lastPage+1)+'</span></div><button class="btn-muted" id="bulkSalvage">일반·레어 미강화 중복 일괄 분해 ('+bulkCandidates(stars).length+')</button><div class="loot-list">'+sorted.slice(page*8,page*8+8).map(i=>{
+      const grid=state.bagLayout!=="list",pageSize=grid?12:8;
+      // Keep NEW-first then existing rarity/roll sort, and keep the grid stable
+      // while selecting an item (changing selection must not reshuffle slots).
+      const sorted=all.slice().sort((a,b)=>Number(b.uid===state.newestLoot)-Number(a.uid===state.newestLoot)||b.rarity-a.rarity||scoreRoll(b)-scoreRoll(a));
+      const lastPage=Math.max(0,Math.ceil(sorted.length/pageSize)-1);lootPage[k]=Math.max(0,Math.min(lastPage,lootPage[k]));const page=lootPage[k];
+      const cells=sorted.slice(page*pageSize,page*pageSize+pageSize).map(i=>{
         const eq=equippedEntry(slotOf(itemById[i.id]))?.uid===i.uid;
         const better=!eq&&eligibleItem(itemById[i.id])&&lootMetric(i)>(equippedEntry(slotOf(itemById[i.id]))?lootMetric(equippedEntry(slotOf(itemById[i.id])))*1.005:0);
-        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'" data-rarity="'+i.rarity+'"><div class="icon-box">'+iconHTML(i.id)+'</div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'</b><small>'+(bagRankText(i))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'</small></span><em>'+((state.lockedLoot[i.uid]?"🔒 ":"")+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":""))+'</em></button>';
-      }).join("")+'</div><div class="strategy-row"><button data-loot-page="-1" class="btn-muted" '+(page===0?"disabled":"")+'>이전</button><button data-loot-page="1" class="btn-muted" '+(page===lastPage?"disabled":"")+'>다음</button></div>';
+        const tag=(eq?"장착":i.uid===state.newestLoot?"NEW":better?"추천":i.uid===state.inheritUid?"계승":"");
+        const locked=!!state.lockedLoot[i.uid],pressed=i.uid===lootSelected[k];
+        const label=itemLabel(i)+(i.power?" +"+i.power:"")+(locked?" · 잠금":"")+(tag?" · "+tag:"")+" · "+bagRankText(i)+" · 공 "+(itemById[i.id].att+i.att+i.power);
+        const attr='data-pick-loot="'+i.uid+'" data-rarity="'+i.rarity+'" aria-pressed="'+pressed+'" aria-label="'+label.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;")+'"';
+        if(grid)return '<button class="loot-slot '+(pressed?"selected":"")+'" '+attr+'><span class="loot-slot-marker">'+(locked?"🔒 ":"")+tag+'</span><div class="icon-box">'+iconHTML(i.id)+'</div>'+(i.power?'<span class="loot-slot-plus">+'+i.power+'</span>':'')+'<span class="loot-slot-rank" style="color:'+L.rarities[i.rarity].color+'">'+L.rarities[i.rarity].name+'</span></button>';
+        return '<button class="loot-card '+(pressed?"selected":"")+'" '+attr+'><div class="icon-box">'+iconHTML(i.id)+'</div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'</b><small>'+bagRankText(i)+' · 공 '+(itemById[i.id].att+i.att+i.power)+'</small></span><em>'+(locked?"🔒 ":"")+tag+'</em></button>';
+      });
+      if(grid)while(cells.length<pageSize)cells.push('<span class="loot-slot empty" aria-hidden="true"></span>');
+      content='<section class="loot-grid-mode"><div class="row-between loot-grid-toolbar"><b>가방 '+all.length+'개 · 전체 '+inventory().length+'/'+BAG_LIMIT+'</b><div class="loot-view-switch"><button data-loot-layout="grid" aria-pressed="'+grid+'">격자</button><button data-loot-layout="list" aria-pressed="'+(!grid)+'">목록</button></div></div><div class="'+(grid?"loot-grid":"loot-list")+'">'+cells.join("")+'</div><div class="strategy-row loot-grid-pages"><button data-loot-page="-1" class="btn-muted" '+(page===0?"disabled":"")+'>이전</button><span>'+(page+1)+' / '+(lastPage+1)+'</span><button data-loot-page="1" class="btn-muted" '+(page===lastPage?"disabled":"")+'>다음</button></div></section>'+renderLootDetail(selected,k)+'<button class="btn-muted" id="bulkSalvage">일반·레어 미강화 중복 일괄 분해 ('+bulkCandidates(stars).length+')</button>';
     }else if(view==="market"){content='<div id="freeMarket"></div>';
     }else if(view==="shop"){
       const items=[...DATA.WEAPONS,...DATA.ARMORS].filter(x=>!x.dropOnly&&x.cost>0&&x.id!=="1002357");
@@ -3015,10 +3048,13 @@
         return '<div class="loot-card"><div class="icon-box">'+iconHTML(x.id)+'</div><span><b>'+x.name+' · '+found+'/6등급</b><small>'+(stage===null?"전직 기본 지급":DATA.STAGES[stage].name+" · "+lootChance(x.id))+'</small></span>'+(stage===null?"":'<button class="btn-blue" data-target="'+x.id+'" aria-pressed="'+(state.wishlist===x.id)+'">★</button>')+'</div>';
       }).join("")+'</div>';
     }
-    container.innerHTML='<div class="stack">'+(stars?'<div class="strategy-row"><b>표창 자동 장착</b><button class="btn-blue" id="starPin">'+(state.pinStar?"장착 고정":"자동 장착")+'</button>'+[["hunt","사냥"],["boss","보스"],["growth","성장"]].map(([id,label])=>'<button data-star-strategy="'+id+'" class="btn-blue" aria-pressed="'+(state.starStrategy===id&&!state.pinStar)+'">'+label+'</button>').join("")+'</div>':'<div class="info-bar"><b>도감 '+catalogCount()+'종/등급 · 영구 피해 +'+Math.min(20,catalogCount()*.1).toFixed(1)+'%</b><button id="autoSalvage" class="btn-blue">낮은 중복 분해 '+(state.autoSalvage?"ON":"OFF")+'</button></div>')
-      +'<div class="strategy-row">'+[["bag","가방"],["catalog","획득처·도감"],...(!stars?[["shop","상점"]]:[]),["market","자유시장"]].map(([id,label])=>'<button class="btn-blue" data-loot-view="'+id+'" aria-pressed="'+(view===id)+'">'+label+'</button>').join("")+'</div>'+(view==='bag'?buildPanel():'')+(view==='market'?'':targetRow+craft)+content+'</div>';
+    const inventoryHeader=(stars?'<div class="strategy-row"><b>표창 자동 장착</b><button class="btn-blue" id="starPin">'+(state.pinStar?"장착 고정":"자동 장착")+'</button>'+[["hunt","사냥"],["boss","보스"],["growth","성장"]].map(([id,label])=>'<button data-star-strategy="'+id+'" class="btn-blue" aria-pressed="'+(state.starStrategy===id&&!state.pinStar)+'">'+label+'</button>').join("")+'</div>':'<div class="info-bar"><b>도감 '+catalogCount()+'종/등급 · 영구 피해 +'+Math.min(20,catalogCount()*.1).toFixed(1)+'%</b><button id="autoSalvage" class="btn-blue">낮은 중복 분해 '+(state.autoSalvage?"ON":"OFF")+'</button></div>');
+    const viewTabs='<div class="strategy-row">'+[["bag","가방"],["catalog","획득처·도감"],...(!stars?[["shop","상점"]]:[]),["market","자유시장"]].map(([id,label])=>'<button class="btn-blue" data-loot-view="'+id+'" aria-pressed="'+(view===id)+'">'+label+'</button>').join("")+'</div>';
+    // Bag is the primary interaction: show the slots immediately after the
+    // tabs. Automation, presets and crafting remain available further down.
+    container.innerHTML='<div class="stack">'+(view==="bag"?viewTabs+content+inventoryHeader+buildPanel()+targetRow+craft:inventoryHeader+viewTabs+(view==="market"?"":targetRow+craft)+content)+'</div>';
     const redraw=()=>renderLootTab(container,stars);
-    const bind=(sel,fn)=>container.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+    const bind=(sel,fn)=>container.querySelectorAll(sel).forEach(b=>b.onclick=e=>fn(b,e));
     if(view==="market"){
       if(previousMarket)$("freeMarket").replaceWith(previousMarket);
       const marketRoot=$("freeMarket");
@@ -3045,8 +3081,16 @@
     if($("compactLoot"))$("compactLoot").onclick=()=>{lootCompact[k]=!lootCompact[k];redraw();};
     bind("[data-lock-loot]",b=>{const uid=b.dataset.lockLoot;if(entry(uid)){if(state.lockedLoot[uid])delete state.lockedLoot[uid];else state.lockedLoot[uid]=true;saveGame(true);redraw();}});
     bind("[data-loot-view]",b=>{lootView[k]=b.dataset.lootView;lootPage[k]=0;redraw();});
+    bind("[data-loot-layout]",b=>{if(state.bagLayout===b.dataset.lootLayout)return;state.bagLayout=b.dataset.lootLayout;lootPage[k]=0;saveGame(true);redraw();container.querySelector('[data-loot-layout="'+state.bagLayout+'"]')?.focus({preventScroll:true});});
     bind("[data-loot-page]",b=>{lootPage[k]+=Number(b.dataset.lootPage);redraw();});
-    bind("[data-pick-loot]",b=>{lootSelected[k]=b.dataset.pickLoot;lootCompact[k]=false;redraw();container.scrollTop=0;});
+    bind("[data-pick-loot]",(b,e)=>{
+      lootSelected[k]=b.dataset.pickLoot;lootCompact[k]=false;redraw();
+      container.querySelector('[data-pick-loot="'+lootSelected[k]+'"]')?.focus({preventScroll:true});
+      // On touch/click expose the selected item summary within the scrolling
+      // inventory window; keep keyboard focus on its selected slot.
+      const detail=$("lootDetail"),bounds=container.getBoundingClientRect(),head=detail?.querySelector(".loot-head")?.getBoundingClientRect();
+      if(e.detail!==0&&head&&head.bottom>bounds.bottom)container.scrollTop+=head.top-bounds.top-6;
+    });
     bind("[data-loot-equip]",b=>equipLoot(b.dataset.lootEquip));
     bind("[data-upgrade-loot]",b=>upgradeLoot(entry(b.dataset.upgradeLoot),b.dataset.scrollType));
     bind("[data-inherit]",b=>{state.inheritUid=state.inheritUid===b.dataset.inherit?null:b.dataset.inherit;saveGame(true);redraw();});
@@ -3121,7 +3165,7 @@
       state.difficulty = tier;
       state.stageIndex = idx;
       state.stageKills = 0;
-      SFX.click(); populateField(); updateHud(); renderBottomTab(); saveGame(true);
+       populateField(); updateHud(); renderBottomTab(); saveGame(true);
       showToast(mode.name+" · "+getStage().name);
     });
     openModal("stageModal");
@@ -3319,7 +3363,6 @@
       message = reward.title + " 완료 · 경험치 +" + fmt(xp);
     } else return;
     if (d.claimStory != null || d.claimJob) SFX.scrollOk();
-    else SFX.click();
     showToast(message);
     updateHud();
     saveGame(true);
@@ -3554,6 +3597,8 @@
   }
 
   function normalizeLoadedState() {
+    state.bagLayout=state.bagLayout==="list"?"list":"grid";
+    state.dmgFormat=["brief","minimal","full"].includes(state.dmgFormat)?state.dmgFormat:"brief";
     state.dmgQuality=state.dmgQuality==="hd"?"hd":"retro";
     state.dmgScale=[.75,.9,1,1.15].includes(state.dmgScale)?state.dmgScale:.9;
     state.dmgSkin=state.dmgSkin==="violet"?"violet":"classic";
@@ -3634,7 +3679,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.4", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3701,6 +3746,15 @@
   function bindEvents() {
     document.addEventListener("pointerdown", () => unlockAudio(), { passive: true });
     document.addEventListener("click", () => unlockAudio(), { passive: true });
+    document.addEventListener("click",e=>{
+      if(!e.isTrusted||!(e.target instanceof Element))return;
+      const el=e.target.closest('button,summary,input[type="checkbox"],input[type="radio"],[role="button"],[data-boss-card]:not(.locked)');
+      if(!el||el.closest('[inert]')||el.matches(':disabled,[aria-disabled="true"]'))return;
+      // Sound toggles handle their final mute state themselves. Other actions
+      // play once in capture, before any renderer removes the clicked node.
+      if(el.id==="btnSound"||el.id==="sfxOption")return;
+      unlockAudio();SFX.click();
+    },{capture:true,passive:true});
     document.addEventListener("visibilitychange", () => document.hidden ? suspend() : resume());
     window.addEventListener("storage",e=>{if(e.key===SAVE_KEY || e.key===null){try{canWriteSave();}catch{setSaveWarning("저장 확인 실패 · JSON을 백업하세요.");}}});
     window.addEventListener("pagehide", suspend);
@@ -3729,14 +3783,14 @@
       if (state.level < nextSt.reqLv) { showToast(`Lv.${nextSt.reqLv} 달성 후 입장할 수 있습니다!`); return; }
       state.stageIndex = nextIdx; state.stageKills = 0; activeBoss = null; bossReadyToasted = false; populateField(); updateHud(); saveGame(true);
     });
-    $("stageSelectBtn")?.addEventListener("click", () => { unlockAudio(); SFX.click(); openStageModal(); });
+    $("stageSelectBtn")?.addEventListener("click", () => { unlockAudio();  openStageModal(); });
     $("btnCloseStageModal")?.addEventListener("click", () => closeModal("stageModal"));
 
     $("btnChallengeBoss").addEventListener("click", () => { unlockAudio(); if (activeBoss) return; spawnFieldBoss(state.stageIndex); updateHud(); });
-    $("btnBossMenu")?.addEventListener("click", () => { unlockAudio(); SFX.click(); openBossModal(); });
+    $("btnBossMenu")?.addEventListener("click", () => { unlockAudio();  openBossModal(); });
     $("btnDirectBossNow")?.addEventListener("click", () => { unlockAudio(); if (activeBoss?.isTrial) return; activeBoss = null; spawnFieldBoss(state.stageIndex); updateHud(); closeModal("bossModal"); });
     $("btnCloseBossModal")?.addEventListener("click", () => closeModal("bossModal"));
-    $("btnToggleAutoBoss")?.addEventListener("click", () => { unlockAudio(); state.autoBoss = !state.autoBoss; if (!state.autoBoss) { state.autoRepeat = false; repeatDelay = 0; } SFX.click(); saveGame(true); updateBossHud(); openBossModal(); });
+    $("btnToggleAutoBoss")?.addEventListener("click", () => { unlockAudio(); state.autoBoss = !state.autoBoss; if (!state.autoBoss) { state.autoRepeat = false; repeatDelay = 0; }  saveGame(true); updateBossHud(); openBossModal(); });
     $("repeatBoss").onclick = () => {
       state.autoRepeat = !state.autoRepeat;
       if (state.autoRepeat) state.autoBoss = true;
@@ -3746,7 +3800,10 @@
     $("lockStage").onclick = () => { state.lockMap = !state.lockMap; saveGame(true); openBossModal(); };
     $("awayClose").onclick = $("awayOK").onclick = () => closeModal("awayModal");
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") document.querySelectorAll(".modal-backdrop,#damageWindow").forEach(el => el.classList.add("hidden"));
+      if(e.key==="Escape"&&!e.repeat){
+        const visible=[...document.querySelectorAll(".modal-backdrop,#damageWindow")].filter(el=>!el.classList.contains("hidden"));
+        visible.forEach(el=>el.classList.add("hidden"));if(visible.length){unlockAudio();SFX.click();}
+      }
     });
     $("btnRetreatBoss")?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -3770,6 +3827,7 @@
     $("btnCloseDmgWin").addEventListener("click", () => $("damageWindow").classList.add("hidden"));
     $("btnDmgSkinToggle").addEventListener("click", () => { state.dmgSkin = state.dmgSkin === "classic" ? "violet" : "classic"; saveGame(true); updateDamageWindow(); });
     $("btnDmgQuality").onclick=()=>{state.dmgQuality=state.dmgQuality==="hd"?"retro":"hd";prewarmCurrentStage();resizeCanvas();saveGame(true);updateDamageWindow();};
+    $("btnDmgFormat").onclick=()=>{const modes=["brief","minimal","full"];state.dmgFormat=modes[(modes.indexOf(state.dmgFormat)+1)%modes.length];saveGame(true);updateDamageWindow();};
     $("btnDmgScale").onclick=()=>{const sizes=[.75,.9,1,1.15];state.dmgScale=sizes[(sizes.indexOf(state.dmgScale)+1)%sizes.length];saveGame(true);updateDamageWindow();};
     $("btnClearLog").addEventListener("click", () => { hitHistory = []; updateDamageWindow(); });
 
@@ -3778,7 +3836,7 @@
     $("btnSound").addEventListener("click", (e) => {
       e.stopPropagation(); userInteracted = true; state.sound = !state.sound;
       $("btnSound").setAttribute("aria-pressed",String(state.sound)); saveGame(true);
-      if (state.sound) { unlockAudio(); SFX.click(); }
+      if(state.sound){unlockAudio();if(e.isTrusted)SFX.click();}else stopUiClick();
     });
 
     // Dedicated pixel icons keep the journal and crystal distinct from potion items.
@@ -3818,10 +3876,10 @@
     $("btnExportSave").addEventListener("click", exportSaveCode);
     $("btnImportSave").addEventListener("click", importSaveCode);
     $("musicOption").onchange = () => { state.bgm = $("musicOption").checked; syncBgm(true); saveGame(true); };
-    $("sfxOption").onchange = () => {
+    $("sfxOption").onchange = e => {
       state.sound = $("sfxOption").checked;
       $("btnSound").setAttribute("aria-pressed", String(state.sound));
-      if (state.sound) previewHits();
+      if(state.sound){unlockAudio();if(e.isTrusted)SFX.click();previewHits();}else stopUiClick();
       saveGame(true);
     };
     $("tickTest").onclick = previewHits;
@@ -3832,7 +3890,7 @@
       if (!$("resetGate").checked) return;
       try{if(!canWriteSave())return;}catch{setSaveWarning("저장 확인 실패");return;}
       const old = state;
-      state = freshRunState({}, 0, 0, { bgm: old.bgm, sound: old.sound, nickname:old.nickname,dmgSkin:old.dmgSkin,dmgQuality:old.dmgQuality,dmgScale:old.dmgScale });
+      state = freshRunState({}, 0, 0, { bgm: old.bgm, sound: old.sound, nickname:old.nickname,dmgSkin:old.dmgSkin,dmgQuality:old.dmgQuality,dmgScale:old.dmgScale,dmgFormat:old.dmgFormat,bagLayout:old.bagLayout });
       normalizeInventory();
       try {
         localStorage.setItem(SAVE_KEY + "_before_reset", JSON.stringify(old));
@@ -3885,14 +3943,14 @@
     $("btnRbConfirm").addEventListener("click", doRebirth);
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => { unlockAudio(); SFX.click(); resetScrollConfirmId = null; state.activeTab = btn.getAttribute("data-tab"); renderBottomTab(); });
+      btn.addEventListener("click", () => { unlockAudio();  resetScrollConfirmId = null; state.activeTab = btn.getAttribute("data-tab"); renderBottomTab(); });
     });
   }
 
   function showTitle() {
     window.showMapleTitle({
       readSave, data: DATA,
-      enterGame(nickname) { init(nickname); unlockAudio(); }
+      enterGame(nickname) { init(nickname); unlockAudio(); SFX.click(); }
     });
   }
 

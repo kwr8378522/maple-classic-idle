@@ -35,7 +35,7 @@ def render():
               "TITLE_SCRIPT": code((SOURCE / "title.js").read_text(encoding="utf-8")),
               "TITLE": (SOURCE / "title.html").read_text(encoding="utf-8"),
               "ASSETS": code("window.__MAPLE_ASSETS__=" + assets() + ";")}
-    for name in ("game-data", "game-rules", "quests", "loot", "world-chat", "leaderboard", "market", "loot-celebration", "dojo-appearance", "damage-format", "damage-units", "damage-hd", "damage-classic-units", "game-engine"):
+    for name in ("game-data", "game-rules", "quests", "loot", "world-chat", "leaderboard", "market", "loot-celebration", "dojo-appearance", "damage-format", "damage-units", "damage-hd", "damage-classic-units", "damage-spacing", "game-engine"):
         blocks[name.upper().replace("-", "_")] = code("\n" + (SOURCE / (name + ".js")).read_text(encoding="utf-8") + "\n")
     for key, content in blocks.items():
         marker = f"<!-- {key}_PLACEHOLDER -->"
