@@ -69,9 +69,9 @@ def exercise(browser):
     p.locator("#lootBanner .btn-amber").click()
     # Large hits are actually rendered with a Korean-unit label.
     p.evaluate("""() => {
-      window.hitLabels=[];const maps=Object.values(window.MAPLE_DAMAGE_HD);
-      const unitSources=new Set(maps.flatMap(m=>Object.entries(m).filter(([k])=>!(/^[0-9]$/.test(k))).map(([,i])=>i.src)));
-      const digitSources=new Set(maps.flatMap(m=>Object.entries(m).filter(([k])=>/^[0-9]$/.test(k)).map(([,i])=>i.src)));
+      window.hitLabels=[];const maps=Object.values(window.MAPLE_DAMAGE_CLASSIC_UNITS);
+      const unitSources=new Set(maps.flatMap(m=>Object.values(m).map(i=>i.src)));
+      const digitSources=new Set(Object.values(__MAPLE_ASSETS__.damage).flatMap(m=>Object.entries(m).filter(([k])=>/^[0-9]$/.test(k)).map(([,i])=>i.src)));
       const original=CanvasRenderingContext2D.prototype.drawImage;
       CanvasRenderingContext2D.prototype.drawImage=function(im,...a){if(unitSources.has(im?.src))hitLabels.push('unit');if(digitSources.has(im?.src))hitLabels.push('digit');return original.call(this,im,...a)};
       }""")
@@ -102,7 +102,13 @@ def hd_density(browser):
     p=smoke.launch(browser,save_fixture(),stepped=True,device_scale_factor=3)
     p.set_viewport_size({"width":430,"height":932})
     p.wait_for_timeout(500)
+    assert p.evaluate("damageCanvas.width===gameCanvas.width && gameCanvas.width===Math.floor(canvasWrap.clientWidth*1.5)")
+    p.click("#btnToggleDmgWin");assert p.inner_text("#btnDmgQuality")=="클래식"
+    p.click("#btnDmgQuality")
     assert p.evaluate("damageCanvas.width===canvasWrap.clientWidth*3 && gameCanvas.width===Math.floor(canvasWrap.clientWidth*1.5)")
+    p.click("#btnDmgScale");assert smoke.read(p)["dmgScale"]==1 and smoke.read(p)["dmgQuality"]=="hd"
+    p.click("#btnDmgQuality");assert p.evaluate("damageCanvas.width===gameCanvas.width")
+    p.click("#btnCloseDmgWin")
     assert p.evaluate("getComputedStyle(damageCanvas).pointerEvents==='none'")
     smoke.tick(p,2)
     p.close()

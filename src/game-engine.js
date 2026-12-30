@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.7.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.7.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -65,11 +65,20 @@
     return im;
   }
 
-  function getDamageSprite(setName, key) {
-    const raw = window.MAPLE_DAMAGE_HD?.[setName]?.[key] || RAW_ASSETS.damage?.[setName]?.[key] || window.MAPLE_DAMAGE_UNITS?.[setName]?.[key];
-    if (!raw) return null;
-    const ck = `${setName}:${key}`;
-    if (!_cache.damage[ck]) _cache.damage[ck] = { ...raw, img: makeImg(raw.src) };
+  function getDamageSprite(setName,key,quality=state?.dmgQuality||"retro") {
+    let raw;
+    if(key==="effect")raw=RAW_ASSETS.damage?.[setName]?.[key];
+    else if(quality==="hd")raw=window.MAPLE_DAMAGE_HD?.[setName]?.[key];
+    else if(/^\d$/.test(key)){
+      // Larger original digit variant, already present in the user's game.
+      // Preserve its chunky contour and authentic gradient.
+      const orig=RAW_ASSETS.damage?.[setName.replace(/0$/,"1")]?.[key]||RAW_ASSETS.damage?.[setName]?.[key];
+      if(orig)raw={...orig,w:orig.w*.87,h:orig.h*.87};
+    }else raw=window.MAPLE_DAMAGE_CLASSIC_UNITS?.[setName]?.[key];
+    raw=raw||RAW_ASSETS.damage?.[setName]?.[key]||window.MAPLE_DAMAGE_UNITS?.[setName]?.[key];
+    if(!raw)return null;
+    const ck=quality+":"+setName+":"+key;
+    if(!_cache.damage[ck])_cache.damage[ck]={...raw,img:makeImg(raw.src)};
     return _cache.damage[ck];
   }
 
@@ -514,6 +523,7 @@
       sound: statsKeep.sound !== undefined ? statsKeep.sound : true,
       bgm: statsKeep.bgm !== undefined ? statsKeep.bgm : true,
       dmgSkin: statsKeep.dmgSkin || "classic",
+      dmgQuality:statsKeep.dmgQuality==="hd"?"hd":"retro",dmgScale:[.75,.9,1,1.15].includes(statsKeep.dmgScale)?statsKeep.dmgScale:.9,
       buyQty: 1,
       activeTab: "stats",
     };
@@ -1846,7 +1856,7 @@
       bossKills: state.bossKills,
       sound: state.sound,
       bgm: state.bgm,
-      dmgSkin: state.dmgSkin,
+      dmgSkin: state.dmgSkin,dmgQuality:state.dmgQuality,dmgScale:state.dmgScale,
       equippedStar: state.equippedStar, nickname:state.nickname,
     };
     const prevRb = state.rebirthBonus || { dmgPct: 0, attPct: 0, expPct: 0, mesoPct: 0 };
@@ -1928,7 +1938,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     if(damageCanvas&&damageCtx){
-      const hdDpr=Math.min(window.devicePixelRatio||1,3);
+      const hdDpr=Math.min(window.devicePixelRatio||1,state.dmgQuality==="hd"?3:1.5);
       damageCanvas.width=Math.round(w*hdDpr);damageCanvas.height=Math.round(h*hdDpr);
       damageCtx.setTransform(hdDpr,0,0,hdDpr,0,0);damageCtx.imageSmoothingEnabled=true;damageCtx.imageSmoothingQuality="high";
     }
@@ -1975,10 +1985,13 @@
     }
     if(!refH)refH=d.crit?39:33;
     if(!ready){ctx.font="bold "+refH+"px sans-serif";totalW=Math.max(totalW,ctx.measureText(str).width);}
-    const widthLimit=large?Math.max(112,viewW*(activeBoss?.60:.54)):activeBoss?viewW*.35:Math.max(51,viewW*.13);
+    const retro=state.dmgQuality!=="hd";
+    const size=state.dmgScale||.9;
+    // Match classic combat proportions: numbers complement, not cover, sprites.
+    const widthLimit=large?Math.max(96,viewW*(activeBoss?(retro?.55:.60):(retro?.49:.54)))*size:Math.max(42,viewW*(activeBoss?.35:.15))*size;
     const ds=clamp((d.worldScale||.9)*.95,.62,.95);
-    const scale=Math.min((d.crit?.90:.86)*popScale*ds,widthLimit/Math.max(1,totalW));
-    return {str,setName,sprites,ready,totalW,refH,scale,large,
+    const scale=Math.min((d.crit?.90:.86)*popScale*ds*size,widthLimit/Math.max(1,totalW));
+    return {str,setName,sprites,ready,totalW,refH,scale,large,retro,
       y:d.y-(1-Math.pow(1-ratio,2))*38,
       alpha:ratio>.68?1-(ratio-.68)/.32:1};
   }
@@ -1988,7 +2001,7 @@
     if(l.large&&!placement)return;
     const margin=l.totalW*l.scale*.5+3;
     const x=placement?placement.x:clamp(d.x,margin,viewW-margin),y=placement?placement.y:l.y;
-    ctx.save();ctx.globalAlpha=l.alpha;ctx.translate(x,y);ctx.scale(l.scale,l.scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.save();ctx.globalAlpha=l.alpha;ctx.translate(x,y);ctx.scale(l.scale,l.scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=l.retro?"medium":"high";
     if(!l.ready){
       // During initial image decoding only, use matching gradient and outline.
       ctx.font="bold "+l.refH+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";
@@ -2000,7 +2013,13 @@
       ctx.fillStyle=grad;ctx.fillText(l.str,0,0,l.totalW);ctx.restore();return;
     }
     let cursorX=-l.totalW/2;
-    if(d.crit){
+    if(d.crit&&l.retro){
+      const eff=getDamageSprite("NoCri1","effect","retro");
+      if(eff?.img?.complete&&eff.img.naturalWidth){
+        const ew=l.refH*1.13,eh=l.refH*.84;
+        ctx.save();ctx.globalAlpha=l.alpha*.94;ctx.drawImage(eff.img,cursorX-ew*.40,-l.refH*.94,ew,eh);ctx.restore();
+      }
+    }else if(d.crit){
       // Soft HD critical burst, contained within the label's own box.
       ctx.save();ctx.globalAlpha=l.alpha*.66;
       const fx=cursorX+Math.min(14,l.totalW*.25),fy=-l.refH*.58,fr=l.refH*.63;
@@ -2009,9 +2028,9 @@
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(fx,fy,fr,0,Math.PI*2);ctx.fill();ctx.restore();
     }
     for(const item of l.sprites){
-      const waveY=0;
+      const waveY=l.retro?Math.sin(item.i*1.9)*.55:0;
       const baseTop=-l.refH+(l.refH-item.sp.h)*.5+(item.unit?1:0);
-      ctx.drawImage(item.sp.img,cursorX,baseTop+waveY,item.sp.w,item.sp.h);
+      ctx.drawImage(item.sp.img,l.retro?Math.round(cursorX):cursorX,baseTop+waveY,item.sp.w,item.sp.h);
       cursorX+=item.adv;
     }
     ctx.restore();
@@ -2671,6 +2690,8 @@
     $("dwStar").textContent = st.starInfo?.star ? `${st.starInfo.star.name} (공+${st.starInfo.total})` : "미장착 (초보자)";
     $("dwLastSkill").textContent = lastSkillName;
     $("btnDmgSkinToggle").textContent = state.dmgSkin === "violet" ? "보라" : "기본";
+    $("btnDmgQuality").textContent=state.dmgQuality==="hd"?"HD":"클래식";
+    $("btnDmgScale").textContent=Math.round((state.dmgScale||.9)*100)+"%";
 
     $("dwHitLog").innerHTML = hitHistory.slice(0, 18).map(h => {
       const icon = h.skillId === "0000000" ? getItemSrc(state.equippedWeapon) : getSkillIcon(h.skillId);
@@ -3533,6 +3554,9 @@
   }
 
   function normalizeLoadedState() {
+    state.dmgQuality=state.dmgQuality==="hd"?"hd":"retro";
+    state.dmgScale=[.75,.9,1,1.15].includes(state.dmgScale)?state.dmgScale:.9;
+    state.dmgSkin=state.dmgSkin==="violet"?"violet":"classic";
     state.autoBoss = !!state.autoBoss;
     state.runBossKills = Number(state.runBossKills) || 0;
     const rb = state.rebirthBonus && typeof state.rebirthBonus === "object" ? state.rebirthBonus : {};
@@ -3610,7 +3634,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3745,6 +3769,8 @@
     });
     $("btnCloseDmgWin").addEventListener("click", () => $("damageWindow").classList.add("hidden"));
     $("btnDmgSkinToggle").addEventListener("click", () => { state.dmgSkin = state.dmgSkin === "classic" ? "violet" : "classic"; saveGame(true); updateDamageWindow(); });
+    $("btnDmgQuality").onclick=()=>{state.dmgQuality=state.dmgQuality==="hd"?"retro":"hd";prewarmCurrentStage();resizeCanvas();saveGame(true);updateDamageWindow();};
+    $("btnDmgScale").onclick=()=>{const sizes=[.75,.9,1,1.15];state.dmgScale=sizes[(sizes.indexOf(state.dmgScale)+1)%sizes.length];saveGame(true);updateDamageWindow();};
     $("btnClearLog").addEventListener("click", () => { hitHistory = []; updateDamageWindow(); });
 
     $("btnBgm").addEventListener("click", (e) => { e.stopPropagation(); userInteracted = true; state.bgm = !state.bgm; syncBgm(state.bgm); saveGame(true); });
@@ -3806,7 +3832,7 @@
       if (!$("resetGate").checked) return;
       try{if(!canWriteSave())return;}catch{setSaveWarning("저장 확인 실패");return;}
       const old = state;
-      state = freshRunState({}, 0, 0, { bgm: old.bgm, sound: old.sound, nickname:old.nickname });
+      state = freshRunState({}, 0, 0, { bgm: old.bgm, sound: old.sound, nickname:old.nickname,dmgSkin:old.dmgSkin,dmgQuality:old.dmgQuality,dmgScale:old.dmgScale });
       normalizeInventory();
       try {
         localStorage.setItem(SAVE_KEY + "_before_reset", JSON.stringify(old));

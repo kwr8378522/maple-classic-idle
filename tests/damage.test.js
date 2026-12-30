@@ -32,3 +32,11 @@ test('HD glyphs have 4x native pixels for digits and Hangul in every palette',()
    }
  }
 });
+
+test('classic Hangul glyphs are 2x rather than HD density',()=>{
+ require('../src/damage-classic-units.js');
+ for(const set of ['NoRed0','NoCri0','NoViolet0'])for(const ch of '만억조경해자양구간정재극'){
+  const g=window.MAPLE_DAMAGE_CLASSIC_UNITS[set][ch],png=Buffer.from(g.src.split(',')[1],'base64');
+  assert.equal(png.readUInt32BE(16),g.w*2);assert.equal(png.readUInt32BE(20),g.h*2);
+ }
+});
