@@ -68,16 +68,38 @@ def tab(page, name):
 
 def title_screen(browser):
     page = launch(browser, None, title=True, stepped=True)
+    assert page.is_visible("#playIntro")
+    page.evaluate("""() => {
+        window.introNotes = [];
+        for (const [source,kind] of [[AudioBufferSourceNode,"string"],[OscillatorNode,"bell"]]) {
+          const original = source.prototype.start;
+          source.prototype.start = function(t,...args) {
+            introNotes.push([kind,t,this.context.state]);
+            return original.call(this,t,...args);
+          };
+        }
+    }""")
+    page.click("#playIntro")
     for scene in ("wz", "nexon", "book"):
         page.wait_for_selector(f"#titleScreen[data-scene={scene}]")
+    notes = page.evaluate("introNotes")
+    assert [n[0] for n in notes] == ["string"] * 8 + ["bell"] * 9
+    assert .6 < notes[2][1] - notes[0][1] < .63
+    assert notes[8][2] == "running" and notes[8][1] > notes[7][1]
     assert page.inner_text("#startGame") == "게임 시작"
+    assert page.inner_text("#mapPreview") == "헤네시스 사냥터 I"
+    page.click("#introSound")
+    page.click("#replayIntro")
+    assert page.is_visible(".orangePointer")
+    page.keyboard.press("Escape")
+    assert page.is_visible("#startGame") and page.evaluate("introNotes.length") == len(notes)
     assert page.evaluate("appShell.inert && !document.querySelector('#tabBody .item-card')")
     assert read(page) is None
     colors = []
     for mode in ("light", "dark"):
         page.emulate_media(color_scheme=mode)
         colors.append(page.evaluate("""() => [titleScreen, startGame, savePreview,
-            document.querySelector('.bookCover')].map(el => {
+            document.querySelector('.bookCover'),document.querySelector('.plank')].map(el => {
               const s = getComputedStyle(el);
               return [s.color,s.backgroundColor,s.backgroundImage,s.colorScheme]
             })"""))
@@ -97,6 +119,7 @@ def title_screen(browser):
 
     save = {"level": 72, "jobTier": 3, "savedAt": 1, "sound": False, "bgm": False}
     page = launch(browser, save, title=True, stepped=True)
+    assert not page.is_visible("#playIntro")
     page.click("#skipIntro")
     assert page.inner_text("#startGame") == "이어하기"
     assert "Lv.72" in page.inner_text("#savePreview") and "허밋" in page.inner_text("#savePreview")

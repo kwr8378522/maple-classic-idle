@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild offline from the existing bundle, or use a freshly prepared asset pack."""
 import argparse
+import base64
 import json
 from pathlib import Path
 
@@ -28,7 +29,10 @@ def render():
     def code(s):
         return "<script>" + s.replace("</", "<\\/") + "</script>"
     styles = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("classic.css", "title.css"))
+    forest = base64.b64encode((SOURCE / "forest.webp").read_bytes()).decode("ascii")
+    styles = styles.replace('url("forest.webp")', f'url("data:image/webp;base64,{forest}")')
     blocks = {"STYLE": "<style>\n" + styles + "</style>",
+              "TITLE_SCRIPT": code((SOURCE / "title.js").read_text(encoding="utf-8")),
               "TITLE": (SOURCE / "title.html").read_text(encoding="utf-8"),
               "ASSETS": code("window.__MAPLE_ASSETS__=" + assets() + ";")}
     for name in ("game-data", "game-rules", "quests", "game-engine"):

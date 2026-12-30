@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.3.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.3.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -3208,7 +3208,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3436,60 +3436,10 @@
   }
 
   function showTitle() {
-    const screen = $("titleScreen");
-    const start = $("startGame");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const logoDuration = 1350;
-    let timer;
-
-    function preview() {
-      const saved = readSave();
-      $("savePreview").textContent = saved
-        ? `Lv.${saved.level} · ${DATA.JOBS[saved.jobTier ?? 0].name}`
-        : "첫 번째 모험";
-      start.textContent = saved ? "이어하기" : "게임 시작";
-    }
-    function showBook() {
-      clearTimeout(timer);
-      screen.dataset.scene = "book";
-      $("prologue").hidden = true;
-      $("titleWorld").hidden = false;
-      preview();
-      window.addEventListener("storage", preview);
-    }
-    function enter(event) {
-      event.stopPropagation();
-      if (screen.dataset.scene !== "book") return;
-      screen.dataset.scene = "opening";
-      window.removeEventListener("storage", preview);
-      document.removeEventListener("keydown", shortcuts);
-      init();
-      unlockAudio();
-      const finish = () => {
-        screen.remove();
-        $("appShell").inert = false;
-        if (!$("awayModal").classList.contains("hidden")) $("awayOK").focus({preventScroll:true});
-      };
-      if (reduced.matches) finish();
-      else setTimeout(finish, 730);
-    }
-    function shortcuts(event) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-      const book = screen.dataset.scene === "book";
-      if (!["Enter", " "].includes(event.key) && (book || event.key !== "Escape")) return;
-      event.preventDefault();
-      if (event.repeat) return;
-      if (book) enter(event);
-      else showBook();
-    }
-    document.addEventListener("keydown", shortcuts);
-    $("prologue").addEventListener("click", showBook, {once:true});
-    start.addEventListener("click", enter, {once:true});
-    if (reduced.matches) showBook();
-    else timer = setTimeout(() => {
-      screen.dataset.scene = "nexon";
-      timer = setTimeout(showBook, logoDuration);
-    }, logoDuration);
+    window.showMapleTitle({
+      readSave, data: DATA,
+      enterGame() { init(); unlockAudio(); }
+    });
   }
 
   function init() {
