@@ -536,3 +536,10 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .loot-list{display:grid;gap:4px;min-width:0}.loot-card{text-align:left;display:flex;align-items:center;gap:6px;background:linear-gradient(#fff,#eaf0f7);border:1px solid #9fbad1;border-radius:5px;padding:5px;color:#294763;min-width:0;width:100%;font-size:11px}.loot-card.selected{background:#fff3cd;border-color:#dcac51}.loot-card>span{min-width:0;flex:1;overflow-wrap:anywhere}.loot-card b,.loot-card small{display:block}.loot-card small{font-size:10px;color:#526779}.loot-card em{font-size:10px;font-weight:900;color:#b06c15;white-space:nowrap}.loot-card .icon-box{flex:none;width:34px;height:34px}.loot-card button{flex:none;min-height:30px}.craft-row{padding:7px;background:#e4f0fc;border:1px solid #95b7cc;border-radius:5px;font-size:11px}.craft-row>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.craft-row button{flex:1;white-space:nowrap;padding:5px 2px;font-size:10px}
 .loot-old{font-size:10px;color:#496b80;overflow-wrap:anywhere}
 .boss-record>small{flex:none;text-align:center;min-width:36px}.boss-record>small b{font-size:11px;color:#24506e}
+
+/* Maple-like potential grade colors, v0.6.1; numeric rarity/save schema unchanged. */
+.loot-card[data-rarity="1"],.loot-detail[data-rarity="1"]{border-color:#4796d5}
+.loot-card[data-rarity="2"],.loot-detail[data-rarity="2"]{border-color:#9867d7}
+.loot-card[data-rarity="3"],.loot-detail[data-rarity="3"]{border-color:#d8ad2b}
+.loot-card[data-rarity="4"],.loot-detail[data-rarity="4"],.loot-banner[data-rarity="4"]{border-color:#38ac69;box-shadow:0 0 5px #56b76b70}
+.loot-card[data-rarity="5"],.loot-detail[data-rarity="5"],.loot-banner[data-rarity="5"]{border-color:#ec74ba;box-shadow:0 0 7px #e86fbd80}

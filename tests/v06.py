@@ -43,7 +43,7 @@ def game_features(browser):
     p.click("#targetRedeem")
     p.evaluate("Math.random=window.savedRandom")
     assert any(i["rarity"]==5 for i in smoke.read(p)["lootBag"].values() if i["id"]=="field_0")
-    assert "신화 숲의 냄비뚜껑" in p.locator("#worldChatMount").text_content()
+    assert "미스틱 숲의 냄비뚜껑" in p.locator("#worldChatMount").text_content()
     p.locator("#lootBanner .btn-amber").click()
     d=smoke.read(p);assert d["lootBag"][d["equipUids"]["hat"]]["rarity"]==5
     assert len([i for i in smoke.read(p)["lootBag"].values() if i["id"]=="field_0"])>=2

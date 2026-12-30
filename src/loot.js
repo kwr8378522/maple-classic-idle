@@ -6,11 +6,11 @@ window.MAPLE_LOOT = (() => {
   "use strict";
   const rarities = Object.freeze([
     {name:"일반",color:"#475569",att:2,luk:2,affixes:0,maxAffix:0},
-    {name:"고급",color:"#15803d",att:3,luk:3,affixes:1,maxAffix:2},
-    {name:"희귀",color:"#0369a1",att:5,luk:4,affixes:1,maxAffix:4},
-    {name:"영웅",color:"#7c3aed",att:7,luk:6,affixes:2,maxAffix:5},
-    {name:"전설",color:"#b45309",att:10,luk:8,affixes:2,maxAffix:7},
-    {name:"신화",color:"#be185d",att:14,luk:10,affixes:3,maxAffix:9},
+    {name:"레어",color:"#1565ba",att:3,luk:3,affixes:1,maxAffix:2},
+    {name:"에픽",color:"#7c3aed",att:5,luk:4,affixes:1,maxAffix:4},
+    {name:"유니크",color:"#a36600",att:7,luk:6,affixes:2,maxAffix:5},
+    {name:"레전더리",color:"#137633",att:10,luk:8,affixes:2,maxAffix:7},
+    {name:"미스틱",color:"#be185d",att:14,luk:10,affixes:3,maxAffix:9},
   ].map(Object.freeze));
 
   // Conditional on the item dropping; map-specific drop rates are applied by the engine.

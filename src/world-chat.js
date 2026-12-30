@@ -88,7 +88,7 @@ window.MAPLE_CHAT = (() => {
       ["farmer", "{x} 옵션 진짜 잘 붙으면 오래 쓸 듯"],
       ["farmer", "{x} 먹고 나면 다음 사냥터 가야지"],
       ["farmer", "{x} 강화 재료 모아 놓는 중입니다"],
-      ["farmer", "{x} 전설 뜨는 날은 화면 캡처해 놔야겠다"],
+      ["farmer", "{x} 레전더리 뜨는 날은 화면 캡처해 놔야겠다"],
       ["grump", "{x} 나만 안 뜨는 거 같은데"],
       ["grump", "{x} 한 개만 먹자 진짜"],
       ["grump", "{x} 옵션 확인할 때마다 심장 아픔"],
@@ -174,8 +174,8 @@ window.MAPLE_CHAT = (() => {
     ["grump","저도 오늘 실패해서 공감합니다"],["helper","남은 강화 횟수랑 재료 먼저 확인해요"],
     ["veteran","아까우면 다음 확정 강화 노려 보는 것도 방법"]
   ];
-  const rareNames = {legendary:"전설",legend:"전설",mythic:"신화",myth:"신화",unique:"유니크",epic:"영웅",
-    hero:"영웅",rare:"레어",normal:"일반",common:"일반",basic:"기본"};
+  const rareNames = {legendary:"레전더리",legend:"레전더리",mythic:"미스틱",myth:"미스틱",unique:"유니크",epic:"에픽",
+    hero:"유니크",rare:"레어",normal:"일반",common:"일반",basic:"기본"};
   function normalizeNickname(value) {
     const name = typeof value === "string" ? value.normalize("NFC").trim() : "";
     return /^[가-힣A-Za-z0-9_]{2,12}$/.test(name) ? name : "";
@@ -321,7 +321,7 @@ window.MAPLE_CHAT = (() => {
       elapsed=0;next=7+random()*8;ruleClock+=1;
       if(ruleClock>=12 && random()<.18){
         ruleClock=0;
-        const who=bot("farmer"),item=choose(items),r=choose(["영웅","전설","신화"]);
+        const who=bot("farmer"),item=choose(items),r=choose(["유니크","레전더리","미스틱"]);
         add("가상 NPC 획득",who+"님이 "+r+" "+item+objectParticle(item)+" 획득했습니다!","npc-event");
         enqueueReply(choose(reactions),1.3+random());
       }else ambient(current);
@@ -331,7 +331,7 @@ window.MAPLE_CHAT = (() => {
     if(!root || !log)return;
     const who=normalizeNickname(player)||nickname||"모험가",item=safeText(itemName,55),r=rarityName(rarity);
     if(!item)return;
-    const epic=/전설|신화|유니크|영웅|극상급|최상급|legend|myth/i.test(r);
+    const epic=/레전더리|미스틱|유니크|전설|신화|영웅|극상급|최상급|legend|myth/i.test(r);
     const name=r&&!item.startsWith(r)?r+" "+item:item;
     add("획득 알림",who+"님이 "+name+objectParticle(name)+" 획득했습니다!",epic?"rare":"notice");
     if(epic&&!paused){

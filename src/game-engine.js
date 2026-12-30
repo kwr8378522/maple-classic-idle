@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.6.0) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.6.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -802,7 +802,7 @@
     const actions=document.createElement("div");actions.className="loot-actions";
     const eq=document.createElement("button");eq.className="btn-amber";eq.textContent=eligibleItem(itemById[i.id])?"즉시 장착":"장착 조건 미충족";eq.disabled=!eligibleItem(itemById[i.id]);eq.onclick=()=>{if(equipLoot(i.uid))banner.classList.add("hidden");};
     const hold=document.createElement("button");hold.className="btn-blue";hold.textContent="보관";hold.onclick=()=>banner.classList.add("hidden");actions.append(eq,hold);body.append(actions);banner.append(body);
-    banner.dataset.rare=String(i.rarity>=4);banner.dataset.important=String(improve||i.rarity>=4);
+    banner.dataset.rare=String(i.rarity>=4);banner.dataset.rarity=String(i.rarity);banner.dataset.important=String(improve||i.rarity>=4);
     banner.classList.remove("hidden","loot-pop");void banner.offsetWidth;banner.classList.add("loot-pop");
     clearTimeout(lootTimeout);lootTimeout=setTimeout(()=>banner.classList.add("hidden"),improve||i.rarity>=4?15000:7000);
   }
@@ -2855,7 +2855,7 @@
     const before=canEquip&&!isEquipped&&eq?itemLabel(eq)+" · 공 "+(itemById[eq.id].att+eq.att+eq.power)+" → "+(item.att+i.att+i.power):"";
     const attempts=i.attempts.map(a=>'<span class="attempt '+(a.gain?'ok':'fail')+'">'+a.type+'%'+(a.gain?" +"+a.gain:" ×")+'</span>');
     while(attempts.length<7)attempts.push('<span class="attempt empty">◇</span>');
-    return '<section id="lootDetail" class="loot-detail"><div class="loot-head"><div class="icon-box">'+iconHTML(i.id)+'</div><div><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" (+"+i.power+")":"")+'</b><small>'+detailAffix(i)+'</small></div></div>'
+    return '<section id="lootDetail" class="loot-detail" data-rarity="'+i.rarity+'"><div class="loot-head"><div class="icon-box">'+iconHTML(i.id)+'</div><div><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" (+"+i.power+")":"")+'</b><small>'+detailAffix(i)+'</small></div></div>'
       +'<div class="rank-strip">'+((i.source==="starter"||i.source==="shop")?'<span class="loot-rank">기본/상점 장비</span>':pctBadge(drop,"드롭")+pctBadge(L.dropRank(i),"동일 등급 옵션"))+(i.attempts.length?pctBadge(upgrade,"강화"):'<span class="loot-rank">강화 전</span>')+'</div>'
       +'<div class="compare-row">'+(isEquipped?"장착 중":canEquip?"예상 DPS "+change+" · 현재 장비 대비":"장착 조건 · "+(isStar(i)?"로그 전직":"Lv."+item.reqLv+(item.reqJob?" · 도적":"")))+'</div>'
       +(before?'<div class="loot-old">기존: '+before+'</div>':"")
@@ -2881,7 +2881,7 @@
       content=renderLootDetail(selected)+'<div class="row-between"><b>가방 '+all.length+'개 · 전체 '+inventory().length+'/'+BAG_LIMIT+'</b><span>'+ (page+1)+'/'+(lastPage+1)+'</span></div><div class="loot-list">'+sorted.slice(page*8,page*8+8).map(i=>{
         const eq=equippedEntry(slotOf(itemById[i.id]))?.uid===i.uid;
         const better=!eq&&eligibleItem(itemById[i.id])&&lootMetric(i)>(equippedEntry(slotOf(itemById[i.id]))?lootMetric(equippedEntry(slotOf(itemById[i.id])))*1.005:0);
-        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'"><div class="icon-box">'+iconHTML(i.id)+'</div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'</b><small>'+((i.source==='starter'||i.source==='shop')?'기본/상점':tailText(overallDropRank(i).tail))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'</small></span><em>'+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":"")+'</em></button>';
+        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'" data-rarity="'+i.rarity+'"><div class="icon-box">'+iconHTML(i.id)+'</div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'</b><small>'+((i.source==='starter'||i.source==='shop')?'기본/상점':tailText(overallDropRank(i).tail))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'</small></span><em>'+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":"")+'</em></button>';
       }).join("")+'</div><div class="strategy-row"><button data-loot-page="-1" class="btn-muted" '+(page===0?"disabled":"")+'>이전</button><button data-loot-page="1" class="btn-muted" '+(page===lastPage?"disabled":"")+'>다음</button></div>';
     }else if(view==="shop"){
       const items=[...DATA.WEAPONS,...DATA.ARMORS].filter(x=>!x.dropOnly&&x.cost>0&&x.id!=="1002357");
@@ -3484,7 +3484,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.6.0", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.6.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

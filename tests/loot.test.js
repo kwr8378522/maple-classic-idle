@@ -147,3 +147,7 @@ test("불완전한 불러오기 값 정규화 및 분해 수치, 프로토타입
   assert.equal(L.normalize({...cleaned,id:"no"},item),null);
   assert.equal(L.normalize({...cleaned,uid:"<script>"},item),null);
 });
+
+test("메이플식 등급 명칭을 사용하되 저장용 숫자 순서는 유지한다",()=>{
+  assert.deepEqual(L.rarities.map(g=>g.name),["일반","레어","에픽","유니크","레전더리","미스틱"]);
+});

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="only light">
   <meta name="supported-color-schemes" content="light">
   <meta name="theme-color" content="#c8e9ff">
-  <title>MapleClassicIdle v0.6.0 — 2007 나이트로드 (표도)</title>
+  <title>MapleClassicIdle v0.6.1 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <style>
 /* A fixed, light game palette. The system's high-contrast accessibility mode stays available. */
@@ -548,6 +548,13 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .loot-old{font-size:10px;color:#496b80;overflow-wrap:anywhere}
 .boss-record>small{flex:none;text-align:center;min-width:36px}.boss-record>small b{font-size:11px;color:#24506e}
 
+/* Maple-like potential grade colors, v0.6.1; numeric rarity/save schema unchanged. */
+.loot-card[data-rarity="1"],.loot-detail[data-rarity="1"]{border-color:#4796d5}
+.loot-card[data-rarity="2"],.loot-detail[data-rarity="2"]{border-color:#9867d7}
+.loot-card[data-rarity="3"],.loot-detail[data-rarity="3"]{border-color:#d8ad2b}
+.loot-card[data-rarity="4"],.loot-detail[data-rarity="4"],.loot-banner[data-rarity="4"]{border-color:#38ac69;box-shadow:0 0 5px #56b76b70}
+.loot-card[data-rarity="5"],.loot-detail[data-rarity="5"],.loot-banner[data-rarity="5"]{border-color:#ec74ba;box-shadow:0 0 7px #e86fbd80}
+
 /* Everything stays inside the start screen until the player enters the field. */
 body:has(#titleScreen){overflow:hidden}
 #titleScreen,#prologue,#titleWorld{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
@@ -775,7 +782,7 @@ body:has(#titleScreen){overflow:hidden}
           </div>
         </div>
         <div class="titleCredit">MapleClassicIdle &nbsp; · &nbsp; 비공식 팬 게임</div>
-        <div class="ver">Ver. 0.6.0</div>
+        <div class="ver">Ver. 0.6.1</div>
         <svg aria-hidden="true" class="pressedLeaf" viewBox="0 0 104 112">
           <defs>
             <linearGradient id="mapleAutumn" x2=".36" y2="1">
@@ -1084,7 +1091,7 @@ body:has(#titleScreen){overflow:hidden}
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.6.0</span>
+        <span class="win-title">환경설정 · v0.6.1</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
@@ -1765,11 +1772,11 @@ window.MAPLE_LOOT = (() => {
   "use strict";
   const rarities = Object.freeze([
     {name:"일반",color:"#475569",att:2,luk:2,affixes:0,maxAffix:0},
-    {name:"고급",color:"#15803d",att:3,luk:3,affixes:1,maxAffix:2},
-    {name:"희귀",color:"#0369a1",att:5,luk:4,affixes:1,maxAffix:4},
-    {name:"영웅",color:"#7c3aed",att:7,luk:6,affixes:2,maxAffix:5},
-    {name:"전설",color:"#b45309",att:10,luk:8,affixes:2,maxAffix:7},
-    {name:"신화",color:"#be185d",att:14,luk:10,affixes:3,maxAffix:9},
+    {name:"레어",color:"#1565ba",att:3,luk:3,affixes:1,maxAffix:2},
+    {name:"에픽",color:"#7c3aed",att:5,luk:4,affixes:1,maxAffix:4},
+    {name:"유니크",color:"#a36600",att:7,luk:6,affixes:2,maxAffix:5},
+    {name:"레전더리",color:"#137633",att:10,luk:8,affixes:2,maxAffix:7},
+    {name:"미스틱",color:"#be185d",att:14,luk:10,affixes:3,maxAffix:9},
   ].map(Object.freeze));
 
   // Conditional on the item dropping; map-specific drop rates are applied by the engine.
@@ -2054,7 +2061,7 @@ window.MAPLE_CHAT = (() => {
       ["farmer", "{x} 옵션 진짜 잘 붙으면 오래 쓸 듯"],
       ["farmer", "{x} 먹고 나면 다음 사냥터 가야지"],
       ["farmer", "{x} 강화 재료 모아 놓는 중입니다"],
-      ["farmer", "{x} 전설 뜨는 날은 화면 캡처해 놔야겠다"],
+      ["farmer", "{x} 레전더리 뜨는 날은 화면 캡처해 놔야겠다"],
       ["grump", "{x} 나만 안 뜨는 거 같은데"],
       ["grump", "{x} 한 개만 먹자 진짜"],
       ["grump", "{x} 옵션 확인할 때마다 심장 아픔"],
@@ -2140,8 +2147,8 @@ window.MAPLE_CHAT = (() => {
     ["grump","저도 오늘 실패해서 공감합니다"],["helper","남은 강화 횟수랑 재료 먼저 확인해요"],
     ["veteran","아까우면 다음 확정 강화 노려 보는 것도 방법"]
   ];
-  const rareNames = {legendary:"전설",legend:"전설",mythic:"신화",myth:"신화",unique:"유니크",epic:"영웅",
-    hero:"영웅",rare:"레어",normal:"일반",common:"일반",basic:"기본"};
+  const rareNames = {legendary:"레전더리",legend:"레전더리",mythic:"미스틱",myth:"미스틱",unique:"유니크",epic:"에픽",
+    hero:"유니크",rare:"레어",normal:"일반",common:"일반",basic:"기본"};
   function normalizeNickname(value) {
     const name = typeof value === "string" ? value.normalize("NFC").trim() : "";
     return /^[가-힣A-Za-z0-9_]{2,12}$/.test(name) ? name : "";
@@ -2287,7 +2294,7 @@ window.MAPLE_CHAT = (() => {
       elapsed=0;next=7+random()*8;ruleClock+=1;
       if(ruleClock>=12 && random()<.18){
         ruleClock=0;
-        const who=bot("farmer"),item=choose(items),r=choose(["영웅","전설","신화"]);
+        const who=bot("farmer"),item=choose(items),r=choose(["유니크","레전더리","미스틱"]);
         add("가상 NPC 획득",who+"님이 "+r+" "+item+objectParticle(item)+" 획득했습니다!","npc-event");
         enqueueReply(choose(reactions),1.3+random());
       }else ambient(current);
@@ -2297,7 +2304,7 @@ window.MAPLE_CHAT = (() => {
     if(!root || !log)return;
     const who=normalizeNickname(player)||nickname||"모험가",item=safeText(itemName,55),r=rarityName(rarity);
     if(!item)return;
-    const epic=/전설|신화|유니크|영웅|극상급|최상급|legend|myth/i.test(r);
+    const epic=/레전더리|미스틱|유니크|전설|신화|영웅|극상급|최상급|legend|myth/i.test(r);
     const name=r&&!item.startsWith(r)?r+" "+item:item;
     add("획득 알림",who+"님이 "+name+objectParticle(name)+" 획득했습니다!",epic?"rare":"notice");
     if(epic&&!paused){
@@ -2655,7 +2662,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
 };
 </script>
   <script>
-/* MapleClassicIdle (v0.6.0) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.6.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -3459,7 +3466,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const actions=document.createElement("div");actions.className="loot-actions";
     const eq=document.createElement("button");eq.className="btn-amber";eq.textContent=eligibleItem(itemById[i.id])?"즉시 장착":"장착 조건 미충족";eq.disabled=!eligibleItem(itemById[i.id]);eq.onclick=()=>{if(equipLoot(i.uid))banner.classList.add("hidden");};
     const hold=document.createElement("button");hold.className="btn-blue";hold.textContent="보관";hold.onclick=()=>banner.classList.add("hidden");actions.append(eq,hold);body.append(actions);banner.append(body);
-    banner.dataset.rare=String(i.rarity>=4);banner.dataset.important=String(improve||i.rarity>=4);
+    banner.dataset.rare=String(i.rarity>=4);banner.dataset.rarity=String(i.rarity);banner.dataset.important=String(improve||i.rarity>=4);
     banner.classList.remove("hidden","loot-pop");void banner.offsetWidth;banner.classList.add("loot-pop");
     clearTimeout(lootTimeout);lootTimeout=setTimeout(()=>banner.classList.add("hidden"),improve||i.rarity>=4?15000:7000);
   }
@@ -5512,7 +5519,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const before=canEquip&&!isEquipped&&eq?itemLabel(eq)+" · 공 "+(itemById[eq.id].att+eq.att+eq.power)+" → "+(item.att+i.att+i.power):"";
     const attempts=i.attempts.map(a=>'<span class="attempt '+(a.gain?'ok':'fail')+'">'+a.type+'%'+(a.gain?" +"+a.gain:" ×")+'<\/span>');
     while(attempts.length<7)attempts.push('<span class="attempt empty">◇<\/span>');
-    return '<section id="lootDetail" class="loot-detail"><div class="loot-head"><div class="icon-box">'+iconHTML(i.id)+'<\/div><div><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" (+"+i.power+")":"")+'<\/b><small>'+detailAffix(i)+'<\/small><\/div><\/div>'
+    return '<section id="lootDetail" class="loot-detail" data-rarity="'+i.rarity+'"><div class="loot-head"><div class="icon-box">'+iconHTML(i.id)+'<\/div><div><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" (+"+i.power+")":"")+'<\/b><small>'+detailAffix(i)+'<\/small><\/div><\/div>'
       +'<div class="rank-strip">'+((i.source==="starter"||i.source==="shop")?'<span class="loot-rank">기본/상점 장비<\/span>':pctBadge(drop,"드롭")+pctBadge(L.dropRank(i),"동일 등급 옵션"))+(i.attempts.length?pctBadge(upgrade,"강화"):'<span class="loot-rank">강화 전<\/span>')+'<\/div>'
       +'<div class="compare-row">'+(isEquipped?"장착 중":canEquip?"예상 DPS "+change+" · 현재 장비 대비":"장착 조건 · "+(isStar(i)?"로그 전직":"Lv."+item.reqLv+(item.reqJob?" · 도적":"")))+'<\/div>'
       +(before?'<div class="loot-old">기존: '+before+'<\/div>':"")
@@ -5538,7 +5545,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       content=renderLootDetail(selected)+'<div class="row-between"><b>가방 '+all.length+'개 · 전체 '+inventory().length+'/'+BAG_LIMIT+'<\/b><span>'+ (page+1)+'/'+(lastPage+1)+'<\/span><\/div><div class="loot-list">'+sorted.slice(page*8,page*8+8).map(i=>{
         const eq=equippedEntry(slotOf(itemById[i.id]))?.uid===i.uid;
         const better=!eq&&eligibleItem(itemById[i.id])&&lootMetric(i)>(equippedEntry(slotOf(itemById[i.id]))?lootMetric(equippedEntry(slotOf(itemById[i.id])))*1.005:0);
-        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'"><div class="icon-box">'+iconHTML(i.id)+'<\/div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'<\/b><small>'+((i.source==='starter'||i.source==='shop')?'기본/상점':tailText(overallDropRank(i).tail))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'<\/small><\/span><em>'+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":"")+'<\/em><\/button>';
+        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'" data-rarity="'+i.rarity+'"><div class="icon-box">'+iconHTML(i.id)+'<\/div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'<\/b><small>'+((i.source==='starter'||i.source==='shop')?'기본/상점':tailText(overallDropRank(i).tail))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'<\/small><\/span><em>'+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":"")+'<\/em><\/button>';
       }).join("")+'<\/div><div class="strategy-row"><button data-loot-page="-1" class="btn-muted" '+(page===0?"disabled":"")+'>이전<\/button><button data-loot-page="1" class="btn-muted" '+(page===lastPage?"disabled":"")+'>다음<\/button><\/div>';
     }else if(view==="shop"){
       const items=[...DATA.WEAPONS,...DATA.ARMORS].filter(x=>!x.dropOnly&&x.cost>0&&x.id!=="1002357");
@@ -6141,7 +6148,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.6.0", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.6.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
