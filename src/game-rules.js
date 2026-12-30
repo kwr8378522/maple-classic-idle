@@ -2,6 +2,38 @@
 window.MAPLE_RULES = (() => {
   "use strict";
   const data = window.MAPLE_DATA;
+  // Keep n/c keys for pre-0.4 ordinary/chaos saves. Timed clears are run-local.
+  const difficulties = [
+    {id:"n", name:"EASY", unlock:0, hp:1, boss:1, loot:1, drop:1, crystals:0},
+    {id:"c", name:"NORMAL", unlock:1, hp:2.5, boss:3, loot:2, drop:1.3, crystals:30},
+    {id:"h", name:"HARD", unlock:5, hp:8, boss:10, loot:5, drop:1.8, crystals:100}
+  ];
+  const rewardNames = {att:"공격력", luk:"LUK", dmg:"최종 피해", crit:"크리티컬", exp:"경험치", meso:"메소"};
+  const rewards = [
+    ["att",1,"att",3,"dmg",2], ["luk",3,"luk",10,"crit",2], ["exp",2,"exp",4,"exp",8],
+    ["meso",3,"meso",6,"meso",12], ["att",2,"att",5,"att",10], ["luk",6,"luk",15,"luk",30],
+    ["crit",1,"crit",2,"crit",3], ["dmg",1,"dmg",2,"dmg",4], ["att",5,"dmg",4,"dmg",8]
+  ];
+  const milestones = difficulties.flatMap((d,t) => rewards.map((row,i) => {
+    const stat = row[2*t], amount = row[2*t+1];
+    return {key:d.id+i, stat, amount, label:rewardNames[stat]+" +"+amount+(['att','luk'].includes(stat)?"":"%")};
+  }));
+  function mapBonuses(records) {
+    const stats = {att:0,luk:0,dmg:0,crit:0,exp:0,meso:0};
+    for (const m of milestones) if (records[m.key]) stats[m.stat] += m.amount;
+    return stats;
+  }
+  function available(tier, rebirths) {
+    return Number.isInteger(tier) && !!difficulties[tier] && rebirths >= difficulties[tier].unlock;
+  }
+  function bestCleared(clears) {
+    return difficulties.reduce((best,d) => data.STAGES.some((_,i) => clears[d.id+i]) ? d : best, difficulties[0]);
+  }
+  function gearGrade(r, tier, boss) {
+    if (boss && tier === 2 && r < .1) return 6;
+    if (boss && tier === 1 && r < .1) return 5;
+    return rollGrade(r);
+  }
   const powers = {
     2070000: ["숙련도", 4], 2070001: ["메소", 15], 2070002: ["경험치", 15],
     2070010: ["빙결 확률", 18], 2070003: ["크리 확률", 8], 2070004: ["공격속도", 15],
@@ -35,8 +67,8 @@ window.MAPLE_RULES = (() => {
     return found || list.find(canUse) || "0000000";
   }
   function requiredLevel(start) { return Math.max(30, start + 10); }
-  const grades = ["하급", "중급", "상급", "최상급", "극상급"];
-  const modifiers = [-2, 0, 2, 4, 6];
+  const grades = ["하급", "중급", "상급", "최상급", "극상급", "레어", "유니크"];
+  const modifiers = [-2, 0, 2, 4, 6, 9, 14];
   function rollGrade(r) { return r < .20 ? 0 : r < .70 ? 1 : r < .95 ? 2 : r < .995 ? 3 : 4; }
   function trials(n, p, rng = Math.random) {
     // Sample the distance to the next success. Cheap even for a twelve-hour absence.
@@ -73,5 +105,5 @@ window.MAPLE_RULES = (() => {
     }
     return nearest;
   }
-  return { followupTarget, star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
+  return { difficulties, milestones, mapBonuses, available, bestCleared, gearGrade, followupTarget, star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
 })();

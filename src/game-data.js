@@ -99,7 +99,7 @@ window.MAPLE_DATA = (() => {
     {
       id: "0001000", jobTier: 0, name: "달팽이 세마리", type: "active", elem: "snail",
       maxLv: 3, basePow: 1.45, perLvPow: 0.25, hits: 1, targets: 1, cd: 3.0, snare: 0, mpCost: 6, priority: 8,
-      desc: "2007 초보자 스킬! 달팽이 껍질을 던져 적에게 고정 피해를 입힙니다.",
+      desc: "3초마다 껍질을 던져 170% 피해를 줍니다. 레벨마다 +25%p.",
     },
     // 1차: 로그 (400)
     {
@@ -224,11 +224,11 @@ window.MAPLE_DATA = (() => {
     {
       id: 0, mapId: "104040000", bgmKey: "henesys_hg", name: "헤네시스 사냥터 I", recLv: "Lv.1~15", reqLv: 1,
       mobs: [
-        { id: "100100", name: "달팽이", lv: 1, weak: null },
-        { id: "100101", name: "파란 달팽이", lv: 2, weak: null },
-        { id: "130101", name: "빨간 달팽이", lv: 4, weak: null },
-        { id: "210100", name: "슬라임", lv: 6, weak: null },
-        { id: "1210102", name: "주황버섯", lv: 8, weak: null },
+        { id: "100100", name: "달팽이", lv: 1, weak: null, spawnLv: 1, hp: 12, exp: 10, meso: 9 },
+        { id: "100101", name: "파란 달팽이", lv: 2, weak: null, spawnLv: 2, hp: 18, exp: 15, meso: 13 },
+        { id: "130101", name: "빨간 달팽이", lv: 4, weak: null, spawnLv: 3, hp: 24, exp: 24, meso: 20 },
+        { id: "210100", name: "슬라임", lv: 6, weak: null, spawnLv: 5, hp: 28, exp: 26, meso: 24 },
+        { id: "1210102", name: "주황버섯", lv: 8, weak: null, spawnLv: 7, hp: 30, exp: 29, meso: 26 },
       ],
       boss: { id: "1110100", name: "초록버섯", lv: 15, weak: null },
       baseHp: 26, baseExp: 24, baseMeso: 22,

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="only light">
   <meta name="supported-color-schemes" content="light">
   <meta name="theme-color" content="#c8e9ff">
-  <title>MapleClassicIdle v0.3.3 — 2007 나이트로드 (표도)</title>
+  <title>MapleClassicIdle v0.4.0 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <!-- STYLE_PLACEHOLDER -->
 </head>
@@ -80,7 +80,7 @@
 
         <div class="chaos-wrap">
           <button id="bgmHintPill" class="bgm-pill">♪ BGM 켜기</button>
-          <button id="btnChaosToggle" class="btn-chaos hidden"></button>
+          <button id="btnDifficulty" class="btn-difficulty hidden" aria-label="월드맵 난이도 선택"></button>
         </div>
 
         <button id="jobReadyBanner" class="job-banner btn-amber hidden">⚡ 전직 가능! 클릭하여 도전</button>
@@ -203,8 +203,9 @@
         <button id="btnCloseStageModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
-        <div style="font-size:11px;color:#20597c;">보스 처치 및 적정 레벨 달성 시 다음 사냥터가 개방됩니다.</div>
-        <div id="stageListBody" class="stack-sm" style="max-height:58vh;overflow-y:auto;"></div>
+        <div id="mapTabs" role="group" aria-label="사냥터 난이도"></div>
+        <div id="mapInfo"></div>
+        <div id="stageListBody" class="stack-sm"></div>
       </div>
     </div>
   </div>
@@ -288,7 +289,7 @@
         </div>
         <div class="rb-cols">
           <div class="rb-col-red"><div style="font-weight:800;color:#ad2342;margin-bottom:2px;">초기화 항목</div>• 레벨 / 직업 / EXP<br>• 메소 / 일반 강화<br>• 스킬 레벨 / 사냥터<br>• 장비와 작, 보관 전리품</div>
-          <div class="rb-col-green"><div style="font-weight:800;color:#086344;margin-bottom:2px;">영구 유지 항목</div>• 표창과 카드, 펫, 도장<br>• 환생 횟수와 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 누적 처치 기록<br>• 누적 영구 환생 효과</div>
+          <div class="rb-col-green"><div style="font-weight:800;color:#086344;margin-bottom:2px;">영구 유지 항목</div>• 표창과 카드, 펫, 도장<br>• 환생 횟수와 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 최초 클리어 효과와 누적 처치<br>• 누적 영구 환생 효과</div>
         </div>
         <div class="modal-actions">
           <button id="btnRbCancel" class="btn-muted" style="padding:10px;">취소</button>
@@ -302,7 +303,7 @@
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.3.3</span>
+        <span class="win-title">환경설정 · v0.4.0</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">

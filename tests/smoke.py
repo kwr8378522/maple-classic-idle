@@ -183,6 +183,66 @@ def display(browser):
     print("7 tabs × 5 widths, light/dark colors and auto-dark settings pixels OK", flush=True)
 
 
+def progression(browser):
+    page = launch(browser, None, stepped=True)
+    assert "3~6" in page.inner_text("#tabBody")
+    page.click("#stageSelectBtn")
+    page.click('[data-tier="2"]')
+    assert page.is_disabled('[data-stage="0"]')
+    page.click("#btnCloseStageModal")
+    tick(page, 50)
+    tab(page,"skills")
+    page.click('[data-sk="0001000"]')
+    assert read(page)["skills"]["0001000"] == 1
+    page.close()
+
+    save = {"level":125,"jobTier":4,"rebirthCount":5,"sound":False,"bgm":False,
+            "upgrades":{"att":200,"luk":200,"haste":40},"chaosMode":True,
+            "skills":{"4121007":20},"clears":{"n0":True},"maxStageUnlocked":8}
+    page = launch(browser,save,stepped=True)
+    page.set_viewport_size({"width":320,"height":640})
+    assert "NORMAL" in page.inner_text("#btnDifficulty")
+    for tier, hp in [(1,"1,092"), (2,"3,640"), (2,"3,640")]:
+        page.click("#stageSelectBtn")
+        page.click(f'[data-tier="{tier}"]')
+        assert page.evaluate("stageListBody.scrollWidth <= stageListBody.clientWidth + 1")
+        page.click('[data-stage="0"]')
+        page.click("#btnChallengeBoss")
+        assert hp in page.inner_text("#bossHpText")
+        tick(page,2)
+    s = read(page)
+    assert s["records"] == {"n0":True,"c0":True,"h0":True}, s["records"]
+    assert "c0" in s["autoClears"] and "h0" in s["autoClears"]
+    page.click("#stageSelectBtn")
+    page.click('[data-tier="0"]')
+    assert "공격력 +4" in page.inner_text("#mapInfo")
+    page.click('[data-stage="0"]')
+    tab(page,"rebirth")
+    assert "HARD" in page.inner_text("#tabBody")
+    page.click("#btnOpenRebirth")
+    page.click("#btnRbConfirm")
+    after = read(page)
+    assert after["records"] == s["records"] and not after["clears"] and not after["autoClears"]
+    page.reload()
+    enter_game(page)
+    page.click("#stageSelectBtn")
+    assert "3 / 27" in page.inner_text("#mapInfo")
+    page.close()
+    print("First hits, learned skill, locks, legacy chaos, tier HP, permanent rewards and rebirth OK",flush=True)
+
+    page = launch(browser,{**save,"rebirthCount":30,"upgrades":{"att":500,"luk":500,"haste":40},
+                           "rebirthBonus":{"dmgPct":100000,"attPct":100000}},stepped=True)
+    tab(page,"book")
+    for i in [0,1,2,2]:
+        page.click(f'[data-challenge="{i}"]')
+        tick(page,12)
+        assert not page.is_visible("#btnRetreatBoss"),page.inner_text("#bossHpText")
+        assert str(i) in read(page)["challenges"]
+    assert read(page)["rebirthCrystals"] == 95
+    page.close()
+    print("Boss rush, two raids and no repeat crystal payout OK",flush=True)
+
+
 def progress(browser):
     page = launch(browser, {"level": 10, "sp": 11, "bgm": False, "sound": True,
                             "ownedStars": {"2070001": 11}, "meso": 120})
@@ -414,6 +474,7 @@ if __name__ == "__main__":
         try:
             title_screen(chromium)
             display(chromium)
+            progression(chromium)
             progress(chromium)
             saves(chromium)
             quest_and_relay(chromium)

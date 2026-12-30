@@ -130,3 +130,28 @@ test("마지막 모험까지 순서대로 정산하고 환생 보상은 중복 �
   assert.equal(Q.claimStory(s,Q.chapters.length),null);
   assert.equal(s.rebirthCrystals,20);
 });
+
+test("9개 맵 × 3단계의 최초 보상은 클리어 키별 한 번만 합산", () => {
+  assert.equal(new Set(R.milestones.map(m=>m.key)).size,27);
+  for (const [tier,d] of R.difficulties.entries()) {
+    assert.equal(R.available(tier,d.unlock),true);
+    assert.equal(R.available(tier,d.unlock-1),false);
+    for (const stage of data.STAGES) {
+      const key = d.id + stage.id;
+      const m = R.milestones.find(m=>m.key===key);
+      assert.equal(R.mapBonuses({[key]:true})[m.stat],m.amount);
+    }
+  }
+  assert.deepEqual(R.mapBonuses({n0:true,c0:true,h0:true,n1:true,c1:true,h1:true}),
+    {att:4,luk:13,dmg:2,crit:2,exp:0,meso:0});
+  assert.equal(R.bestCleared({n0:true,c0:true,h0:false}).crystals,30);
+  assert.equal(R.bestCleared({h3:true}).crystals,100);
+  assert.equal(R.bestCleared({}).crystals,0);
+});
+test("난이도별 보스 장비와 해금 조건", () => {
+  assert.equal(R.gearGrade(.01,0,true),0);
+  assert.equal(R.gearGrade(.01,1,true),5);
+  assert.equal(R.gearGrade(.01,2,true),6);
+  assert.equal(R.gearGrade(.01,2,false),0);
+  for (const tier of [-1,1.5,3,"2"]) assert.equal(R.available(tier,10),false);
+});
