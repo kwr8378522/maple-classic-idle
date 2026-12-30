@@ -18,5 +18,5 @@ jobs:
       - run: node --check src/game-engine.js && node --test tests/*.test.js
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/smoke.py && python tests/v05.py && python tests/v06.py
+      - run: python tests/smoke.py && python tests/v05.py && python tests/v06.py && python tests/v07.py
       - run: python tests/pace.py && python tests/longrun.py

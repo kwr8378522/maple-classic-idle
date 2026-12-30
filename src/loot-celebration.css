@@ -1,0 +1,61 @@
+/* Visual-only frame and sparkles. The actionable gear banner stays above this effect. */
+.lc-celebration{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;--loot-color:#546678}
+.lc-ring{position:absolute;inset:1px;border:2px solid var(--loot-color);border-radius:6px;opacity:.7;box-shadow:inset 0 0 9px color-mix(in srgb,var(--loot-color) 52%,transparent)}
+.lc-medal{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;position:absolute;z-index:1;bottom:32px;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:82%;box-sizing:border-box;font:800 11px/1.2 Tahoma,"돋움",sans-serif;text-align:center;color:#223d55;background:#fbfdfff2;
+  padding:4px 8px;border:1px solid var(--loot-color);border-radius:14px;box-shadow:0 1px 5px #14334855}
+.lc-mark{font-size:15px;line-height:1;color:var(--loot-color)}
+.lc-title{color:var(--loot-color);white-space:nowrap}
+.lc-item{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#3f5a6c}
+.lc-sparks{position:absolute;left:50%;top:52%;width:1px;height:1px;pointer-events:none}
+.lc-spark{position:absolute;color:var(--loot-color);font-size:12px;text-shadow:0 0 4px white;transform:rotate(var(--angle)) translateX(18px) rotate(calc(-1 * var(--angle)));
+  animation:lc-spark-travel 1s ease-out both;animation-delay:calc(var(--n) * 35ms)}
+.lc-celebration[data-rarity="0"] .lc-ring{opacity:.22;border-width:1px;box-shadow:none}
+.lc-celebration[data-rarity="0"] .lc-medal,.lc-celebration[data-rarity="1"] .lc-medal{padding:3px 7px;font-size:10px}
+.lc-celebration[data-rarity="0"] .lc-item,.lc-celebration[data-rarity="1"] .lc-item{display:none}
+.lc-celebration[data-rarity="2"] .lc-ring,.lc-celebration[data-rarity="3"] .lc-ring{box-shadow:inset 0 0 18px color-mix(in srgb,var(--loot-color) 48%,transparent)}
+.lc-celebration[data-rarity="4"] .lc-ring{border-width:3px;box-shadow:inset 0 0 24px #69d38485}
+.lc-celebration[data-rarity="4"] .lc-medal{background:linear-gradient(#f2fff0,#c8f2d1);border-width:2px}
+.lc-celebration[data-rarity="5"] .lc-ring{border-width:3px;border-color:#fca8dc;box-shadow:inset 0 0 23px #dd3b9d8a,inset 0 0 50px #b22c9938}
+.lc-celebration[data-rarity="5"] .lc-medal{background:linear-gradient(#fff2fb,#f5c2e6);border:2px solid #bc2670;color:#7c225c;font-size:12px}
+.lc-celebration[data-rarity="5"] .lc-spark{color:#f3abeb;text-shadow:0 0 4px #fff,0 0 7px #ba2785;font-size:17px}
+.lc-celebration[data-band="top1"] .lc-ring{border-color:#ffc54d;box-shadow:inset 0 0 28px #f4bd627d,0 0 4px #fff}
+.lc-celebration[data-band="top1"] .lc-medal{background:linear-gradient(#fff9d9,#ffdd7d);border:2px solid #b77b16;font-size:12px}
+.lc-celebration[data-band="top1"] .lc-title,.lc-celebration[data-band="top1"] .lc-mark{color:#915709}
+.lc-celebration[data-band="top1"] .lc-spark{color:#ffe275;text-shadow:0 0 5px #fff,0 0 8px #ca8815;font-size:17px}
+.lc-celebration[data-rarity="5"][data-band="top1"] .lc-ring{border-color:#ffe176;box-shadow:inset 0 0 23px #e94dba8c,inset 0 0 43px #fce1695d}
+.lc-celebration[data-rarity="5"][data-band="top1"] .lc-medal{background:linear-gradient(120deg,#fff9d8,#f9cef3,#ffebac);border:2px solid #a84575}
+.lc-celebration[data-rarity="5"][data-band="top1"] .lc-title{color:#9e2868}
+.lc-celebration[data-band="top5"] .lc-medal{box-shadow:0 0 10px #8c71d96e}
+@keyframes lc-spark-travel{from{opacity:.9;transform:rotate(var(--angle)) translateX(18px) rotate(calc(-1 * var(--angle))) scale(.6)}
+  70%{opacity:1;transform:rotate(var(--angle)) translateX(min(16vw,88px)) rotate(calc(-1 * var(--angle))) scale(1.1)}
+  to{opacity:0;transform:rotate(var(--angle)) translateX(min(21vw,112px)) rotate(calc(-1 * var(--angle))) scale(.8)}}
+@media(prefers-reduced-motion:reduce){.lc-spark{animation:none!important;display:none}.lc-celebration *{animation:none!important;transition:none!important}}
+/* Persistent local loot history. Rarity and percentile remain legible without relying on color. */
+.lh-root{background:#f5fafd;color:#233a53;border:1px solid #7797ae;border-radius:6px;min-width:0;overflow:hidden}
+.lh-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:7px 8px;background:linear-gradient(#68839e,#3f5973);color:#fff}
+.lh-title{font-size:13px;text-shadow:0 1px #2c4860}.lh-count{font:700 10px/1.2 Tahoma,sans-serif;color:#edf7ff}
+.lh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;background:#d9e8f2}
+.lh-tab{font-size:10px;min-height:30px;padding:3px;min-width:0;letter-spacing:-.2px}
+.lh-tab[aria-pressed=true]{background:linear-gradient(#ffe6ab,#ffa947);color:#673704;border-color:#b26b14;box-shadow:inset 0 1px #fff4cb}
+.lh-list{display:flex;flex-direction:column;min-width:0}
+.lh-row{display:flex;gap:7px;align-items:flex-start;padding:7px 8px;min-width:0;background:white;border-bottom:1px solid #d5e3ec;border-left:3px solid var(--loot-color)}
+.lh-row:nth-child(even){background:#edf5fa}
+.lh-row[data-rarity="5"]{background:linear-gradient(90deg,#fff0fc,#fff)}
+.lh-row[data-band="top1"]{box-shadow:inset 0 1px #ffdb71,inset 0 -1px #ffdb71}
+.lh-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--loot-color);border-radius:5px;color:var(--loot-color);font:900 16px/1 Tahoma,sans-serif;background:#f8fbff}
+.lh-content{flex:1;min-width:0}.lh-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.lh-rarity{display:block;flex:none;font:900 10px/1.2 Tahoma,"돋움",sans-serif;color:var(--loot-color);border:1px solid var(--loot-color);border-radius:4px;padding:2px 4px;background:#fff}
+.lh-name{font-size:11px;color:#294964;overflow-wrap:anywhere;min-width:0}
+.lh-source,.lh-summary{display:block;margin-top:3px;color:#526d82;line-height:1.35;font-size:10px;overflow-wrap:anywhere}
+.lh-summary{color:#31536d}
+.lh-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:5px}
+.lh-actions button{min-height:28px;font-size:10px;padding:3px 6px}
+.lh-rank{font:800 10px/1.25 Tahoma,"돋움",sans-serif;color:#486074;background:#e6edf5;border:1px solid #a8bcca;border-radius:4px;padding:3px 5px}
+.lh-row[data-band="top30"] .lh-rank{color:#16613a;background:#e5f6e8;border-color:#84b990}
+.lh-row[data-band="top5"] .lh-rank{color:#583d8c;background:#eee8ff;border-color:#ad99db}
+.lh-row[data-band="top1"] .lh-rank{color:#77480a;background:linear-gradient(#fff5b7,#ffd16e);border-color:#ba852e;font-weight:900}
+.lh-empty{font-size:11px;color:#617b8e;text-align:center;padding:16px 8px}
+.lh-more{display:block;min-height:32px;width:calc(100% - 12px);margin:6px;font-size:11px}
+.lh-note{display:block;font-size:10px;color:#506d81;padding:5px 8px;text-align:center;background:#e3eef6;border-top:1px solid #c2d5e0}
+@media(max-width:365px){.lh-row{gap:5px;padding:6px 5px}.lh-icon{width:25px;height:25px}.lh-tabs{gap:3px;padding:4px}.lc-medal{bottom:29px;max-width:90%}.lc-title{font-size:10px}}

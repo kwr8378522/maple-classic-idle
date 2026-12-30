@@ -28,3 +28,26 @@
 @media(max-width:365px){.wc-tag{display:none}.wc-bar{gap:3px}.wc-title{font-size:9px}.wc-preview{font-size:10px}.wc-drawer{left:1px;right:1px}.wc-log{height:min(135px,25vh)}}
 
 .wc-line.wc-npc-event{background:#e5e9f2;color:#536d90;font-weight:800}.wc-npc-event .wc-who{color:#3b5478}
+
+/* More usable compact mobile rail: two-line preview, full-height touch controls,
+   and expanded chat overlays the field instead of claiming tab area. */
+.wc-bar{min-height:28px}
+.wc-expanded .wc-pause{margin-left:auto}
+.wc-expanded .wc-toggle{margin-left:0}
+.wc-log:focus-visible,.wc-input:focus-visible{outline:2px solid #d89a2e;outline-offset:1px}
+.wc-drawer{max-height:min(300px,45vh);max-height:min(300px,45dvh);box-sizing:border-box}
+@media(max-width:600px),(hover:none){
+  .wc-bar{min-height:36px;gap:4px;padding:2px 5px}
+  #worldChatMount button{min-height:32px;height:32px;padding:2px 7px;font-size:11px}
+  .wc-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;text-overflow:ellipsis;line-height:1.2;max-height:2.4em;overflow:hidden;overflow-wrap:anywhere}
+  .wc-preview[hidden]{display:none!important}
+  .wc-title{max-width:68px;white-space:normal;line-height:1.12}
+  .wc-tag{display:none}
+  .wc-input{font-size:16px!important;line-height:1.15;padding:6px}
+  #worldChatMount .wc-send{height:auto;min-height:36px;padding:4px 12px}
+  .wc-log{height:min(158px,27dvh)}
+  .wc-line{font-size:12px}
+}
+@media(max-height:440px) and (orientation:landscape){
+  .wc-log{height:min(100px,23dvh)}.wc-drawer{max-height:none}.wc-hint{font-size:9px;padding-bottom:2px}
+}

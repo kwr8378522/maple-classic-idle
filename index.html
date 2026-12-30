@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="only light">
   <meta name="supported-color-schemes" content="light">
   <meta name="theme-color" content="#c8e9ff">
-  <title>MapleClassicIdle v0.6.1 — 2007 나이트로드 (표도)</title>
+  <title>MapleClassicIdle v0.7.0 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <style>
 /* A fixed, light game palette. The system's high-contrast accessibility mode stays available. */
@@ -555,6 +555,17 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .loot-card[data-rarity="4"],.loot-detail[data-rarity="4"],.loot-banner[data-rarity="4"]{border-color:#38ac69;box-shadow:0 0 5px #56b76b70}
 .loot-card[data-rarity="5"],.loot-detail[data-rarity="5"],.loot-banner[data-rarity="5"]{border-color:#ec74ba;box-shadow:0 0 7px #e86fbd80}
 
+/* v0.7 mobile gear workbench */
+.build-panel{border:1px solid #95aabd;border-radius:6px;background:linear-gradient(#f9fcff,#e0ebf4);padding:6px;min-width:0}
+.build-panel summary{cursor:pointer;font-weight:800;color:#294d65;font-size:12px;list-style-position:inside;padding:5px 2px}.build-panel summary small{font-size:10px;color:#627282;font-weight:normal}
+.build-mode,.build-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:5px 0}.build-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+.build-panel button{white-space:normal;min-height:32px;font-size:11px;padding:4px 2px}.build-panel>small{display:block;color:#496078;font-size:10px;line-height:1.4}
+.loot-extra{display:grid;gap:6px;min-width:0}.loot-extra[hidden]{display:none!important}
+#compactLoot,#bulkSalvage{min-height:32px;white-space:normal}
+#titleMount{display:grid;gap:5px}.loot-card span,.loot-head small{word-break:break-word}
+@media(max-width:360px){.build-mode{grid-template-columns:repeat(2,minmax(0,1fr))}.loot-controls button{min-height:32px}}
+@media(max-width:700px){.dmg-win{position:absolute;top:5px;right:5px;max-height:calc(100% - 10px);width:min(330px,calc(100% - 10px));overflow:auto;z-index:40}.dw-stats,.dw-log-head,.dw-log{padding:5px 7px}.dw-log{max-height:100px;min-height:30px}.dw-stat-top span:last-child,.dw-kv span:last-child{overflow-wrap:anywhere}}
+
 /* Everything stays inside the start screen until the player enters the field. */
 body:has(#titleScreen){overflow:hidden}
 #titleScreen,#prologue,#titleWorld{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
@@ -692,6 +703,29 @@ body:has(#titleScreen){overflow:hidden}
 
 .wc-line.wc-npc-event{background:#e5e9f2;color:#536d90;font-weight:800}.wc-npc-event .wc-who{color:#3b5478}
 
+/* More usable compact mobile rail: two-line preview, full-height touch controls,
+   and expanded chat overlays the field instead of claiming tab area. */
+.wc-bar{min-height:28px}
+.wc-expanded .wc-pause{margin-left:auto}
+.wc-expanded .wc-toggle{margin-left:0}
+.wc-log:focus-visible,.wc-input:focus-visible{outline:2px solid #d89a2e;outline-offset:1px}
+.wc-drawer{max-height:min(300px,45vh);max-height:min(300px,45dvh);box-sizing:border-box}
+@media(max-width:600px),(hover:none){
+  .wc-bar{min-height:36px;gap:4px;padding:2px 5px}
+  #worldChatMount button{min-height:32px;height:32px;padding:2px 7px;font-size:11px}
+  .wc-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;text-overflow:ellipsis;line-height:1.2;max-height:2.4em;overflow:hidden;overflow-wrap:anywhere}
+  .wc-preview[hidden]{display:none!important}
+  .wc-title{max-width:68px;white-space:normal;line-height:1.12}
+  .wc-tag{display:none}
+  .wc-input{font-size:16px!important;line-height:1.15;padding:6px}
+  #worldChatMount .wc-send{height:auto;min-height:36px;padding:4px 12px}
+  .wc-log{height:min(158px,27dvh)}
+  .wc-line{font-size:12px}
+}
+@media(max-height:440px) and (orientation:landscape){
+  .wc-log{height:min(100px,23dvh)}.wc-drawer{max-height:none}.wc-hint{font-size:9px;padding-bottom:2px}
+}
+
 .lb-root{min-width:0;border:1px solid #597791;border-radius:6px;overflow:hidden;background:#f4f9fb;color:#213b55}
 .lb-heading{padding:7px 9px;background:linear-gradient(#647d98,#3d5874);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .lb-title{font-size:14px;text-shadow:0 1px #25405e}
@@ -732,6 +766,104 @@ body:has(#titleScreen){overflow:hidden}
 .lb-main{font:bold 12px/1.35 Tahoma,"돋움",sans-serif;color:#214b6a;overflow-wrap:anywhere}
 .lb-me .lb-main{color:#316329}
 @media(max-width:365px){.lb-row{gap:4px;padding:4px;grid-template-columns:24px minmax(0,1fr) auto}.lb-avatar{width:22px;height:22px}.lb-name{font-size:10px}.lb-main{font-size:11px}.lb-tabs{gap:2px;padding:4px}.lb-tab{font-size:9px!important}}
+
+/* Maple Classic Idle - mobile-first simulated Free Market */
+.market-panel{display:grid;gap:8px;min-width:0;color:#293b49}
+.market-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(#f4e5bf,#dfc587);border:1px solid #c09a47;border-radius:6px;box-shadow:inset 0 1px 0 #fff4cf}
+.market-header>b{font-size:16px;font-weight:900;color:#644512;text-shadow:0 1px #fff2ca}
+.market-badge{font-size:10px;font-weight:800;padding:4px 6px;border-radius:5px;background:#fff9e9;color:#735427;border:1px solid #c7a869}
+.market-hint{font-size:11px;line-height:1.5;padding:7px 9px;border:1px solid #ccd9e5;background:#f3f8ff;border-radius:5px;overflow-wrap:anywhere;color:#3e5669}
+.market-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#fff8e5;border:1px solid #dec488;border-radius:5px;font-size:11px}
+.market-info>b{color:#744d06;font-size:12px;flex:1 1 auto;overflow-wrap:anywhere}
+.market-info>span{font-size:10px;color:#776745}
+.market-panel button{min-height:30px;line-height:1.2;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.market-tabs{display:flex;gap:5px;align-items:center}
+.market-tabs>button{flex:1;min-width:0;text-align:center;font-size:11px}
+.market-tabs>span{flex:0 0 auto;font-size:11px;font-weight:700}
+.market-tabs>button[aria-pressed=true]{background:linear-gradient(#fff2a7,#fbc24e);color:#663c00;border-color:#d59b2a}
+.market-list{display:grid;gap:7px;min-width:0}
+.market-card{display:grid;gap:5px;padding:7px;border:1px solid #a8bdce;background:linear-gradient(#fff,#f1f7fb);border-radius:6px;min-width:0;box-shadow:inset 0 1px 0 #fff}
+.market-card.sold{opacity:.66;background:#edf1f4}
+.market-item{display:grid;grid-template-columns:36px minmax(0,1fr);gap:7px;align-items:center;min-width:0}
+.market-icon{display:grid;place-items:center;width:36px;height:36px;background:#e3ebf2;border:1px solid #b9c9d7;box-shadow:inset 0 1px 2px #b1c1cf;border-radius:4px;color:#697d8e;font-size:16px}
+.market-icon img{max-width:31px;max-height:31px;object-fit:contain;image-rendering:pixelated}
+.market-item-desc{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.market-item-desc>b{font-size:12px;font-weight:900;letter-spacing:-.025em}
+.market-item-desc>small{font-size:10px;color:#445b70;line-height:1.4}
+.market-item-desc>.market-quality{font-weight:800;color:#93651d}
+.market-action{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid #d5e0e9;padding-top:6px;min-width:0}
+.market-npc{font-size:10px;color:#627483;flex:1 1 78px;overflow-wrap:anywhere}
+.market-price{font-size:12px;color:#9a5f00;max-width:100%;overflow-wrap:anywhere}
+.market-action>button{font-size:11px;flex:0 0 auto;min-width:60px}
+.market-history{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:3px 7px;padding:7px;border:1px solid #c7d5e1;border-radius:5px;background:#f9fcff;align-items:center;overflow-wrap:anywhere;min-width:0}
+.market-history>b,.market-history>strong{font-size:11px}
+.market-history>strong{text-align:right;color:#835619}
+.market-history>small{grid-column:2/-1;font-size:10px;color:#657b8e}
+.market-history>span{font-size:10px;text-align:center;padding:2px;border-radius:3px;font-weight:800}
+.market-h-buy{background:#fee7dd;color:#a14523}.market-h-sell{background:#dff4e5;color:#287653}
+@media(max-width:350px){.market-card{padding:6px}.market-item{grid-template-columns:32px minmax(0,1fr);gap:5px}.market-icon{width:32px;height:32px}.market-action{gap:4px}.market-header{padding:7px}.market-tabs>button{padding-inline:4px}}
+
+/* Visual-only frame and sparkles. The actionable gear banner stays above this effect. */
+.lc-celebration{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;--loot-color:#546678}
+.lc-ring{position:absolute;inset:1px;border:2px solid var(--loot-color);border-radius:6px;opacity:.7;box-shadow:inset 0 0 9px color-mix(in srgb,var(--loot-color) 52%,transparent)}
+.lc-medal{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;position:absolute;z-index:1;bottom:32px;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:82%;box-sizing:border-box;font:800 11px/1.2 Tahoma,"돋움",sans-serif;text-align:center;color:#223d55;background:#fbfdfff2;
+  padding:4px 8px;border:1px solid var(--loot-color);border-radius:14px;box-shadow:0 1px 5px #14334855}
+.lc-mark{font-size:15px;line-height:1;color:var(--loot-color)}
+.lc-title{color:var(--loot-color);white-space:nowrap}
+.lc-item{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#3f5a6c}
+.lc-sparks{position:absolute;left:50%;top:52%;width:1px;height:1px;pointer-events:none}
+.lc-spark{position:absolute;color:var(--loot-color);font-size:12px;text-shadow:0 0 4px white;transform:rotate(var(--angle)) translateX(18px) rotate(calc(-1 * var(--angle)));
+  animation:lc-spark-travel 1s ease-out both;animation-delay:calc(var(--n) * 35ms)}
+.lc-celebration[data-rarity="0"] .lc-ring{opacity:.22;border-width:1px;box-shadow:none}
+.lc-celebration[data-rarity="0"] .lc-medal,.lc-celebration[data-rarity="1"] .lc-medal{padding:3px 7px;font-size:10px}
+.lc-celebration[data-rarity="0"] .lc-item,.lc-celebration[data-rarity="1"] .lc-item{display:none}
+.lc-celebration[data-rarity="2"] .lc-ring,.lc-celebration[data-rarity="3"] .lc-ring{box-shadow:inset 0 0 18px color-mix(in srgb,var(--loot-color) 48%,transparent)}
+.lc-celebration[data-rarity="4"] .lc-ring{border-width:3px;box-shadow:inset 0 0 24px #69d38485}
+.lc-celebration[data-rarity="4"] .lc-medal{background:linear-gradient(#f2fff0,#c8f2d1);border-width:2px}
+.lc-celebration[data-rarity="5"] .lc-ring{border-width:3px;border-color:#fca8dc;box-shadow:inset 0 0 23px #dd3b9d8a,inset 0 0 50px #b22c9938}
+.lc-celebration[data-rarity="5"] .lc-medal{background:linear-gradient(#fff2fb,#f5c2e6);border:2px solid #bc2670;color:#7c225c;font-size:12px}
+.lc-celebration[data-rarity="5"] .lc-spark{color:#f3abeb;text-shadow:0 0 4px #fff,0 0 7px #ba2785;font-size:17px}
+.lc-celebration[data-band="top1"] .lc-ring{border-color:#ffc54d;box-shadow:inset 0 0 28px #f4bd627d,0 0 4px #fff}
+.lc-celebration[data-band="top1"] .lc-medal{background:linear-gradient(#fff9d9,#ffdd7d);border:2px solid #b77b16;font-size:12px}
+.lc-celebration[data-band="top1"] .lc-title,.lc-celebration[data-band="top1"] .lc-mark{color:#915709}
+.lc-celebration[data-band="top1"] .lc-spark{color:#ffe275;text-shadow:0 0 5px #fff,0 0 8px #ca8815;font-size:17px}
+.lc-celebration[data-rarity="5"][data-band="top1"] .lc-ring{border-color:#ffe176;box-shadow:inset 0 0 23px #e94dba8c,inset 0 0 43px #fce1695d}
+.lc-celebration[data-rarity="5"][data-band="top1"] .lc-medal{background:linear-gradient(120deg,#fff9d8,#f9cef3,#ffebac);border:2px solid #a84575}
+.lc-celebration[data-rarity="5"][data-band="top1"] .lc-title{color:#9e2868}
+.lc-celebration[data-band="top5"] .lc-medal{box-shadow:0 0 10px #8c71d96e}
+@keyframes lc-spark-travel{from{opacity:.9;transform:rotate(var(--angle)) translateX(18px) rotate(calc(-1 * var(--angle))) scale(.6)}
+  70%{opacity:1;transform:rotate(var(--angle)) translateX(min(16vw,88px)) rotate(calc(-1 * var(--angle))) scale(1.1)}
+  to{opacity:0;transform:rotate(var(--angle)) translateX(min(21vw,112px)) rotate(calc(-1 * var(--angle))) scale(.8)}}
+@media(prefers-reduced-motion:reduce){.lc-spark{animation:none!important;display:none}.lc-celebration *{animation:none!important;transition:none!important}}
+/* Persistent local loot history. Rarity and percentile remain legible without relying on color. */
+.lh-root{background:#f5fafd;color:#233a53;border:1px solid #7797ae;border-radius:6px;min-width:0;overflow:hidden}
+.lh-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:7px 8px;background:linear-gradient(#68839e,#3f5973);color:#fff}
+.lh-title{font-size:13px;text-shadow:0 1px #2c4860}.lh-count{font:700 10px/1.2 Tahoma,sans-serif;color:#edf7ff}
+.lh-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;background:#d9e8f2}
+.lh-tab{font-size:10px;min-height:30px;padding:3px;min-width:0;letter-spacing:-.2px}
+.lh-tab[aria-pressed=true]{background:linear-gradient(#ffe6ab,#ffa947);color:#673704;border-color:#b26b14;box-shadow:inset 0 1px #fff4cb}
+.lh-list{display:flex;flex-direction:column;min-width:0}
+.lh-row{display:flex;gap:7px;align-items:flex-start;padding:7px 8px;min-width:0;background:white;border-bottom:1px solid #d5e3ec;border-left:3px solid var(--loot-color)}
+.lh-row:nth-child(even){background:#edf5fa}
+.lh-row[data-rarity="5"]{background:linear-gradient(90deg,#fff0fc,#fff)}
+.lh-row[data-band="top1"]{box-shadow:inset 0 1px #ffdb71,inset 0 -1px #ffdb71}
+.lh-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--loot-color);border-radius:5px;color:var(--loot-color);font:900 16px/1 Tahoma,sans-serif;background:#f8fbff}
+.lh-content{flex:1;min-width:0}.lh-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.lh-rarity{display:block;flex:none;font:900 10px/1.2 Tahoma,"돋움",sans-serif;color:var(--loot-color);border:1px solid var(--loot-color);border-radius:4px;padding:2px 4px;background:#fff}
+.lh-name{font-size:11px;color:#294964;overflow-wrap:anywhere;min-width:0}
+.lh-source,.lh-summary{display:block;margin-top:3px;color:#526d82;line-height:1.35;font-size:10px;overflow-wrap:anywhere}
+.lh-summary{color:#31536d}
+.lh-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:5px}
+.lh-actions button{min-height:28px;font-size:10px;padding:3px 6px}
+.lh-rank{font:800 10px/1.25 Tahoma,"돋움",sans-serif;color:#486074;background:#e6edf5;border:1px solid #a8bcca;border-radius:4px;padding:3px 5px}
+.lh-row[data-band="top30"] .lh-rank{color:#16613a;background:#e5f6e8;border-color:#84b990}
+.lh-row[data-band="top5"] .lh-rank{color:#583d8c;background:#eee8ff;border-color:#ad99db}
+.lh-row[data-band="top1"] .lh-rank{color:#77480a;background:linear-gradient(#fff5b7,#ffd16e);border-color:#ba852e;font-weight:900}
+.lh-empty{font-size:11px;color:#617b8e;text-align:center;padding:16px 8px}
+.lh-more{display:block;min-height:32px;width:calc(100% - 12px);margin:6px;font-size:11px}
+.lh-note{display:block;font-size:10px;color:#506d81;padding:5px 8px;text-align:center;background:#e3eef6;border-top:1px solid #c2d5e0}
+@media(max-width:365px){.lh-row{gap:5px;padding:6px 5px}.lh-icon{width:25px;height:25px}.lh-tabs{gap:3px;padding:4px}.lc-medal{bottom:29px;max-width:90%}.lc-title{font-size:10px}}
 </style>
 </head>
 <body>
@@ -782,7 +914,7 @@ body:has(#titleScreen){overflow:hidden}
           </div>
         </div>
         <div class="titleCredit">MapleClassicIdle &nbsp; · &nbsp; 비공식 팬 게임</div>
-        <div class="ver">Ver. 0.6.1</div>
+        <div class="ver">Ver. 0.7.0</div>
         <svg aria-hidden="true" class="pressedLeaf" viewBox="0 0 104 112">
           <defs>
             <linearGradient id="mapleAutumn" x2=".36" y2="1">
@@ -1091,7 +1223,7 @@ body:has(#titleScreen){overflow:hidden}
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.6.1</span>
+        <span class="win-title">환경설정 · v0.7.0</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
@@ -2300,15 +2432,18 @@ window.MAPLE_CHAT = (() => {
       }else ambient(current);
     }
   }
-  function systemLoot(player,itemName,rarity) {
+  function shouldCelebrateLoot(rarity,top1=false) {
+    return top1===true||/레전더리|미스틱|유니크|전설|신화|영웅|극상급|최상급|legend|myth/i.test(rarityName(rarity));
+  }
+  function systemLoot(player,itemName,rarity,top1=false) {
     if(!root || !log)return;
     const who=normalizeNickname(player)||nickname||"모험가",item=safeText(itemName,55),r=rarityName(rarity);
     if(!item)return;
-    const epic=/레전더리|미스틱|유니크|전설|신화|영웅|극상급|최상급|legend|myth/i.test(r);
+    const epic=shouldCelebrateLoot(r,top1);
     const name=r&&!item.startsWith(r)?r+" "+item:item;
-    add("획득 알림",who+"님이 "+name+objectParticle(name)+" 획득했습니다!",epic?"rare":"notice");
+    add("획득 알림",who+"님이 "+name+objectParticle(name)+" 획득했습니다!"+(top1===true?" · 이론적 드롭 상위 1%":""),epic?"rare":"notice");
     if(epic&&!paused){
-      enqueueReply(choose(reactions),.9+random());
+      enqueueReply(top1===true?choose([["farmer","와 상위 1% 옵션이라니 완전 득템!"],["veteran","상위 1%는 귀하네 진짜 축하"],["social","우와 상위 1%! 축하해요~"]]):choose(reactions),.9+random());
       enqueueReply(choose(reactions),2.1+random());
     }
   }
@@ -2343,7 +2478,7 @@ window.MAPLE_CHAT = (() => {
       enqueueReply(choose([["veteran","오 옵션 괜찮으면 랭킹에서도 빛나겠네요"],["farmer","와 강화까지 멋지게 됐네요!"],["social","멋져요 ㅎㅎ 다음 득템도 파이팅!"],["grump","저도 그런 거 먹고 자랑해 보고 싶다 ㅠ"]]),2+random());
     }
   }
-  return Object.freeze({init,tick,systemLoot,systemUpgrade,shareLoot,setNickname,normalizeNickname,presets:unique,presetCount:unique.length,cast});
+  return Object.freeze({init,tick,systemLoot,systemUpgrade,shouldCelebrateLoot,shareLoot,setNickname,normalizeNickname,presets:unique,presetCount:unique.length,cast});
 })();
 
 </script>
@@ -2662,7 +2797,810 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
 };
 </script>
   <script>
-/* MapleClassicIdle (v0.6.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* Local-only, simulated NPC Free Market. All transactions use play-earned mesos.
+ * Market purchases are not field drops and never register a drop-ledger collection.
+ * Pure listing/quote helpers are deterministic; only buy/sell mutate game state.
+ */
+window.MAPLE_MARKET = (() => {
+  "use strict";
+  const DATA=window.MAPLE_DATA,L=window.MAPLE_LOOT;
+  const PERIOD=5*60*1000,LIMIT=10,HISTORY_LIMIT=40;
+  const RARITY_PRICE=[1.25,2.2,4.4,10,32,100];
+  const NPCS=Object.freeze(["달빛상점 루리","구름장사꾼 마루","헤네시스 보부상","커닝시티 도매상","엘나스 교역상","페리온 장터지기","리스항구 상인"]);
+  const ITEMS=Object.fromEntries([...DATA.WEAPONS,...DATA.ARMORS,...DATA.THROWING_STARS].map(x=>[x.id,x]));
+  const stars=new Set(DATA.THROWING_STARS.map(x=>x.id)), starterIds=new Set(["1302000","1312004","1472000","2070000"]);
+  const own=(o,k)=>!!o&&Object.hasOwn(o,k);
+  const obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+  const bounded=(x,min,max,other=min)=>Number.isSafeInteger(x)?Math.max(min,Math.min(max,x)):other;
+  const time=x=>typeof x==="number"&&Number.isFinite(x)&&x>=0?Math.min(Number.MAX_SAFE_INTEGER-PERIOD,Math.floor(x)):Date.now();
+  const validMoney=x=>Number.isSafeInteger(x)&&x>=0;
+  const validUid=x=>typeof x==="string"&&/^i[0-9]{1,12}$/.test(x);
+  const validEpoch=x=>Number.isSafeInteger(x)&&x>=0&&x<=Math.floor(Number.MAX_SAFE_INTEGER/PERIOD);
+  const label=item=>L.rarities[item.rarity].name+" "+ITEMS[item.id].name;
+  const fail=reason=>({ok:false,reason});
+  const isUnlocked=state=>Number.isSafeInteger(state?.rebirthCount)&&state.rebirthCount>=1;
+
+  function normalize(raw) {
+    raw=obj(raw)?raw:{};
+    const epoch=validEpoch(raw.epoch)?raw.epoch:null;
+    const sold=epoch===null?[]:[...new Set((Array.isArray(raw.sold)?raw.sold:[]).slice(0,1000)
+      .filter(id=>typeof id==="string"&&id.startsWith("m"+epoch+":")&&own(ITEMS,id.slice(id.indexOf(":")+1))))];
+    const history=(Array.isArray(raw.history)?raw.history:[]).slice(0,HISTORY_LIMIT)
+      .filter(r=>obj(r)&&["buy","sell"].includes(r.kind)&&own(ITEMS,r.id)&&validMoney(r.price)&&r.price>0)
+      .map(r=>({kind:r.kind,id:r.id,rarity:bounded(r.rarity,0,5),power:bounded(r.power,0,L.maxAttempts*15),
+        price:r.price,npc:NPCS.includes(r.npc)?r.npc:NPCS[0],at:validMoney(r.at)?r.at:0}));
+    const acquired={};
+    if(obj(raw.acquired))for(const k of Object.keys(raw.acquired).slice(0,2000)){
+      if(validUid(k)&&validMoney(raw.acquired[k])&&raw.acquired[k]>0)acquired[k]=raw.acquired[k];
+    }
+    return {epoch,sold,history,acquired};
+  }
+  function rotation(raw,now=Date.now()) {
+    const market=normalize(raw),epoch=Math.max(market.epoch??0,Math.floor(time(now)/PERIOD));
+    if(market.epoch!==epoch){market.epoch=epoch;market.sold=[];}
+    return market;
+  }
+  // Stable item ordering and rolls are derived only from the rotation and item id:
+  // difficulty changes, page reloads and inventory order do not re-roll stock.
+  function hash(str){let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);return h>>>0;}
+  function random(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
+  function stageFor(item) {
+    if(item.id==="1002357")return 8; // Zakum helmet is special.
+    if(Number.isInteger(item.sourceStage))return item.sourceStage;
+    return Math.max(0,...DATA.STAGES.filter(s=>s.reqLv<=(item.reqLv||1)).map(s=>s.id));
+  }
+  function eligible(state,item) {
+    if(!item||starterIds.has(item.id)||!isUnlocked(state))return false;
+    const isStar=stars.has(item.id);
+    if(!Number.isSafeInteger(state.jobTier)||state.jobTier<0||state.jobTier>4)return false;
+    if(isStar&&state.jobTier<1)return false;
+    if(!isStar&&(state.level<item.reqLv||state.jobTier<(item.reqJob||0)||(item.maxJob===0&&state.jobTier>=1)))return false;
+    const level=Number.isFinite(state.level)?state.level:0;
+    if(level<(DATA.STAGES[stageFor(item)]?.reqLv||1)||stageFor(item)>bounded(state.maxStageUnlocked,0,DATA.STAGES.length-1))return false;
+    // The persistent drop ledger, not mere ownership, gates market discoveries.
+    return [...Array(6)].some((_,r)=>own(state.collection,item.id+":"+r)&&state.collection[item.id+":"+r]===true);
+  }
+  function basePrice(item) {
+    if(stars.has(item.id))return Math.max(650,Math.round(800*3**stageFor(item)));
+    return Math.max(100,item.cost||100)*(item.dropOnly?1.6:1);
+  }
+  function quote(instance,state) {
+    const item=own(ITEMS,instance?.id)?ITEMS[instance.id]:null;
+    if(!item||starterIds.has(item.id))return {buy:0,sell:0};
+    const i=L.normalize(instance,item);
+    if(!i)return {buy:0,sell:0};
+    const grade=L.rarities[i.rarity],score=L.dropScore(i);
+    const cap=3*grade.att+grade.luk+grade.affixes*grade.maxAffix;
+    // Option and scroll-success quality affect price, independently of rarity.
+    // A failed scroll consumes a slot but does not increase market value.
+    const optionFactor=1+1.10*score/Math.max(1,cap);
+    const powerFactor=1+.28*i.power;
+    const slotFactor=1-.10*i.attempts.filter(x=>x.gain===0).length/L.maxAttempts;
+    const buy=Math.max(1,Math.min(Number.MAX_SAFE_INTEGER-1,Math.ceil(basePrice(item)*RARITY_PRICE[i.rarity]*optionFactor*powerFactor*slotFactor)));
+    let sell=Math.max(1,Math.floor(buy*.28));
+    if(i.source==="market"){
+      // Acquired basis persists even if history rotates out: upgraded market stock
+      // can never sell for more than its original purchase, eliminating arbitrage.
+      const market=normalize(state?.market),basis=market.acquired[i.uid];
+      sell=basis>0?Math.min(sell,Math.floor(basis*.65)):0;
+    } else if(!/^[0-8]:[0-2]:[01]$/.test(String(i.source))) sell=0;
+    return {buy,sell};
+  }
+  function listings(state,now=Date.now()) {
+    if(!isUnlocked(state))return [];
+    const market=rotation(state.market,now),epoch=market.epoch;
+    const pool=Object.values(ITEMS).filter(item=>eligible(state,item))
+      .map(item=>({item,order:hash("stock:"+epoch+":"+item.id)}))
+      .sort((a,b)=>a.order-b.order||a.item.id.localeCompare(b.item.id)).slice(0,LIMIT);
+    return pool.map(({item})=>{
+      const id="m"+epoch+":"+item.id;
+      const rng=random(hash("roll:"+id)),tier=Math.min(2,Math.floor(stageFor(item)/3));
+      const inst=L.rollItem(item,id,tier,false,rng,"market");
+      // Occasional pre-enhanced merchandise, stock/price remain fixed all rotation.
+      if(rng()<.25){
+        const count=1+Math.floor(rng()*2);
+        for(let n=0;n<count;n++) L.upgrade(inst,rng()<.65?"100":"60",rng);
+      }
+      return {id,item:inst,price:quote(inst,state).buy,seller:NPCS[hash("npc:"+id)%NPCS.length],epoch,sold:market.sold.includes(id)};
+    });
+  }
+  function bag(state){return obj(state?.lootBag)?state.lootBag:null;}
+  function basicProtected(state,i) {
+    return !!state.equipUids&&Object.values(state.equipUids).includes(i.uid)||state.inheritUid===i.uid||
+      starterIds.has(i.id);
+  }
+  function pruneAcquired(market,items) {
+    for(const k of Object.keys(market.acquired))if(!own(items,k)||items[k]?.source!=="market")delete market.acquired[k];
+  }
+  function addHistory(market,kind,instance,price,npc,now) {
+    market.history.unshift({kind,id:instance.id,rarity:instance.rarity,power:instance.power,price,npc,at:time(now)});
+    market.history=market.history.slice(0,HISTORY_LIMIT);
+  }
+  function newUid(state,nextUid) {
+    if(typeof nextUid==="function")return nextUid();
+    let seq=bounded(state.lootSeq,0,999999999998);
+    for(let k=0;k<1001;k++){
+      const uid="i"+(++seq);
+      if(validUid(uid)&&!own(state.lootBag,uid))return uid;
+    }
+    return null;
+  }
+  function buy(state,listingId,{now=Date.now(),bagLimit=180,nextUid}={}) {
+    if(!isUnlocked(state))return fail("첫 환생 이후 자유시장을 열 수 있어요.");
+    if(typeof listingId!=="string")return fail("판매 정보를 찾을 수 없어요.");
+    if(!validMoney(state.meso))return fail("메소 보유량을 확인해 주세요.");
+    const items=bag(state),limit=bounded(bagLimit,1,1000,180);
+    if(!items||Object.keys(items).length>=limit)return fail("가방이 가득 찼어요.");
+    const listing=listings(state,now).find(l=>l.id===listingId);
+    if(!listing)return fail("매물이 바뀌었어요. 목록을 다시 확인해 주세요.");
+    if(listing.sold)return fail("이미 거래된 매물이에요.");
+    if(!validMoney(listing.price)||listing.price<=0||state.meso<listing.price)return fail("메소가 부족해요.");
+    const market=rotation(state.market,now);
+    if(market.sold.includes(listingId))return fail("이미 거래된 매물이에요.");
+    const uid=newUid(state,nextUid);
+    if(!validUid(uid)||own(items,uid))return fail("가방 번호를 다시 확인해 주세요.");
+    const i=L.normalize({...listing.item,uid},ITEMS[listing.item.id]);
+    if(!i)return fail("장비 정보를 확인해 주세요.");
+    i.source="market";
+    pruneAcquired(market,items);
+    market.acquired[uid]=listing.price;
+    market.sold.push(listingId);
+    addHistory(market,"buy",i,listing.price,listing.seller,now);
+    // Validate every condition first; never charge for a stale/invalid listing.
+    items[uid]=i;
+    state.meso-=listing.price;
+    state.lootSeq=Math.max(bounded(state.lootSeq,0,999999999999),+uid.slice(1));
+    state.market=market;
+    return {ok:true,item:i,price:listing.price,npc:listing.seller};
+  }
+  function sell(state,uid,{now=Date.now(),protectedLoot}={}) {
+    if(!isUnlocked(state))return fail("첫 환생 이후 자유시장을 열 수 있어요.");
+    if(!validMoney(state.meso))return fail("메소 보유량을 확인해 주세요.");
+    const items=bag(state),raw=items&&validUid(uid)&&own(items,uid)?items[uid]:null;
+    if(!raw||raw.uid!==uid||!own(ITEMS,raw.id))return fail("장비를 찾을 수 없어요.");
+    if(basicProtected(state,raw)||typeof protectedLoot==="function"&&protectedLoot(raw))return fail("장착·계승·보호 중인 장비는 판매할 수 없어요.");
+    const i=L.normalize(raw,ITEMS[raw.id]);
+    if(!i)return fail("장비 정보를 확인해 주세요.");
+    const price=quote(i,state).sell;
+    if(!validMoney(price)||price<=0)return fail("실제로 획득했거나 자유시장에서 산 장비만 판매할 수 있어요.");
+    if(!validMoney(state.meso+price))return fail("메소 한도에 도달했어요.");
+    const market=rotation(state.market,now),npc=NPCS[hash("buyback:"+uid+":"+market.epoch)%NPCS.length];
+    pruneAcquired(market,items);
+    delete market.acquired[uid];
+    addHistory(market,"sell",i,price,npc,now);
+    delete items[uid];state.meso+=price;state.market=market;
+    if(state.newestLoot===uid)state.newestLoot=null;
+    return {ok:true,item:i,price,npc};
+  }
+
+  // Responsive local UI; callers own all mutations and subsequent save/refresh.
+  // Avoid HTML interpolation with names/options, using textContent throughout.
+  const uiState=new WeakMap();
+  function money(x,fmt){return typeof fmt==="function"?fmt(x):Number(x).toLocaleString("ko-KR");}
+  function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node;}
+  function button(text,fn,{disabled=false,active=false,cls="btn-blue"}={}){
+    const b=el("button",cls,text);b.type="button";b.disabled=disabled;if(active)b.setAttribute("aria-pressed","true");b.onclick=fn;return b;
+  }
+  function summary(instance,options) {
+    const i=instance,item=ITEMS[i.id],row=el("div","market-item"),icon=el("div","market-icon","◆");
+    const pic=options.itemPic?.(i.id);
+    if(pic){icon.textContent="";const img=el("img","pixelated");img.alt="";img.src=pic;icon.append(img);}
+    const desc=el("div","market-item-desc"),title=el("b","",label(i)+(i.power?" (+"+i.power+")":""));
+    title.style.color=L.rarities[i.rarity].color;
+    const stats=["공격력 "+((item.att||0)+i.att+i.power),"LUK +"+((item.luk||0)+i.luk)];
+    const names={crit:"크리 확률",haste:"공속",exp:"EXP",boss:"보스 피해",meso:"메소"};
+    for(const key of L.affixKeys)if(i[key])stats.push(names[key]+" +"+i[key]+"%");
+    const rank=L.dropRank(i),quality=rank.label||"옵션 상위 "+Math.min(100,Math.ceil(rank.tail*100))+"%";
+    desc.append(title,el("small","",stats.join(" · ")),el("small","market-quality","동일 등급 옵션 · "+quality+(rank.perfect?" · PERFECT":"")+(i.attempts.length?" · 작 "+i.attempts.length+"/7":"")));
+    row.append(icon,desc);return row;
+  }
+  function reasonPanel(text){return el("div","market-hint",text);}
+  function render(container,state,options={}) {
+    if(!container||typeof container.replaceChildren!=="function")return;
+    let view=uiState.get(container);
+    if(!view){view={tab:"buy",page:0};uiState.set(container,view);}
+    const redraw=()=>render(container,state,options),fmt=options.fmt,now=typeof options.now==="function"?options.now():options.now??Date.now();
+    const shell=el("section","market-panel"),header=el("div","market-header");
+    header.append(el("b","","⚖ 자유시장"),el("span","market-badge","가상 NPC · 로컬 거래"));
+    shell.append(header,reasonPanel("실제 유저 거래가 아니며 메소만 사용합니다. 사냥 도감에 발견한 아이템 중 현재 사냥터·레벨에 맞는 장비가 5분마다 갱신됩니다."));
+    if(!isUnlocked(state)){
+      shell.append(reasonPanel("첫 환생부터 자유시장이 열립니다."));container.replaceChildren(shell);return;
+    }
+    const meta=el("div","market-info");
+    const rotate=rotation(state.market,now),remaining=Math.max(0,(rotate.epoch+1)*PERIOD-time(now));
+    meta.append(el("b","","보유 "+money(validMoney(state.meso)?state.meso:0,fmt)+" 메소"),
+      el("span","","갱신까지 "+Math.min(5*60,Math.ceil(remaining/1000))+"초"),button("목록 확인",redraw,{cls:"btn-muted"}));
+    shell.append(meta);
+    const tabs=el("div","market-tabs");
+    for(const [id,name] of [["buy","매물 구매"],["sell","내 장비 판매"],["history","거래 기록"]]){
+      const b=button(name,()=>{view.tab=id;view.page=0;redraw();},{active:view.tab===id});b.dataset.marketTab=id;tabs.append(b);
+    }
+    shell.append(tabs);
+    const list=el("div","market-list");
+    if(view.tab==="buy"){
+      const offers=listings(state,now);
+      if(!offers.length)list.append(reasonPanel("구매 가능한 매물이 없어요. 현재 사냥터에서 장비/표창을 직접 획득해 도감을 채워 보세요."));
+      for(const offer of offers){
+        const card=el("article","market-card"),itemRow=summary(offer.item,options),action=el("div","market-action");
+        const full=Object.keys(bag(state)||{}).length>=bounded(options.bagLimit,1,1000,180);
+        const poor=!validMoney(state.meso)||state.meso<offer.price;
+        const text=offer.sold?"거래 완료":full?"가방 가득":poor?"메소 부족":"구매";
+        const b=button(text,()=>options.buy?.(offer.id),{disabled:offer.sold||full||poor||typeof options.buy!=="function",cls:"btn-amber"});
+        b.dataset.marketBuy=offer.id;
+        action.append(el("span","market-npc",offer.seller+" (가상 NPC)"),el("b","market-price",money(offer.price,fmt)+" 메소"),b);
+        if(offer.sold)card.classList.add("sold");
+        card.append(itemRow,action);list.append(card);
+      }
+      list.append(reasonPanel("시장 매물은 직접 드롭 기록에 추가되지 않습니다. 구매한 매물은 5분 갱신까지 다시 살 수 없어요."));
+    } else if(view.tab==="sell"){
+      const entries=Object.values(bag(state)||{}).filter(raw=>obj(raw)&&own(ITEMS,raw.id)&&!starterIds.has(raw.id))
+        .map(raw=>({raw,i:L.normalize(raw,ITEMS[raw.id]),q:quote(raw,state)}))
+        .filter(x=>x.i&&x.q.sell>0).sort((a,b)=>b.q.sell-a.q.sell||String(a.i.uid).localeCompare(String(b.i.uid)));
+      const pageCount=Math.max(1,Math.ceil(entries.length/8));view.page=Math.min(pageCount-1,view.page);
+      if(!entries.length)list.append(reasonPanel("판매할 직접 획득 장비나 시장 구매품이 없어요. 기본·일반 상점 장비는 판매 대상이 아닙니다."));
+      for(const {raw,i,q} of entries.slice(view.page*8,view.page*8+8)){
+        const card=el("article","market-card"),action=el("div","market-action");
+        const locked=basicProtected(state,raw)||(typeof options.protectedLoot==="function"&&options.protectedLoot(raw));
+        const b=button(locked?"보호 중":"즉시 판매",()=>{
+          if((i.rarity>=3||i.attempts.length)&&typeof window.confirm==="function"&&!window.confirm(label(i)+"을 "+money(q.sell,fmt)+" 메소에 판매할까요?"))return;
+          options.sell?.(i.uid);
+        },{disabled:locked||typeof options.sell!=="function",cls:"btn-amber"});
+        b.dataset.marketSell=i.uid;
+        action.append(el("span","market-npc",locked?"장착·계승 장비":"가상 NPC 즉시 매입"),el("b","market-price",money(q.sell,fmt)+" 메소"),b);
+        card.append(summary(i,options),action);list.append(card);
+      }
+      if(pageCount>1){
+        const nav=el("div","market-tabs");
+        nav.append(button("이전",()=>{view.page--;redraw();},{disabled:view.page===0}),el("span","",view.page+1+" / "+pageCount),button("다음",()=>{view.page++;redraw();},{disabled:view.page===pageCount-1}));list.append(nav);
+      }
+      list.append(reasonPanel("매입 가격은 매물 가격보다 낮습니다. 시장 구매품의 재판매가는 원래 결제액보다 항상 낮게 제한됩니다."));
+    } else {
+      const history=rotate.history;
+      if(!history.length)list.append(reasonPanel("아직 자유시장 거래 기록이 없습니다."));
+      for(const h of history){
+        const row=el("div","market-history");
+        const title=el("b","",L.rarities[h.rarity].name+" "+ITEMS[h.id].name+(h.power?" +"+h.power:""));
+        title.style.color=L.rarities[h.rarity].color;
+        row.append(el("span",h.kind==="buy"?"market-h-buy":"market-h-sell",h.kind==="buy"?"구매":"판매"),title,
+          el("strong","",(h.kind==="buy"?"−":"+")+money(h.price,fmt)),el("small","",h.npc+" · "+new Date(h.at).toLocaleString("ko-KR")));
+        list.append(row);
+      }
+      list.append(reasonPanel("최근 40건의 거래를 현재 저장 기록에 보관합니다."));
+    }
+    shell.append(list);container.replaceChildren(shell);
+  }
+  return Object.freeze({normalize,rotation,eligible,listings,quote,buy,sell,render,isUnlocked,period:PERIOD});
+})();
+
+</script>
+  <script>
+/* Actual local drop records and visual-only celebration. No audio, rewards or RNG side effects. */
+window.MAPLE_CELEBRATION = (() => {
+  "use strict";
+  const MAX_HISTORY=80;
+  const rarityNames=Object.freeze(["일반","레어","에픽","유니크","레전더리","미스틱"]);
+  const colors=Object.freeze(["#546678","#1669c2","#7638b4","#b47905","#137c43","#b51c6a"]);
+  const labels=Object.freeze({all:"전체",legend:"레전더리+",top1:"상위 1%"});
+  const timestampMax=Date.UTC(2101,0,1)-1;
+  const cleanText=(v,max=100)=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f]/g," ").trim()).slice(0,max).join(""):"";
+  const cleanId=v=>{
+    if(typeof v==="number"&&Number.isSafeInteger(v)&&v>=0)v=String(v);
+    return typeof v==="string"&&/^[A-Za-z0-9:_-]{1,80}$/.test(v)?v:"";
+  };
+  function cleanRarity(v) {
+    if(Number.isInteger(v)&&v>=0&&v<rarityNames.length)return v;
+    const k=typeof v==="string"?rarityNames.indexOf(v.trim()):-1;
+    return k>=0?k:null;
+  }
+  function cleanTail(v) {
+    return typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1?v:null;
+  }
+  function percentileLabel(tail) {
+    const t=cleanTail(tail);
+    if(t===null)return "순위 미기록";
+    const p=t*100;
+    if(p<.01)return "상위 0.01% 미만";
+    if(p<1)return "상위 "+p.toFixed(2)+"%";
+    return "상위 "+p.toFixed(1)+"%";
+  }
+  function rankBand(tail) {
+    const t=cleanTail(tail);
+    return t===null?"regular":t<=.01+1e-12?"top1":t<=.05+1e-12?"top5":t<=.30+1e-12?"top30":"regular";
+  }
+  function classify(rarity,tail) {
+    const tier=cleanRarity(rarity)??0,band=rankBand(tail),top1=band==="top1";
+    const priority=Math.max(tier+1,band==="top30"?3:band==="top5"?5:top1?7:1)+(tier===5&&top1?2:0);
+    const title=tier===5&&top1?"미스틱 · 상위 1% 득템!":tier===5?"미스틱 득템!":top1?"상위 1% 득템!":
+      tier===4?"레전더리 득템!":band==="top5"?"상위 5% 득템!":tier===3?"유니크 획득!":
+      tier===2?"에픽 획득!":tier===1?"레어 획득":"아이템 획득";
+    return {tier,band,top1,priority,title,rarity:rarityNames[tier],color:colors[tier]};
+  }
+  function sanitize(raw,{defaultAt=0}={}) {
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+    const uid=cleanId(raw.uid),itemId=cleanId(raw.itemId??raw.id),name=cleanText(raw.name??raw.itemName,55),rarity=cleanRarity(raw.rarity);
+    if(!uid||!itemId||!name||rarity===null)return null;
+    const time=raw.at??raw.timestamp??defaultAt;
+    const at=Number.isSafeInteger(time)&&time>=0&&time<=timestampMax?time:0;
+    const status=["stored","salvaged","dropped"].includes(raw.status)?raw.status:"";
+    return Object.freeze({uid,itemId,name,rarity,summary:cleanText(raw.summary,150),source:cleanText(raw.source,100),
+      tail:cleanTail(raw.tail),at,status});
+  }
+  // Strict load/import normalization, never trusts a saved ranking string or CSS/HTML.
+  function normalizeHistory(raw) {
+    if(!Array.isArray(raw))return [];
+    const out=[],seen=new Set();
+    // Bound processing cost even for a very large imported array.
+    for(const x of raw.slice(0,MAX_HISTORY*4)){
+      const clean=sanitize(x);
+      if(!clean||seen.has(clean.uid))continue;
+      out.push(clean);seen.add(clean.uid);
+    }
+    out.sort((a,b)=>b.at-a.at);
+    return out.slice(0,MAX_HISTORY);
+  }
+  // Existing state is normalized on load; update in O(MAX_HISTORY), not the lifetime loot count.
+  function addHistory(history,raw) {
+    const current=Array.isArray(history)?history:[];
+    const entry=sanitize(raw,{defaultAt:Date.now()});
+    if(!entry)return current.slice(0,MAX_HISTORY);
+    return [entry,...current.filter(x=>x&&x.uid!==entry.uid)].slice(0,MAX_HISTORY);
+  }
+  function patchHistory(history,uid,changes={}) {
+    uid=cleanId(uid);
+    if(!uid||!Array.isArray(history))return [];
+    return history.slice(0,MAX_HISTORY).map(row=>row.uid===uid?sanitize({...row,...changes})||row:row);
+  }
+  function displayDate(at) {
+    if(!Number.isSafeInteger(at)||at<=0||at>timestampMax)return "시간 미기록";
+    const d=new Date(at);
+    const two=v=>String(v).padStart(2,"0");
+    return (d.getMonth()+1)+"/"+d.getDate()+" "+two(d.getHours())+":"+two(d.getMinutes());
+  }
+  const active=new WeakMap(),filters=new WeakMap(),limits=new WeakMap();
+  function node(tag,cls,text) {
+    const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+  }
+  function clearCelebration(mount) {
+    const prev=active.get(mount);
+    if(prev){clearTimeout(prev.timer);prev.el.remove();active.delete(mount);}
+  }
+  function celebrate(mount,raw={}) {
+    if(!mount||typeof mount.append!=="function")return null;
+    const level=classify(raw.rarity,raw.tail),prev=active.get(mount);
+    if(prev&&prev.priority>level.priority&&prev.el.isConnected)return prev.el;
+    clearCelebration(mount);
+    const effect=node("div","lc-celebration");
+    effect.dataset.rarity=String(level.tier);
+    effect.dataset.band=level.band;
+    effect.setAttribute("aria-hidden","true"); // Actual loot banner/log communicates the event.
+    effect.style.setProperty("--loot-color",level.color);
+    const ring=node("div","lc-ring"),medal=node("div","lc-medal"),title=node("strong","lc-title",level.title);
+    const mark=node("span","lc-mark",level.tier===5?"✧":level.top1?"★":"✦");
+    medal.append(mark,title);
+    const parts=[cleanText(raw.name??raw.itemName,40),level.top1?percentileLabel(raw.tail):""].filter(Boolean);
+    if(parts.length)medal.append(node("small","lc-item",parts.join(" · ")));
+    effect.append(ring,medal);
+    const count=level.priority>=7?10:level.priority>=5?6:level.priority>=3?4:2;
+    const sparks=node("div","lc-sparks");
+    for(let i=0;i<count;i++){
+      const spark=node("span","lc-spark",i%3===0?"✧":"✦");
+      spark.style.setProperty("--n",String(i));spark.style.setProperty("--angle",(i/count*360)+"deg");sparks.append(spark);
+    }
+    effect.append(sparks);mount.append(effect);
+    const duration=level.priority>=7?3200:level.priority>=5?2400:level.priority>=3?1700:1000;
+    const timer=setTimeout(()=>{effect.remove();if(active.get(mount)?.el===effect)active.delete(mount);},duration);
+    active.set(mount,{el:effect,timer,priority:level.priority});
+    return effect;
+  }
+  function rowElement(row,options) {
+    const band=rankBand(row.tail),wrap=node("div","lh-row");
+    wrap.dataset.rarity=String(row.rarity);wrap.dataset.band=band;
+    wrap.style.setProperty("--loot-color",colors[row.rarity]);
+    const icon=node("div","lh-icon",row.rarity===5?"✧":band==="top1"?"★":"◆");
+    const content=node("div","lh-content"),head=node("div","lh-head"),name=node("strong","lh-name",row.name);
+    const grade=node("span","lh-rarity",rarityNames[row.rarity]);head.append(grade,name);content.append(head);
+    const info=[row.source,displayDate(row.at),row.status==="salvaged"?"자동 분해":row.status==="stored"?"획득":""
+    ].filter(Boolean).join(" · ");
+    content.append(node("small","lh-source",info));
+    if(row.summary)content.append(node("small","lh-summary",row.summary));
+    const bottom=node("div","lh-actions"),rank=node("span","lh-rank",percentileLabel(row.tail));
+    rank.title="동일 아이템의 이론적 드롭 확률 기준";bottom.append(rank);
+    if(typeof options.onInspect==="function" && (typeof options.hasItem!=="function"||options.hasItem(row.uid))){
+      const b=node("button","btn-blue","장비 보기");b.type="button";b.addEventListener("click",()=>options.onInspect(row));bottom.append(b);
+    }
+    if(typeof options.onShare==="function"){
+      const b=node("button","btn-amber","자랑");b.type="button";b.addEventListener("click",()=>options.onShare(row));bottom.append(b);
+    }
+    content.append(bottom);wrap.append(icon,content);
+    return wrap;
+  }
+  function renderHistory(container,history,options={}) {
+    if(!container)return;
+    const rows=normalizeHistory(history);
+    const filter=filters.get(container)||"all";
+    const baseLimit=Number.isInteger(options.limit)?Math.max(1,Math.min(MAX_HISTORY,options.limit)):20;
+    const limit=Math.min(MAX_HISTORY,limits.get(container)||baseLimit);
+    const shown=rows.filter(r=>filter==="all"||filter==="legend"&&r.rarity>=4||filter==="top1"&&rankBand(r.tail)==="top1");
+    const root=node("section","lh-root"),head=node("div","lh-heading");
+    head.append(node("strong","lh-title","최근 획득 기록"),node("small","lh-count",rows.length+"/"+MAX_HISTORY));
+    const tabs=node("div","lh-tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","획득 기록 필터");
+    for(const [id,label] of Object.entries(labels)){
+      const b=node("button","lh-tab",label);b.type="button";b.setAttribute("aria-pressed",String(id===filter));
+      b.addEventListener("click",()=>{filters.set(container,id);limits.set(container,baseLimit);renderHistory(container,history,options);});tabs.append(b);
+    }
+    const list=node("div","lh-list");list.setAttribute("aria-label","최근 아이템 획득 기록");list.setAttribute("role","list");
+    if(shown.length===0)list.append(node("div","lh-empty",rows.length?"조건에 맞는 획득 기록이 없습니다.":"아직 획득 기록이 없습니다. 사냥으로 새로운 장비를 찾아보세요."));
+    for(const row of shown.slice(0,limit)){
+      const e=rowElement(row,options);e.setAttribute("role","listitem");list.append(e);
+    }
+    root.append(head,tabs,list);
+    if(shown.length>limit){
+      const b=node("button","lh-more","더 보기 ("+Math.min(baseLimit,shown.length-limit)+"개)");b.type="button";
+      b.addEventListener("click",()=>{limits.set(container,Math.min(MAX_HISTORY,limit+baseLimit));renderHistory(container,history,options);});root.append(b);
+    }
+    root.append(node("small","lh-note","최신 "+MAX_HISTORY+"건 보존 · 이론적 드롭 순위(실제 이용자 순위 아님)"));
+    container.replaceChildren(root);
+  }
+  return Object.freeze({MAX_HISTORY,rarityNames,colors,cleanRarity,sanitize,normalizeHistory,addHistory,patchHistory,
+    rankBand,percentileLabel,classify,celebrate,clearCelebration,renderHistory});
+})();
+
+</script>
+  <script>
+/* Offline original dojo art, equipment accent layers and cosmetic titles.
+ * These helpers affect rendering only; title progress never grants combat stats. */
+window.MAPLE_APPEARANCE = (() => {
+  "use strict";
+  const count = n => typeof n === "number" && Number.isFinite(n) ? Math.max(0,Math.floor(n)) : 0;
+  const catalog = s => Object.entries(s?.collection || {}).filter(([key,value])=>value===true&&/^[\w]+:[0-5]$/.test(key));
+  const definitions = Object.freeze([
+    ["adventurer","초보 모험가","#d9e8f3","모험 시작",1,()=>1],
+    ["reborn","다시 피는 단풍","#c9e7b0","환생 1회",1,s=>count(s.rebirthCount)],
+    ["traveler","천 번의 발자국","#a9e6e6","몬스터 1,000마리 처치",1000,s=>count(s.totalKills)],
+    ["hunter","보스 토벌대","#ffcc88","보스 100마리 처치",100,s=>count(s.bossKills)],
+    ["collector","단풍 수집가","#ddd0ff","장비·표창 도감 30종/등급",30,s=>catalog(s).length],
+    ["legend","전설의 수집가","#9be7af","레전더리 장비·표창 도감 등록",1,s=>catalog(s).filter(([key])=>key.endsWith(":4")).length],
+    ["mystic","미스틱의 주인","#ffc2e8","미스틱 장비·표창 도감 등록",1,s=>catalog(s).filter(([key])=>key.endsWith(":5")).length],
+    ["dojo5","무릉 입문 사범","#f8d99b","무릉도장 5층 돌파",5,s=>count(s.bestFloor)],
+    ["dojo15","무릉의 달인","#b8d4ff","무릉도장 15층 돌파",15,s=>count(s.bestFloor)],
+    ["dojo30","무릉의 정점","#ffeba4","무릉도장 30층 돌파",30,s=>count(s.bestFloor)],
+    ["rebirth10","불멸의 단풍","#f9c0ad","환생 10회",10,s=>count(s.rebirthCount)]
+  ].map(Object.freeze));
+  function titles(state={}) {
+    return definitions.map(([id,name,color,description,target,measure])=>{
+      const progress=Math.min(target,measure(state||{}));
+      return {id,name,color,description,target,progress,unlocked:progress>=target};
+    });
+  }
+  function selectedTitle(state) {
+    const d=definitions.find(x=>x[0]===state?.titleId);
+    if(!d) return null;
+    const [id,name,color,description,target,measure]=d;
+    const progress=Math.min(target,measure(state));
+    return progress>=target ? {id,name,color,description,target,progress,unlocked:true} : null;
+  }
+  function normalizeTitle(state) { return selectedTitle(state)?.id || null; }
+
+  // Architectural palettes change every five floors, with a separate gold challenge hall.
+  const halls = Object.freeze([
+    {name:"수련의 전각", wall:"#b97a50",paper:"#e4cf98",beam:"#603b2c",edge:"#a66a43",board:"#a86b41",dark:"#593422",sky:"#d3bdb1",mountain:"#829b89",flag:"#ac4833",trim:"#f4bd67"},
+    {name:"청운의 전각", wall:"#76999d",paper:"#d0e3db",beam:"#3a5157",edge:"#63858a",board:"#a17a50",dark:"#454035",sky:"#b3d5dd",mountain:"#639b9f",flag:"#385d85",trim:"#d7dfb3"},
+    {name:"월영의 전각", wall:"#71658d",paper:"#b9abd6",beam:"#3e314f",edge:"#7e698b",board:"#8b705d",dark:"#3f303f",sky:"#7593bd",mountain:"#526587",flag:"#76468a",trim:"#d6c2ff"},
+    {name:"염화의 전각", wall:"#9e5850",paper:"#e9b78a",beam:"#4d2b32",edge:"#8c4c49",board:"#a57044",dark:"#532e2a",sky:"#dc9c86",mountain:"#866177",flag:"#ad342c",trim:"#ffe7a3"},
+    {name:"황금의 전각", wall:"#c19a55",paper:"#efdfb4",beam:"#685037",edge:"#aa7c3a",board:"#a58149",dark:"#553b26",sky:"#ebcca0",mountain:"#829486",flag:"#a17b24",trim:"#ffed92"}
+  ].map(Object.freeze));
+  function dojoTheme(floor) {
+    const safe=Math.max(1,count(floor));
+    return halls[Math.min(halls.length-1,Math.floor((safe-1)/5))];
+  }
+  function rectangle(ctx,color,x,y,w,h) {
+    ctx.fillStyle=color;
+    ctx.fillRect(Math.round(x),Math.round(y),Math.max(0,Math.round(w)),Math.max(0,Math.round(h)));
+  }
+  function shape(ctx,color,points) {
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(Math.round(points[0]),Math.round(points[1]));
+    for(let i=2;i<points.length;i+=2) ctx.lineTo(Math.round(points[i]),Math.round(points[i+1]));
+    ctx.closePath();ctx.fill();
+  }
+  function paintHall(ctx,w,h,g,floor) {
+    const p=dojoTheme(floor), s=Math.max(.6,Math.min(1.4,h/190)), cy=Math.round(g*.42);
+    const box=(c,x,y,a,b)=>rectangle(ctx,c,x,y,a,b);
+    box(p.wall,0,0,w,h);
+    box(p.beam,0,0,w,24*s);
+    box(p.dark,0,3*s,w,3*s);
+    box(p.edge,0,16*s,w,2*s);
+    for(let x=7*s;x<w;x+=37*s){
+      box(p.edge,x,8*s,18*s,1*s);
+      box(p.dark,x-4*s,11*s,11*s,1*s);
+    }
+    box(p.edge,0,24*s,w,4*s);
+    // Broad hanging window bays: pale lattice framing with a layered mountain landscape.
+    const bays=Math.max(2,Math.ceil(w/(160*s))), width=w/bays;
+    const windowTop=38*s,windowBottom=g-21*s;
+    for(let i=0;i<bays;i++) {
+      const left=width*i+8*s, bw=width-16*s, wy=windowTop, wh=Math.max(20,windowBottom-wy);
+      box(p.dark,left-3*s,wy-3*s,bw+6*s,wh+6*s);
+      box(p.edge,left,wy,bw,wh);
+      box(p.sky,left+4*s,wy+4*s,bw-8*s,wh-8*s);
+      ctx.save();ctx.globalAlpha=.27;
+      box(p.paper,left+bw*.09,wy+wh*.19,bw*.20,2*s);
+      box(p.paper,left+bw*.13,wy+wh*.16,bw*.19,2*s);
+      box(p.paper,left+bw*.68,wy+wh*.27,bw*.17,2*s);
+      ctx.restore();
+      const X=x=>left+4*s+(bw-8*s)*x,Y=y=>wy+4*s+(wh-8*s)*y;
+      shape(ctx,p.paper,[X(0),Y(.57),X(.22),Y(.29),X(.31),Y(.43),X(.48),Y(.15),X(.66),Y(.52),X(.80),Y(.31),X(1),Y(.55),X(1),Y(1),X(0),Y(1)]);
+      shape(ctx,p.mountain,[X(0),Y(.76),X(.16),Y(.62),X(.26),Y(.69),X(.45),Y(.43),X(.58),Y(.67),X(.77),Y(.52),X(1),Y(.79),X(1),Y(1),X(0),Y(1)]);
+      box(p.edge,left+bw*.5-1*s,wy,3*s,wh);
+      box(p.edge,left,wy+wh*.63,bw,3*s);
+      box(p.beam,left,wy+wh-4*s,bw,4*s);
+      box(p.trim,left+5*s,wy+wh-5*s,bw-10*s,1*s);
+      // Finely inset panel beneath each window sill.
+      box(p.beam,left-1*s,windowBottom+4*s,bw+2*s,Math.max(2,g-windowBottom-7*s));
+      box(p.edge,left+3*s,windowBottom+7*s,bw-6*s,Math.max(1,g-windowBottom-13*s));
+      box(p.beam,left+9*s,windowBottom+9*s,bw-18*s,1*s);
+      box(p.trim,left+9*s,windowBottom+12*s,bw-18*s,1*s);
+    }
+    for(let i=0;i<=bays;i++){
+      const x=width*i;
+      box(p.dark,x-5*s,24*s,11*s,g-24*s);
+      box(p.edge,x-3*s,29*s,4*s,g-40*s);
+      box(p.beam,x-9*s,g-17*s,18*s,17*s);
+      box(p.trim,x-8*s,g-18*s,16*s,2*s);
+      box(p.dark,x-9*s,24*s,18*s,8*s);
+    }
+    // Hanging scrolls at the outer windows; keep the combat area low contrast.
+    for(const x of [w*.16,w*.84]){
+      const top=32*s,fw=13*s,fh=Math.max(24,g*.32);
+      box(p.dark,x-fw*.6,top,fw*1.2,4*s);
+      box(p.flag,x-fw/2,top+3*s,fw,fh);
+      box(p.trim,x-fw/2+2*s,top+6*s,1*s,fh-6*s);
+      box(p.trim,x+fw/2-3*s,top+6*s,1*s,fh-6*s);
+      shape(ctx,p.flag,[x-fw/2,top+fh,x+fw/2,top+fh,x,top+fh+7*s]);
+      box(p.trim,x-2*s,top+fh*.46,4*s,6*s);
+    }
+    // Lanterns in each outer bay. Tiny hanging ornaments are kept above the combat sprites.
+    for(const x of [w*.33,w*.79]){
+      const ly=28*s;
+      box(p.dark,x-1*s,ly-6*s,2*s,7*s);
+      box(p.dark,x-8*s,ly,16*s,4*s);
+      shape(ctx,p.flag,[x-6*s,ly+4*s,x+6*s,ly+4*s,x+9*s,ly+9*s,x+8*s,ly+15*s,x-8*s,ly+15*s,x-9*s,ly+9*s]);
+      box(p.trim,x-3*s,ly+5*s,1*s,10*s);
+      box(p.trim,x+3*s,ly+5*s,1*s,10*s);
+      box(p.dark,x-7*s,ly+15*s,14*s,2*s);
+      box(p.trim,x-1*s,ly+17*s,2*s,5*s);
+    }
+    // A carved name plaque above the fight, split framing and center characters.
+    const plaqueW=Math.min(w*.48,155*s),plaqueH=36*s,px=w*.57-plaqueW/2,py=Math.max(25*s,cy-25*s);
+    box(p.dark,px-3*s,py-3*s,plaqueW+6*s,plaqueH+6*s);
+    box(p.trim,px,py,plaqueW,plaqueH);
+    box(p.beam,px+3*s,py+3*s,plaqueW-6*s,plaqueH-6*s);
+    box(p.edge,px+5*s,py+5*s,plaqueW-10*s,2*s);
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="bold "+Math.max(9,Math.round(9*s))+"px sans-serif";ctx.fillStyle=p.paper;
+    ctx.fillText(p.name,px+plaqueW/2,py+plaqueH*.29,plaqueW-8*s);
+    ctx.font="bold "+Math.max(11,Math.round(12*s))+"px sans-serif";ctx.fillStyle=p.trim;
+    ctx.fillText("武陵 · "+Math.max(1,count(floor))+"층",px+plaqueW/2,py+plaqueH*.72,plaqueW-8*s);
+    // Floorboards on a raised platform; its walk edge exactly matches groundY.
+    box(p.dark,0,g-2*s,w,h-g+2*s);
+    box(p.trim,0,g-4*s,w,3*s);
+    box(p.board,0,g+1*s,w,Math.min(h-g,12*s));
+    box(p.edge,0,g+12*s,w,h-g-12*s);
+    box(p.dark,0,g+12*s,w,2*s);
+    const plank=Math.max(26,50*s);
+    for(let x=-plank;x<w+plank;x+=plank){
+      box(p.beam,x,g+1*s,2*s,11*s);
+      box(p.beam,x+plank/2,g+16*s,2*s,Math.max(0,h-g-18*s));
+      box(p.trim,x+3*s,g+3*s,plank-7*s,1*s);
+    }
+    box(p.dark,0,h-3*s,w,3*s);
+  }
+  let hallCache=null;
+  function drawDojo(ctx,w,h,g,floor) {
+    if(!(w>0&&h>0&&g>0))return false;
+    w=Math.round(w);h=Math.round(h);g=Math.round(g);floor=Math.max(1,count(floor));
+    const key=[w,h,g,floor].join("/");
+    if(typeof document!=="undefined"){
+      if(!hallCache||hallCache.key!==key){
+        const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+        const c=canvas.getContext("2d");paintHall(c,w,h,g,floor);hallCache={key,canvas};
+      }
+      ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(hallCache.canvas,0,0);ctx.restore();
+    } else {ctx.save();paintHall(ctx,w,h,g,floor);ctx.restore();}
+    return true;
+  }
+
+  // Actual game sprites are pre-composited. Dye selected regions of the existing sprite
+  // without losing its hand-drawn outlines, shading, eyes or original animation frames.
+  const gearColors = Object.freeze({
+    "1002109":"#6ba34c","1002026":"#b68e50","1002357":"#c69155","1050100":"#648dc9","1050018":"#7bbad9",
+    "1050064":"#53536d","1050092":"#39836d","1082149":"#b28a58","1102041":"#e688a6","1102084":"#dfa6d2",
+    "field_0":"#b6d0d4","field_1":"#cfaa78","field_2":"#51b76f","field_3":"#898be7","field_4":"#a18bca",
+    "field_5":"#aeeeff","field_6":"#65447c","field_7":"#e66f5b","field_8":"#e9b83e",
+    "1472007":"#698ca7","1472030":"#d26949","1472032":"#dbb05b","1472021":"#535570","1472055":"#c7bb69",
+    "1472029":"#736c98","1472031":"#679182","1472033":"#8da8bb","1472053":"#cd6855","1472052":"#b58be3"
+  });
+  const auraColors=["#aab7ca","#73baff","#c395ff","#ffe29b","#a8f5a7","#ffafe6"];
+  const colorFor=i=>gearColors[i?.id]||auraColors[Math.min(5,count(i?.rarity))];
+  const showItem=i=>i&&(!["1302000","1312004","1472000","2070000"].includes(i.id)||count(i.rarity)>0||count(i.power)>0);
+  function highestRarity(equipment) {return Math.min(5,Math.max(0,...Object.values(equipment||{}).map(i=>count(i?.rarity))));}
+  function equipmentKey(equipment={}) {
+    return ["hat","robe","glove","cape","weapon"].map(slot=>{
+      const i=equipment[slot];return showItem(i)?slot+":"+i.id+":"+count(i.rarity):"-";
+    }).join("|");
+  }
+  function rgb(hex) {return [1,3,5].map(n=>parseInt(hex.slice(n,n+2),16));}
+  const overlayCache=new WeakMap();
+  // Frame anchors of the bundled classic sprite sheets, relative to their foot origin.
+  function anchors(sheet,frame,jobTier){
+    const f=Math.min(sheet.frames-1,Math.max(0,Math.floor(frame)%sheet.frames)),swing=sheet.frames===3&&sheet.fw>=70;
+    const hx=swing?[-7,-8,-35][f]:-2;
+    const yShift=swing?[4,0,5][f]:0;
+    const cutoff=jobTier===2?-45:jobTier>=3?-41:jobTier===1?-45:-53;
+    return {f,swing,hx,yShift,hatBottom:cutoff+yShift,torsoX:swing?[2,-5,-21][f]:-2};
+  }
+  function recoloredOverlay(sheet,frame,jobTier,equipment,anchor){
+    if(typeof document==="undefined"||!sheet.img?.complete||!sheet.img.naturalWidth)return null;
+    let cache=overlayCache.get(sheet.img);
+    if(!cache){cache=new Map();overlayCache.set(sheet.img,cache);}
+    const key=jobTier+"/"+anchor.f+"/"+equipmentKey(equipment);
+    if(cache.has(key))return cache.get(key);
+    if(cache.size>=18)cache.delete(cache.keys().next().value);
+    const canvas=document.createElement("canvas");canvas.width=sheet.fw;canvas.height=sheet.fh;
+    const c=canvas.getContext("2d",{willReadFrequently:true});
+    try {
+      c.drawImage(sheet.img,anchor.f*sheet.fw,0,sheet.fw,sheet.fh,0,0,sheet.fw,sheet.fh);
+      const image=c.getImageData(0,0,sheet.fw,sheet.fh),pixels=image.data;
+      const shades={};
+      for(const slot of ["hat","robe","glove","cape","weapon"])if(showItem(equipment[slot]))shades[slot]=rgb(colorFor(equipment[slot]));
+      for(let y=0;y<sheet.fh;y++)for(let x=0;x<sheet.fw;x++){
+        const o=(y*sheet.fw+x)*4,a=pixels[o+3];if(!a)continue;
+        const [r,g,b]=[pixels[o],pixels[o+1],pixels[o+2]],rx=x-sheet.ax,ry=y-sheet.ay;
+        const skin=r>g+7&&g>b+8&&r>145&&g>100&&b>65&&(r-b)<125;
+        const pink=r>120&&b>g+35&&r>g+35;
+        const inFace=ry>anchor.hatBottom-1&&ry<(-28+anchor.yShift)&&Math.abs(rx-anchor.hx)<=24;
+        let target=null;
+        if(shades.hat&&jobTier>0&&ry<=anchor.hatBottom&&Math.abs(rx-anchor.hx)<38&&
+           !(skin&&jobTier<3&&ry>anchor.hatBottom-3))target=shades.hat;
+        else if(!inFace&&shades.cape&&jobTier>=3&&pink&&ry>=-34)target=shades.cape;
+        else if(!inFace&&shades.robe&&ry>-31+anchor.yShift&&ry<-8&&Math.abs(rx-anchor.torsoX)<=11&&!skin)target=shades.robe;
+        else if(!inFace&&shades.weapon&&ry>-35&&ry<-5&&Math.abs(rx-anchor.torsoX)>9&&!skin&&!pink)target=shades.weapon;
+        else if(!inFace&&shades.glove&&ry>-28&&ry<-13&&Math.abs(rx-anchor.torsoX)>=6&&!skin)target=shades.glove;
+        if(!target){pixels[o+3]=0;continue;}
+        const lum=(r*.25+g*.55+b*.20)/255;
+        if(lum<.12){pixels[o+3]=0;continue;}
+        const shine=Math.max(0,lum-.64)*.85;
+        for(let n=0;n<3;n++){
+          const tone=target[n]*(.32+lum*.95)+255*shine;
+          pixels[o+n]=Math.max(0,Math.min(255,Math.round(tone*.90+pixels[o+n]*.10)));
+        }
+      }
+      c.putImageData(image,0,0);cache.set(key,canvas);return canvas;
+    } catch(_){return null;}
+  }
+  function drawEquipment(ctx,options,layer="front"){
+    const {x,y,scale,sheet,frame=0,facing=1,alpha=1,jobTier=0,equipment={},title=null}=options||{};
+    if(!sheet||!Number.isFinite(x)||!Number.isFinite(y)||!(scale>0))return;
+    const A=anchors(sheet,frame,jobTier), flip=facing>0?-1:1;
+    const top=highestRarity(equipment);
+    ctx.save();
+    ctx.translate(Math.round(x),Math.round(y));
+    if(layer==="behind"){
+      if(top>=3){
+        // Pixel-like floor rim. Not another full body effect; combat sprites stay readable.
+        ctx.globalAlpha=.5*alpha;ctx.strokeStyle=auraColors[top];ctx.lineWidth=1.6;
+        ctx.beginPath();ctx.ellipse(0,-2,22*scale,5*scale,0,0,Math.PI*2);ctx.stroke();
+        if(top>=4){ctx.globalAlpha=.28*alpha;ctx.beginPath();ctx.ellipse(0,-2,28*scale,7*scale,0,0,Math.PI*2);ctx.stroke();}
+      }
+      ctx.scale(scale*flip,scale);ctx.globalAlpha=alpha;
+      if(showItem(equipment.cape)){
+        const base=colorFor(equipment.cape),cx=A.torsoX+7,cy=-29+A.yShift;
+        const flare=A.swing?13:7;
+        shape(ctx,"#2c2438",[cx-2,cy-1,cx+6,cy-1,cx+flare+6,cy+22,cx+flare,cy+26,cx-3,cy+21]);
+        shape(ctx,base,[cx,cy,cx+5,cy+1,cx+flare+4,cy+21,cx+flare-1,cy+23,cx-1,cy+19]);
+        shape(ctx,"#ffffff55",[cx+3,cy+2,cx+4,cy+5,cx+flare,cy+21,cx+flare-2,cy+19]);
+      }
+    } else if(layer==="front"){
+      ctx.scale(scale*flip,scale);ctx.globalAlpha=alpha;
+      if(Object.values(equipment).some(showItem)){
+        const overlay=recoloredOverlay(sheet,frame,jobTier,equipment,A);
+        if(overlay){ctx.imageSmoothingEnabled=false;ctx.drawImage(overlay,-sheet.ax,-sheet.ay);}
+      }
+      if(showItem(equipment.hat)){
+        const color=colorFor(equipment.hat),cx=A.hx,hy=(jobTier>=3?-59:jobTier===2?-58:jobTier===1?-57:-58)+A.yShift;
+        if(!jobTier){
+          // The beginner sprite has bare hair; render a small cap aligned to the head.
+          shape(ctx,"#25323a",[cx-19,hy+4,cx-14,hy-8,cx+13,hy-8,cx+18,hy+4,cx+21,hy+7,cx-22,hy+7]);
+          shape(ctx,color,[cx-16,hy+3,cx-12,hy-6,cx+11,hy-6,cx+16,hy+3,cx+19,hy+5,cx-19,hy+5]);
+        } else {
+          // Different badges supplement the dyed hat silhouette.
+          const type=equipment.hat.id;
+          if(type==="field_0"){
+            rectangle(ctx,"#334652",cx-11,hy-4,22,6);
+            rectangle(ctx,color,cx-10,hy-4,20,4);
+            rectangle(ctx,"#eff7f8",cx-4,hy-6,8,2);
+          }else if(type==="field_8"||type==="1002357"){
+            shape(ctx,"#4a3629",[cx-5,hy,cx,hy-9,cx+5,hy,cx,hy+7]);
+            shape(ctx,"#fbe5a1",[cx-3,hy,cx,hy-6,cx+3,hy,cx,hy+4]);
+          }else if(type==="1002109"){
+            rectangle(ctx,"#ecf2b5",cx-4,hy-1,8,2);
+          }else {
+            rectangle(ctx,"#5a3d29",cx-5,hy,10,3);rectangle(ctx,"#e1ca7c",cx-3,hy,6,1);
+          }
+        }
+      }
+      if(showItem(equipment.glove)){
+        // A visibly coloured sleeve cuff; actual attack pose is retained beneath it.
+        const cx=A.torsoX+6,cy=-18+A.yShift;
+        rectangle(ctx,"#402f3b",cx,cy,5,5); rectangle(ctx,colorFor(equipment.glove),cx,cy,4,3);
+      }
+      if(top>=4){
+        ctx.globalAlpha=.85*alpha;
+        const c=auraColors[top];
+        const star=(sx,sy)=>{rectangle(ctx,c,sx-3,sy,7,1);rectangle(ctx,c,sx,sy-3,1,7);};
+        star(-24,-26);star(25,-42);
+        if(top===5)star(22,-68);
+      }
+      // Flip back for upright Korean lettering. Tiny title plate sits over the feet, never above the hat.
+      if(title?.unlocked&&typeof title.name==="string"){
+        ctx.scale(flip,1);
+        ctx.globalAlpha=.95*alpha;ctx.font="bold "+Math.max(9,Math.round(10/Math.max(.7,scale)))+"px sans-serif";
+        ctx.textAlign="center";ctx.textBaseline="middle";
+        const tw=Math.min(120/scale,Math.max(40,ctx.measureText(title.name).width+12));
+        rectangle(ctx,"#1e283be8",-tw/2,2,tw,13);
+        rectangle(ctx,title.color||"#ffe5a3",-tw/2,2,tw,1);
+        rectangle(ctx,title.color||"#ffe5a3",-tw/2,14,tw,1);
+        ctx.fillStyle=title.color||"#ffe5a3";ctx.fillText(title.name,0,8.5,tw-6);
+      }
+    }
+    ctx.restore();
+  }
+  return Object.freeze({titles,selectedTitle,normalizeTitle,dojoTheme,drawDojo,drawEquipment,equipmentKey,highestRarity});
+})();
+
+</script>
+  <script>
+/* Exact East Asian 10,000-place grouping; no fractional truncation. */
+window.MAPLE_DAMAGE = (() => {
+  "use strict";
+  function format(value) {
+    let n=Number(value);
+    if(!Number.isFinite(n)||n<0)return "0";
+    n=Math.floor(n);
+    if(n<10000)return String(n);
+    // BigInt avoids scientific notation and repeated floating division for huge hits.
+    const units=["","만","억","조","경","해","자","양","구","간","정","재","극"];
+    let big=BigInt(n),part=0,out="";
+    while(big>0n && part<units.length){
+      const digit=big%10000n;
+      if(digit)out=String(digit)+units[part]+out;
+      big/=10000n;part++;
+    }
+    return big>0n?n.toExponential(2):out||"0";
+  }
+  // The newest numbers keep their natural position. Older numbers use a free
+  // nearby vertical lane, or are omitted if every lane is occupied.
+  function place(entries,width,minY,maxY) {
+    const used=[],result=new Map();
+    const collide=(a,b)=>a.left<b.right+3&&a.right+3>b.left&&a.top<b.bottom+2&&a.bottom+2>b.top;
+    for(const e of entries){
+      const w=Math.min(width-8,e.width),h=e.height, x=Math.max(w/2+4,Math.min(width-w/2-4,e.x));
+      const base=Math.max(minY,Math.min(maxY,e.y));
+      let accepted=null;
+      for(const offset of [0,-1,1,-2,2,-3,3,-4,4,-5,5]){
+        const y=base+offset*(h+3);if(y<minY||y>maxY)continue;
+        const box={x,y,left:x-w/2,right:x+w/2,top:y-h,bottom:y};
+        if(!used.some(other=>collide(box,other))){accepted=box;break;}
+      }
+      if(accepted){used.push(accepted);result.set(e.key,accepted);}
+    }
+    return result;
+  }
+  return Object.freeze({format,place});
+})();
+
+</script>
+  <script>
+/* MapleClassicIdle (v0.7.0) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -2671,6 +3609,8 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   const Q = window.MAPLE_QUESTS;
   const L = window.MAPLE_LOOT;
   const Chat = window.MAPLE_CHAT;
+  const Market = window.MAPLE_MARKET, Celebration = window.MAPLE_CELEBRATION, Appearance = window.MAPLE_APPEARANCE;
+  const damageText = window.MAPLE_DAMAGE.format;
   const RAW_ASSETS = window.__MAPLE_ASSETS__ || {};
   const SAVE_KEY = "maple_classic_idle_nl_v2";
 
@@ -3292,6 +4232,11 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     state.autoSalvage=state.autoSalvage===true;
     state.bossTimes=Object.fromEntries(Object.entries(state.bossTimes||{}).filter(([k,v])=>/^[nch][0-8]$/.test(k)&&typeof v==="number"&&Number.isFinite(v)&&v>0&&v<=30));
     if(!entry(state.newestLoot))state.newestLoot=null;
+    state.lockedLoot=Object.fromEntries(Object.keys(state.lockedLoot||{}).filter(uid=>entry(uid)&&state.lockedLoot[uid]===true).map(uid=>[uid,true]));
+    state.gearPresets=Object.fromEntries(["crit","haste","boss","meso"].map(mode=>[mode,Object.fromEntries(Object.keys(slotFields).filter(slot=>{const i=entry(state.gearPresets?.[mode]?.[slot]);return i&&slotOf(itemById[i.id])===slot;}).map(slot=>[slot,state.gearPresets[mode][slot]]))]));
+    state.market=Market.normalize(state.market);
+    state.recentLoot=Celebration.normalizeHistory(state.recentLoot);
+    state.titleId=Appearance.normalizeTitle(state);
     state.nickname=Chat.normalizeNickname(state.nickname)||"";
     syncOwned();
   }
@@ -3314,6 +4259,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       starStrategy:"hunt", hardShards:0, careerRewards:0,
       lootBag:{},equipUids:{},lootSeq:0,collection:{},powder:0,scrollStock:{"100":0,"60":0,"10":0},
       inheritUid:null,wishlist:null,huntMarks:{},autoSalvage:false,newestLoot:null,dojoTime:0,bossTimes:{},
+      market:Market.normalize(null), recentLoot:[], lockedLoot:{}, gearPresets:{}, titleId:null,
     };
   }
   function resetBattle() {
@@ -3391,7 +4337,8 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   }
   function starEffect(id,equipped=state.equippedStar){return state.jobTier&&equipped===id?R.star(id,1).value/100:0;}
   function protectedLoot(i){
-    return Object.values(state.equipUids).includes(i.uid)||state.inheritUid===i.uid||
+    return Object.values(state.equipUids).includes(i.uid)||state.inheritUid===i.uid||state.lockedLoot?.[i.uid]===true||
+      Object.values(state.gearPresets||{}).some(p=>Object.values(p).includes(i.uid))||
       ["1302000","1312004","1472000","2070000"].includes(i.id)&&inventory().filter(x=>x.id===i.id).length===1;
   }
   function salvage(i,quiet=false){
@@ -3420,21 +4367,26 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const wasSeen=!!state.ownedStars[item.id];
     if(isStar(item)){state.ownedStars[item.id]=Math.min(99999,(state.ownedStars[item.id]||0)+1);if(!wasSeen)state.newStarAlert=true;}
     state.lootCount++;const key=L.collectionKey(i);if(!state.collection[key])state.collection={...state.collection,[key]:true};
+    const tail=overallDropRank(i).tail;
+    const dropInfo={uid:i.uid,itemId:i.id,name:itemLabel(i),rarity:i.rarity,summary:detailAffix(i),source:DATA.STAGES[stage]?.name+" · "+difficulty().name+(boss?" 보스":" 일반"),tail,at:Date.now()};
+    state.recentLoot=Celebration.addHistory(state.recentLoot,{...dropInfo,status:"dropped"});
+    if(!quiet&&(i.rarity>=3||tail<=.01))Celebration.celebrate(canvasWrap,dropInfo);
     const list=inventory();
-    if(state.autoSalvage&&i.rarity<=1&&list.some(x=>x.id===i.id&&scoreRoll(x)>=scoreRoll(i))){state.powder+=L.salvageValue(i);return null;}
+    if(state.autoSalvage&&i.rarity<=1&&list.some(x=>x.id===i.id&&scoreRoll(x)>=scoreRoll(i))){state.powder+=L.salvageValue(i);state.recentLoot=Celebration.patchHistory(state.recentLoot,i.uid,{status:"salvaged"});return null;}
     if(list.length>=BAG_LIMIT){
       const low=list.filter(x=>!protectedLoot(x)&&x.rarity<4&&x.attempts.length===0).sort((a,b)=>a.rarity-b.rarity||scoreRoll(a)-scoreRoll(b))[0];
       if(low&&(i.rarity>low.rarity||scoreRoll(i)>scoreRoll(low)))salvage(low,true);
-      else if(i.rarity<4||list.length>=1000){state.powder+=L.salvageValue(i);if(!quiet&&i.rarity>=4)showToast("가방 최대 보관량 · "+itemLabel(i)+" 분해 정산");return null;}
+      else if(i.rarity<4||list.length>=1000){state.powder+=L.salvageValue(i);state.recentLoot=Celebration.patchHistory(state.recentLoot,i.uid,{status:"salvaged"});if(!quiet&&i.rarity>=4)showToast("가방 최대 보관량 · "+itemLabel(i)+" 분해 정산");return null;}
     }
     state.lootBag[i.uid]=i;
+    state.recentLoot=Celebration.patchHistory(state.recentLoot,i.uid,{status:"stored"});
     if(quiet&&i.rarity>=4){offlineRare.push(i);offlineRare.sort((a,b)=>b.rarity-a.rarity||scoreRoll(b)-scoreRoll(a));offlineRare=offlineRare.slice(0,8);}
     const old=equippedEntry(slotOf(item)),improve=!quiet&&eligibleItem(item)&&(!old||lootMetric(i)>lootMetric(old)*1.005);
     state.newestLoot=i.uid;state.lastLoot=itemLabel(i);syncOwned();
     if(!quiet){
-      if(i.rarity>=4)Chat.systemLoot(state.nickname,item.name,L.rarities[i.rarity].name);
+      if(i.rarity>=4||tail<=.01)Chat.systemLoot(state.nickname,item.name,L.rarities[i.rarity].name,tail<=.01);
       if(improve||i.rarity>=3||state.wishlist===i.id||!wasSeen&&isStar(i))showLoot(i,improve);
-      starDrops.push({starId:item.icon||item.id,x:dropX,y:groundY-22,vx:rand(-45,45),vy:i.rarity>=4?-210:-175,age:0,collected:false,rare:i.rarity>=4});
+      starDrops.push({starId:item.icon||item.id,x:dropX,y:groundY-22,vx:rand(-45,45),vy:i.rarity>=4?-210:-175,age:0,collected:false,rare:i.rarity>=4||tail<=.01,rarity:i.rarity,top:tail<=.01});
       showToast("획득 · "+itemLabel(i));
     }
     if(isStar(i)&&!state.pinStar&&!quiet)wearStrongest();
@@ -3718,24 +4670,27 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function startFloor(replay=false) {
     if (state.rebirthCount < 1 || activeBoss || (replay&&!state.bestFloor)) return;
     const floor = replay?state.bestFloor:state.bestFloor + 1;
-    const idx = (floor - 1) % DATA.STAGES.length;
+    const idx = floor===5?4:floor%5===0?Math.min(8,4+Math.floor(floor/5)):(floor - 1) % DATA.STAGES.length;
     const map = DATA.STAGES[idx];
     const hp = Math.floor(5000 * Math.pow(1.50, floor - 1));
     if (!Number.isFinite(hp)) return;
     const mob = createMobEntity(map.boss, true, { customHp: hp, isTrial: true });
     mobs = [mob];
-    activeBoss = { uid: mob.uid, name: "무릉 " + floor + "층 · " + mob.name, lv: mob.lv, hp, maxHp: hp, timer: 30, maxTimer: 30, isTrial: true,replay };
+    activeBoss = { uid: mob.uid, name: "무릉 " + floor + "층 · " + (floor%5===0?"관문 ":"") + mob.name, lv: mob.lv, hp, maxHp: hp, timer: 30, maxTimer: 30, isTrial: true,replay };
     repeatDelay = 0;
     beginPattern(idx, floor); syncBgm(); updateBossHud();
   }
   function finishFloor() {
     const seconds=Math.max(.01,30-activeBoss.timer),replay=activeBoss.replay,previous=state.bestFloor;
     if(replay)state.dojoTime=Math.min(state.dojoTime||Infinity,seconds);
-    else{state.dojoTime=seconds;state.bestFloor++;state.rebirthCrystals+=Math.max(1,Math.ceil(state.bestFloor/3));}
+    else{
+      state.dojoTime=seconds;state.bestFloor++;state.rebirthCrystals+=Math.max(1,Math.ceil(state.bestFloor/3));
+      if(state.bestFloor%5===0){state.rebirthCrystals+=5+Math.floor(state.bestFloor/5);state.scrollStock["10"]+=1;state.scrollStock["60"]+=2;}
+    }
     activeBoss=null;populateField();saveGame(true);renderBottomTab();
     const message=replay?"무릉 "+previous+"층 · "+seconds.toFixed(2)+"초 (최고 "+state.dojoTime.toFixed(2)+"초)":"무릉 "+state.bestFloor+"층 돌파! 결정 +"+Math.max(1,Math.ceil(state.bestFloor/3));
-    showToast(message);
-    if(!replay&&state.bestFloor%5===0)Chat.shareLoot?.(state.nickname,"무릉도장",state.bestFloor+"층 돌파 · "+seconds.toFixed(2)+"초");
+    showToast(message+(!replay&&state.bestFloor%5===0?" · 관문 보상 결정 +"+(5+Math.floor(state.bestFloor/5))+" · 10% 주문서 1장 · 60% 2장":""));
+    if(!replay&&state.bestFloor%5===0)Chat.shareLoot?.(state.nickname,"무릉도장",state.bestFloor+"층 관문 돌파 · "+seconds.toFixed(2)+"초");
   }
   function dotTick(mob, dt) {
     if (!mob.burn || mob.dying) return;
@@ -3761,7 +4716,8 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const next = getNextJob();
     const hint = next ? (state.level >= next.reqLv ? next.name + " 전직 가능" : "Lv." + next.reqLv + "  " + next.name + " 전직")
       : "표창 도감  " + getUniqueStarCount() + " / 11";
-    const playerTag = (state.nickname?state.nickname+" · ":"")+DATA.JOBS[state.jobTier].name + "  Lv." + state.level;
+    const title=Appearance.selectedTitle(state);
+    const playerTag = (title?"["+title.name+"] ":"")+(state.nickname?state.nickname+" · ":"")+DATA.JOBS[state.jobTier].name + "  Lv." + state.level;
     const s = getComputedStats();
     const goal = [hint, playerTag, s.totalATT, s.totalLuk, s.totalDex, s.critRate, s.starInfo.total, state.equippedStar].join("|");
     if (goal !== lastGoal) {
@@ -3793,7 +4749,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       <div class="card-grid">
       <div class="item-card"><div><b>단풍 씨앗 ${level ? "Lv."+level : ""}<\/b><div class="card-sub">${level ? "함께 사냥하면 성장 · 메소 +"+level+"%" : "3회 환생하면 부화합니다."}<\/div><\/div>
       <button id="petToggle" class="btn-blue" ${level?"":"disabled"}>${!level?"알":state.pet?"쉬기":"동행"}<\/button><\/div>
-      <div class="item-card"><div><b>무릉도장 · 최고 ${state.bestFloor}층<\/b><div class="card-sub">${state.rebirthCount>=1?"첫 돌파 시 결정 획득 · 랭킹 반영":"첫 환생 후 도전할 수 있습니다."}<\/div><\/div>
+      <div class="item-card"><div><b>무릉도장 · 최고 ${state.bestFloor}층<\/b><div class="card-sub">${state.rebirthCount>=1?"첫 돌파 결정 · 5층마다 추가 결정 및 10%·60% 주문서":"첫 환생 후 도전할 수 있습니다."}<\/div><\/div>
       <div class="loot-controls"><button id="dojoReplay" class="btn-blue" ${state.bestFloor<1?"disabled":""}>기록 재도전<\/button><button id="dojo" class="btn-amber" ${state.rebirthCount<1?"disabled":""}>${state.bestFloor+1}층 도전<\/button><\/div><\/div><\/div>
       <div class="sec-title">원정 · 최초 돌파 시 결정 지급<\/div>
       ${challenges.map((c,i) => `<div class="item-card">
@@ -3802,17 +4758,25 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
         <div class="ability">${state.challenges[i] ? "최고 기록 "+state.challenges[i].toFixed(2)+"초" : "첫 돌파 ✦ +"+c.prize}<\/div><\/div>
         <button class="btn-amber" data-challenge="${i}" ${state.rebirthCount<c.unlock?"disabled":""}>${state.rebirthCount<c.unlock?c.unlock+"회 환생":"도전"}<\/button>
       <\/div>`).join("")}
-      <div id="rankMount"><\/div><div class="sec-title">필드 보스 개인 최고 기록<\/div><div id="bossTimesMount"><\/div><div class="sec-title">나의 희귀 장비 전시관<\/div><div id="showcaseMount"><\/div><div class="sec-title">몬스터 카드　${count} / ${bestiary.length}<\/div>
+      <div id="rankMount"><\/div><div class="sec-title">칭호·훈장<\/div><div id="titleMount"><\/div><div class="sec-title">최근 득템 기록<\/div><div id="recentLootMount"><\/div><div class="sec-title">필드 보스 개인 최고 기록<\/div><div id="bossTimesMount"><\/div><div class="sec-title">나의 희귀 장비 전시관<\/div><div id="showcaseMount"><\/div><div class="sec-title">몬스터 카드　${count} / ${bestiary.length}<\/div>
       <div class="hint-box">필드에서 직접 처치하면 등록됩니다. ${state.rebirthCount>=5 ? "최종 피해 +"+(cardBonus()*100).toFixed(1)+"%" : "5회 환생부터 카드당 최종 피해 +0.5%"}<\/div>
       <div class="folio-grid">${rows}<\/div><\/div>`;
     container.querySelectorAll("[data-challenge]").forEach(btn => btn.onclick = () =>
       activeBoss ? showToast("진행 중인 전투를 먼저 끝내세요.") : enterChallenge(+btn.dataset.challenge));
     refreshRank();
+    Celebration.renderHistory($("recentLootMount"),state.recentLoot,{limit:20,hasItem:uid=>!!entry(uid),
+      onInspect:row=>{const i=entry(row.uid);if(!i)return;const k=isStar(i)?"stars":"gear";lootSelected[k]=i.uid;lootView[k]="bag";lootCompact[k]=false;state.activeTab=isStar(i)?"stars":"equip";renderBottomTab();},
+      onShare:row=>{Chat.shareLoot(state.nickname,row.name,"드롭 "+tailText(row.tail??1)+" · "+row.summary);showToast("획득 기록을 채팅에 자랑했습니다.");}});
+    const titles=$("titleMount");
+    const list=Appearance.titles(state);
+    titles.innerHTML='<div class="hint-box">획득 조건 달성 시 해금 · 현재 칭호는 캐릭터 머리 위에 표시됩니다.<\/div><button class="btn-muted" id="titleClear">칭호 해제<\/button>'+list.map(t=>'<div class="loot-card"><span><b style="color:#3b5367">'+t.name+'<\/b><small>'+t.description+' · '+t.progress+'/'+t.target+'<\/small><\/span><button class="btn-blue" data-title-id="'+t.id+'" '+(!t.unlocked?'disabled':'')+'>'+(!t.unlocked?'잠김':state.titleId===t.id?'착용 중':'착용')+'<\/button><\/div>').join("");
+    titles.querySelectorAll("[data-title-id]").forEach(b=>b.onclick=()=>{if(list.some(t=>t.id===b.dataset.titleId&&t.unlocked)){state.titleId=b.dataset.titleId;saveGame(true);renderBookTab(container);}});
+    $("titleClear").onclick=()=>{state.titleId=null;saveGame(true);renderBookTab(container);};
     $("rankJump").onclick=()=>$("rankMount").scrollIntoView({block:"start",behavior:"smooth"});
     $("bossTimesMount").innerHTML=DATA.STAGES.map((st,idx)=>'<div class="loot-card boss-record"><span><b>'+st.boss.name+'<\/b><small>'+st.name+'<\/small><\/span>'+R.difficulties.map(d=>'<small><b>'+d.name[0]+'<\/b> '+(state.bossTimes[d.id+idx]?state.bossTimes[d.id+idx].toFixed(2)+"s":"—")+'<\/small>').join("")+'<\/div>').join("");
     const gallery=$("showcaseMount"),best=inventory().filter(i=>i.source!=="starter").sort((a,b)=>(b.rarity*100+L.dropScore(b)+b.power*10)-(a.rarity*100+L.dropScore(a)+a.power*10)).slice(0,6);
-    gallery.innerHTML=best.length?best.map(i=>'<div class="loot-card"><div class="icon-box">'+iconHTML(i.id)+'<\/div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+'<\/b><small>드롭 '+tailText(overallDropRank(i).tail)+(i.attempts.length?' · 강화 '+tailText(L.rank(i).tail):'')+'<\/small><\/span><button data-showcase="'+i.uid+'" class="btn-amber">자랑<\/button><\/div>').join(""):'<div class="hint-box">득템하거나 강화한 장비가 있으면 여기에서 자랑할 수 있습니다.<\/div>';
-    gallery.querySelectorAll("[data-showcase]").forEach(b=>b.onclick=()=>{const i=entry(b.dataset.showcase);if(i){Chat.shareLoot(state.nickname,itemLabel(i),"드롭 "+tailText(overallDropRank(i).tail)+(i.attempts.length?" · 강화 "+tailText(L.rank(i).tail):"")+" · "+detailAffix(i));showToast("채팅에 장비를 자랑했습니다!");}});
+    gallery.innerHTML=best.length?best.map(i=>'<div class="loot-card"><div class="icon-box">'+iconHTML(i.id)+'<\/div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+'<\/b><small>'+bagRankText(i)+(i.attempts.length?' · 강화 '+tailText(L.rank(i).tail):'')+'<\/small><\/span><button data-showcase="'+i.uid+'" class="btn-amber">자랑<\/button><\/div>').join(""):'<div class="hint-box">득템하거나 강화한 장비가 있으면 여기에서 자랑할 수 있습니다.<\/div>';
+    gallery.querySelectorAll("[data-showcase]").forEach(b=>b.onclick=()=>{const i=entry(b.dataset.showcase);if(i){Chat.shareLoot(state.nickname,itemLabel(i),bagRankText(i)+(i.attempts.length?" · 강화 "+tailText(L.rank(i).tail):"")+" · "+detailAffix(i));showToast("채팅에 장비를 자랑했습니다!");}});
     $("petToggle").onclick = () => { state.pet = !state.pet; saveGame(true); renderBookTab(container); };
     $("dojoReplay").onclick=()=>activeBoss?showToast("진행 중인 전투를 먼저 끝내세요."):startFloor(true);
     $("dojo").onclick = () => activeBoss ? showToast("진행 중인 전투를 먼저 끝내세요.") : startFloor();
@@ -4497,13 +5461,13 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const nextCrystals = state.rebirthCrystals + pv.crystals;
     // Keep farmed throwing star collection permanently across rebirths!
     const { records, challenges, cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar, quests, automation, starStrategy, hardShards, careerRewards,
-      lootSeq,collection,scrollStock,inheritUid,wishlist,huntMarks,autoSalvage,dojoTime,bossTimes } = state;
+      lootSeq,collection,scrollStock,inheritUid,wishlist,huntMarks,autoSalvage,dojoTime,bossTimes,market,recentLoot,lockedLoot,gearPresets,titleId } = state;
     const kept=inventory().filter(i=>isStar(i)||i.uid===inheritUid);
     const powder=state.powder+inventory().filter(i=>!isStar(i)&&i.uid!==inheritUid&&itemById[i.id].cost>0).reduce((n,i)=>n+L.salvageValue(i),0);
     const starUid=state.equipUids.star;
     state = freshRunState({ ...state.blessings }, nextRebirth, nextCrystals, prevKeep, nextRebirthBonus, state.ownedStars);
     Object.assign(state, { records, challenges, cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar, quests, automation, starStrategy, hardShards, careerRewards,
-      lootSeq,collection,powder,scrollStock,inheritUid,wishlist,huntMarks,autoSalvage,dojoTime,bossTimes,lootBag:Object.fromEntries(kept.map(i=>[i.uid,i])),equipUids:{star:starUid} });
+      lootSeq,collection,powder,scrollStock,inheritUid,wishlist,huntMarks,autoSalvage,dojoTime,bossTimes,market,recentLoot,lockedLoot,gearPresets,titleId,lootBag:Object.fromEntries(kept.map(i=>[i.uid,i])),equipUids:{star:starUid} });
     normalizeInventory();
     $("lootBanner")?.classList.add("hidden");
     Q.observe(state);
@@ -4587,7 +5551,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     return true;
   }
 
-  function drawMapleDamage(d) {
+  function drawMapleDamage(d,placement) {
     if (d.age < 0) return;
     const ratio = clamp(d.age / d.life, 0, 1);
     const alpha = ratio > 0.68 ? 1 - (ratio - 0.68) / 0.32 : 1;
@@ -4599,7 +5563,18 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const easeUp = 1 - Math.pow(1 - ratio, 2);
     const cx = d.x;
     const cy = d.y - easeUp * 38;
-    const str = String(d.amount);
+    const str = damageText(d.amount);
+    // Preserve classic sprites for up to four digits; large values use a clean,
+    // horizontally compressed Korean-unit label rather than overlapping digit sprites.
+    if(d.amount>=10000){
+      ctx.save();ctx.globalAlpha=alpha;ctx.textAlign="center";ctx.textBaseline="bottom";
+      ctx.font="bold "+Math.round((d.crit?23:20)*popScale)+"px 'Noto Sans KR',Arial,sans-serif";
+      if(!placement){ctx.restore();return;}
+      const maxW=placement.right-placement.left-4,x=placement.x,y=placement.y;
+      ctx.lineJoin="round";ctx.lineWidth=4;ctx.strokeStyle="#392618";ctx.strokeText(str,x,y,maxW);
+      ctx.lineWidth=2;ctx.strokeStyle="#fff3bf";ctx.strokeText(str,x,y,maxW);
+      ctx.fillStyle=d.crit?"#ff8c21":d.isViolet?"#ad7cfa":"#fff5cf";ctx.fillText(str,x,y,maxW);ctx.restore();return;
+    }
     const setName = d.crit ? "NoCri0" : (d.isViolet ? "NoViolet0" : "NoRed0");
 
     const firstCheck = getDamageSprite(setName, str[0]);
@@ -4691,7 +5666,8 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     player.y = groundY;
 
     const bgImg = mapEntry?.img;
-    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+    if(activeBoss?.floor)Appearance.drawDojo(ctx,viewW,viewH,groundY,activeBoss.floor);
+    else if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(bgImg, dx, dy, Math.round(dw), Math.round(dh));
       const grad = ctx.createLinearGradient(0, 0, 0, viewH);
@@ -4742,7 +5718,10 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     }
     if (charSheet) {
       const pAlpha = buffs["4001003"] > 0 ? 0.62 : 1.0;
+      const costume={x:player.x,y:groundY+1,scale:charScale,sheet:charSheet,frame:charFrame,facing:player.facing,alpha:pAlpha,jobTier:state.jobTier,equipment:Object.fromEntries(Object.keys(slotFields).map(k=>[k,equippedEntry(k)])),title:Appearance.selectedTitle(state)};
+      Appearance.drawEquipment(ctx,costume,"behind");
       drawSheet(charSheet, player.x, groundY + 1, charFrame, player.facing > 0, charScale, pAlpha);
+      Appearance.drawEquipment(ctx,costume,"front");
     }
 
     // Monsters & Bosses
@@ -4803,8 +5782,9 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       ctx.save();
       ctx.translate(Math.round(sd.x), Math.round(sd.y));
       if(sd.rare){
-        const beam=ctx.createLinearGradient(0,-110,0,0);beam.addColorStop(0,"rgba(255,230,135,0)");beam.addColorStop(.65,"rgba(255,223,93,.72)");beam.addColorStop(1,"rgba(255,255,205,.9)");
-        ctx.fillStyle=beam;ctx.fillRect(-7,-110,14,110);
+        const tint=sd.rarity===5?"#ff79cb":sd.rarity===4?"#72f7a7":"#ffd86e";
+        const beam=ctx.createLinearGradient(0,-145,0,0);beam.addColorStop(0,tint+"00");beam.addColorStop(.65,tint+"aa");beam.addColorStop(1,tint);
+        ctx.fillStyle=beam;ctx.fillRect(-9,-145,18,145);
       }
       ctx.fillStyle = sd.rare ? "rgba(255,235,100,0.75)" : "rgba(250,204,21,0.35)";
       ctx.beginPath();
@@ -4888,9 +5868,19 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       if (s) drawSheet(s, player.x, groundY - 6, (jobUpEff.t / jobUpEff.dur) * s.frames, false, (s.natScale || 1) * worldScale * 0.85, 1);
     }
 
+    const large=[];
+    ctx.save();
+    for(const d of dmgPopups.slice().reverse()){
+      if(d.amount<10000||d.age<0)continue;
+      const ratio=clamp(d.age/d.life,0,1),popScale=d.age<.05?(.88+(d.age/.05)*.17):d.age<.11?(1.05-((d.age-.05)/.06)*.05):1;
+      ctx.font="bold "+Math.round((d.crit?23:20)*popScale)+"px 'Noto Sans KR',Arial,sans-serif";
+      large.push({key:d,x:d.x,y:d.y-(1-Math.pow(1-ratio,2))*38,width:Math.min(ctx.measureText(damageText(d.amount)).width+8,Math.max(110,viewW*(activeBoss?.45:.31))),height:Math.round((d.crit?23:20)*popScale)+6});
+    }
+    ctx.restore();
+    const placed=window.MAPLE_DAMAGE.place(large,viewW,36,Math.max(36,groundY-36));
     for (const d of dmgPopups) {
       d.worldScale = worldScale;
-      drawMapleDamage(d);
+      drawMapleDamage(d,placed.get(d));
     }
 
     if (screenFlash > 0) {
@@ -5073,6 +6063,8 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function step(now) {
     try {
       if (pausedAt !== null || document.hidden) { lastTs = now; requestAnimationFrame(step); return; }
+      // The offline receipt is a checkpoint: don't advance live combat until acknowledged.
+      if(!$("awayModal").classList.contains("hidden")){lastTs=now;renderFrame();requestAnimationFrame(step);return;}
       const elapsed = Math.min(.50, Math.max(.001,(now-lastTs)/1000));
       lastTs=now;
       // Uniform substeps prevent low FPS from slowing combat. Bound recovery after long stalls.
@@ -5281,9 +6273,9 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function updateDamageWindow() {
     const st = getComputedStats();
     const dps = dpsWindow.reduce((sum, x) => sum + x.dmg, 0) / 5;
-    $("dwStatRange").textContent = `${fmt(st.statAttackMin)} ~ ${fmt(st.statAttackMax)}`;
-    $("dwDps").textContent = fmt(dps);
-    $("dwMaxDmg").textContent = fmt(state.maxDamage);
+    $("dwStatRange").textContent = `${damageText(st.statAttackMin)} ~ ${damageText(st.statAttackMax)}`;
+    $("dwDps").textContent = damageText(dps);
+    $("dwMaxDmg").textContent = damageText(state.maxDamage);
     $("dwATT").textContent = fmt(st.totalATT);
     $("dwLukDex").textContent = `${fmt(st.totalLuk)}/${fmt(st.totalDex)}`;
     $("dwCrit").textContent = `${st.critRate.toFixed(1)}%`;
@@ -5299,7 +6291,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
           ${icon ? `<img src="${icon}" width="16" height="16" class="pixelated" alt=""/>` : ""}
           <span class="truncate" style="color:#33465a;max-width:118px;">${h.skillName} → ${h.mobName}<\/span>
         <\/div>
-        <span style="font-weight:800;flex-shrink:0;color:${h.crit ? "#a34308" : "#964012"};">${h.crit ? "★" : ""}${fmt(h.dmg)}<\/span>
+        <span style="font-weight:800;flex-shrink:0;color:${h.crit ? "#a34308" : "#964012"};">${h.crit ? "★" : ""}${damageText(h.dmg)}<\/span>
       <\/div>`;
     }).join("") || `<div style="text-align:center;color:#53657a;padding:12px;">공격 기록 대기중...<\/div>`;
   }
@@ -5472,6 +6464,60 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   }
 
   let lootView={gear:"bag",stars:"bag"},lootPage={gear:0,stars:0},lootSelected={gear:null,stars:null};
+  let buildMode="boss",buildOpen=false,lootCompact={gear:false,stars:false};
+  const buildNames={crit:"크리티컬",haste:"공속",boss:"보스 피해",meso:"메소 파밍"};
+  function buildScore(st,id,mode){
+    const dps=castDamage(st,id)/st.castInterval;
+    if(mode==="crit")return st.critRate+Math.atan(dps/1000)*1e-7;
+    if(mode==="haste")return (1/st.castInterval)+Math.atan(dps/1000)*1e-7;
+    if(mode==="boss")return dps*st.bossBonus;
+    const hp=fieldAverage(getStage(),"hp",getStage().baseHp)*difficulty().hp;
+    return st.mesoMult/(Math.max(1,Math.ceil(hp/Math.max(1,castDamage(st,id))))*st.castInterval+.15);
+  }
+  function applyBuild(mode,saved=false){
+    if(!Object.hasOwn(buildNames,mode))return;
+    if(saved){
+      const preset=state.gearPresets[mode]||{};let applied=0,missing=0;
+      for(const [slot,uid] of Object.entries(preset)){
+        const i=entry(uid);
+        if(i&&slotOf(itemById[i.id])===slot&&equipLoot(uid,false))applied++;else missing++;
+      }
+      if(!applied){showToast("사용 가능한 저장 장비가 없습니다.");return;}
+      if(preset.star&&entry(preset.star)&&state.jobTier)state.pinStar=true;
+      showToast(buildNames[mode]+" 세트 "+applied+"개 장착"+(missing?" · 조건 미충족 "+missing+"개":""));
+    }else{
+      // Greedy coordinate ascent using the same combat formula as the game.
+      // Strict crit/interval priorities; boss damage and meso efficiency are DPS-aware.
+      const candidates=inventory().filter(i=>eligibleItem(itemById[i.id]));
+      const metric=(slot,i)=>{const star=slot==="star"?i:equippedEntry("star"),id=star?.id||state.equippedStar;
+        const st=getComputedStats(id,slot==="star"?{}:{[slot]:i},star?.uid);return buildScore(st,id,mode);};
+      for(let pass=0;pass<2;pass++)for(const slot of Object.keys(slotFields)){
+        let best=equippedEntry(slot);let score=best?metric(slot,best):-Infinity;
+        for(const i of candidates)if(slotOf(itemById[i.id])===slot){const v=metric(slot,i);if(v>score){best=i;score=v;}}
+        if(best)equipLoot(best.uid,false);
+      }
+      if(state.jobTier)state.pinStar=true;showToast(buildNames[mode]+" 추천 장비 장착!");
+    }
+    syncOwned();renderQuickslots();saveGame(true);updateHud();renderBottomTab();
+  }
+  function storeBuild(mode){state.gearPresets[mode]={...state.equipUids};saveGame(true);showToast(buildNames[mode]+" 세트 저장");}
+  function bagRankText(i){return i.source==="starter"||i.source==="shop"?"기본/상점":i.source==="market"?"자유시장 · 옵션 "+tailText(L.dropRank(i).tail):tailText(overallDropRank(i).tail);}
+  function bulkCandidates(stars){
+    const list=inventory().filter(i=>isStar(i)===stars),best={};
+    for(const i of list){const j=best[i.id];if(!j||i.rarity>j.rarity||i.rarity===j.rarity&&(scoreRoll(i)>scoreRoll(j)||scoreRoll(i)===scoreRoll(j)&&i.uid<j.uid))best[i.id]=i;}
+    return list.filter(i=>best[i.id]!==i&&!protectedLoot(i)&&i.rarity<=1&&!i.attempts.length);
+  }
+  function bulkSalvage(stars){
+    const items=bulkCandidates(stars);if(!items.length){showToast("분해할 낮은 등급 중복 장비가 없습니다.");return;}
+    const powder=items.reduce((n,i)=>n+L.salvageValue(i),0);
+    if(!window.confirm("일반·레어 미강화 중복품 "+items.length+"개를 분해할까요? 강화 가루 +"+powder+" (장착·잠금·계승·프리셋 보호)"))return;
+    for(const i of items)salvage(i,true);
+    syncOwned();saveGame(true);showToast(items.length+"개 분해 · 강화 가루 +"+powder);renderBottomTab();
+  }
+  function buildPanel(){
+    const count=Object.keys(state.gearPresets[buildMode]||{}).length;
+    return '<details class="build-panel" id="gearBuilds" '+(buildOpen?'open':'')+'><summary>장비 세팅 · '+buildNames[buildMode]+' <small>추천/저장/불러오기<\/small><\/summary><div class="build-mode">'+Object.entries(buildNames).map(([id,name])=>'<button data-build-mode="'+id+'" class="btn-blue" aria-pressed="'+(buildMode===id)+'">'+name+'<\/button>').join("")+'<\/div><div class="build-buttons"><button id="applyBuild" class="btn-amber">추천 장착<\/button><button id="saveBuild" class="btn-blue">현재 저장<\/button><button id="loadBuild" class="btn-blue" '+(!count?'disabled':'')+'>저장 불러오기 ('+count+')<\/button><button id="clearBuild" class="btn-muted" '+(!count?'disabled':'')+'>삭제<\/button><\/div><small>장착 가능한 아이템만 사용 · 저장 장비는 분해/판매 보호. 환생 시에는 표창과 계승 1개만 유지됩니다.<\/small><\/details>';
+  }
   const pctBadge=(rank,kind)=>'<span class="loot-rank '+(rank.perfect?"perfect":rank.tail<=.01?"rank1":rank.tail<=.05?"rank5":rank.tail<=.30?"rank30":"")+'" title="드롭은 같은 아이템·난이도·일반/보스 조건, 옵션은 동일 등급, 강화는 주문서 조합의 이론상 확률">'+kind+' '+tailText(rank.tail)+(rank.perfect?" · PERFECT":"")+'<\/span>';
   const iconHTML=(id)=>itemPic(id)?'<img src="'+itemPic(id)+'" class="pixelated" alt="">':"◆";
   function detailAffix(i){
@@ -5510,7 +6556,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     saveGame(true);updateHud();renderBottomTab();
     const pane=$("lootDetail");if(pane)pane.classList.add(result.ok?"scroll-success":"scroll-failure");
   }
-  function renderLootDetail(i){
+  function renderLootDetail(i,k){
     if(!i)return '<div class="hint-box">가방에서 장비를 선택하면 옵션·강화 및 비교 정보가 나타납니다.<\/div>';
     const item=itemById[i.id],slot=slotOf(item),eq=equippedEntry(slot),isEquipped=eq?.uid===i.uid;
     const upgrade=L.rank(i),drop=overallDropRank(i),canEquip=eligibleItem(item);
@@ -5520,20 +6566,22 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const attempts=i.attempts.map(a=>'<span class="attempt '+(a.gain?'ok':'fail')+'">'+a.type+'%'+(a.gain?" +"+a.gain:" ×")+'<\/span>');
     while(attempts.length<7)attempts.push('<span class="attempt empty">◇<\/span>');
     return '<section id="lootDetail" class="loot-detail" data-rarity="'+i.rarity+'"><div class="loot-head"><div class="icon-box">'+iconHTML(i.id)+'<\/div><div><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" (+"+i.power+")":"")+'<\/b><small>'+detailAffix(i)+'<\/small><\/div><\/div>'
-      +'<div class="rank-strip">'+((i.source==="starter"||i.source==="shop")?'<span class="loot-rank">기본/상점 장비<\/span>':pctBadge(drop,"드롭")+pctBadge(L.dropRank(i),"동일 등급 옵션"))+(i.attempts.length?pctBadge(upgrade,"강화"):'<span class="loot-rank">강화 전<\/span>')+'<\/div>'
+      +'<div class="rank-strip">'+((i.source==="starter"||i.source==="shop")?'<span class="loot-rank">기본/상점 장비<\/span>':i.source==="market"?'<span class="loot-rank">자유시장 매입<\/span>'+pctBadge(L.dropRank(i),"동일 등급 옵션"):pctBadge(drop,"드롭")+pctBadge(L.dropRank(i),"동일 등급 옵션"))+(i.attempts.length?pctBadge(upgrade,"강화"):'<span class="loot-rank">강화 전<\/span>')+'<\/div>'
       +'<div class="compare-row">'+(isEquipped?"장착 중":canEquip?"예상 DPS "+change+" · 현재 장비 대비":"장착 조건 · "+(isStar(i)?"로그 전직":"Lv."+item.reqLv+(item.reqJob?" · 도적":"")))+'<\/div>'
       +(before?'<div class="loot-old">기존: '+before+'<\/div>':"")
+      +'<button id="compactLoot" class="btn-muted" aria-expanded="'+(!lootCompact[k])+'">'+(lootCompact[k]?"상세/강화 열기 ▾":"상세/강화 접기 ▴")+'<\/button><div class="loot-extra" '+(lootCompact[k]?'hidden':'')+'>'
       +'<div class="loot-controls"><button data-loot-equip="'+i.uid+'" class="btn-amber" '+(isEquipped||!canEquip?"disabled":"")+'>'+(isEquipped?"장착 중":"즉시 장착")+'<\/button><button data-share="'+i.uid+'" class="btn-blue">채팅에 자랑<\/button>'
       +(!isStar(i)?'<button data-inherit="'+i.uid+'" class="btn-blue" aria-pressed="'+(state.inheritUid===i.uid)+'">'+(state.inheritUid===i.uid?"계승 지정됨":"환생 계승 지정")+'<\/button>':'<span class="badge badge-sky">표창 환생 유지<\/span>')
+      +'<button data-lock-loot="'+i.uid+'" class="btn-blue" aria-pressed="'+(state.lockedLoot[i.uid]===true)+'">'+(state.lockedLoot[i.uid]?"🔒 잠금 해제":"잠금")+'<\/button>'
       +'<button data-salvage="'+i.uid+'" class="btn-muted" '+(protectedLoot(i)?"disabled":"")+'>분해 +'+L.salvageValue(i)+'<\/button><\/div>'
       +'<div class="scroll-title"><b>주문서 강화 '+i.attempts.length+'/7<\/b><span>누적 +'+i.power+'<\/span><\/div><div class="attempt-grid">'+attempts.join("")+'<\/div>'
       +'<div class="scroll-choices">'+Object.entries(L.scrolls).map(([type,x])=>{
         const stock=state.scrollStock[type],cost=scrollPrice(i,type),disabled=i.attempts.length>=7||(!stock&&(type==="10"||state.meso<cost));
         return '<button data-upgrade-loot="'+i.uid+'" data-scroll-type="'+type+'" class="btn-'+(type==="10"?"purple":type==="60"?"amber":"blue")+'" '+(disabled?"disabled":"")+'><b>'+type+'%<\/b><span>성공 시 +'+x.min+'~'+x.max+'<\/span><small>'+(stock?"보유 "+stock+"장":type==="10"?"제작/드롭":fmt(cost)+" 메소")+'<\/small><\/button>';
-      }).join("")+'<\/div><small>실패해도 횟수 소모 · 상위 백분율은 같은 등급/시도 주문서의 이론상 분포입니다.<\/small><\/section>';
+      }).join("")+'<\/div><small>실패해도 횟수 소모 · 상위 백분율은 같은 등급/시도 주문서의 이론상 분포입니다. 잠금은 판매·분해 방지용이며 환생 계승과 별개입니다.<\/small><\/div><\/section>';
   }
   function renderLootTab(container,stars){
-    const k=stars?"stars":"gear",view=lootView[k],all=inventory().filter(i=>isStar(i)===stars),selection=entry(lootSelected[k]);
+    const k=stars?"stars":"gear",view=lootView[k],previousMarket=view==="market"?$("freeMarket"):null,all=inventory().filter(i=>isStar(i)===stars),selection=entry(lootSelected[k]);
     if(!selection||isStar(selection)!==stars)lootSelected[k]=all.find(i=>i.uid===state.newestLoot)?.uid||all.find(i=>Object.values(state.equipUids).includes(i.uid))?.uid||all[0]?.uid;
     const selected=entry(lootSelected[k]),target=itemById[state.wishlist],targetStage=target?lootSource(target.id):null;
     const targetRow=target&&targetStage!==null?'<div class="first-rebirth"><b>★ 파밍 목표 · '+target.name+'<\/b><span>'+DATA.STAGES[targetStage].name+' · '+lootChance(target.id)+' · 토벌 증표 '+markCount(targetStage)+'/15<\/span><div class="loot-controls"><button data-farm="'+targetStage+'" class="btn-blue">목표 보스<\/button><button id="targetRedeem" class="btn-amber" '+(markCount(targetStage)<15?"disabled":"")+'>증표 15개 교환<\/button><button id="targetClear" class="btn-muted">해제<\/button><\/div><\/div>':'';
@@ -5542,11 +6590,12 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     if(view==="bag"){
       const sorted=all.slice().sort((a,b)=>Number(b.uid===state.newestLoot)-Number(a.uid===state.newestLoot)||Number(b.uid===lootSelected[k])-Number(a.uid===lootSelected[k])||b.rarity-a.rarity||scoreRoll(b)-scoreRoll(a));
       const lastPage=Math.max(0,Math.ceil(sorted.length/8)-1);lootPage[k]=Math.min(lastPage,lootPage[k]);const page=lootPage[k];
-      content=renderLootDetail(selected)+'<div class="row-between"><b>가방 '+all.length+'개 · 전체 '+inventory().length+'/'+BAG_LIMIT+'<\/b><span>'+ (page+1)+'/'+(lastPage+1)+'<\/span><\/div><div class="loot-list">'+sorted.slice(page*8,page*8+8).map(i=>{
+      content=renderLootDetail(selected,k)+'<div class="row-between"><b>가방 '+all.length+'개 · 전체 '+inventory().length+'/'+BAG_LIMIT+'<\/b><span>'+ (page+1)+'/'+(lastPage+1)+'<\/span><\/div><button class="btn-muted" id="bulkSalvage">일반·레어 미강화 중복 일괄 분해 ('+bulkCandidates(stars).length+')<\/button><div class="loot-list">'+sorted.slice(page*8,page*8+8).map(i=>{
         const eq=equippedEntry(slotOf(itemById[i.id]))?.uid===i.uid;
         const better=!eq&&eligibleItem(itemById[i.id])&&lootMetric(i)>(equippedEntry(slotOf(itemById[i.id]))?lootMetric(equippedEntry(slotOf(itemById[i.id])))*1.005:0);
-        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'" data-rarity="'+i.rarity+'"><div class="icon-box">'+iconHTML(i.id)+'<\/div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'<\/b><small>'+((i.source==='starter'||i.source==='shop')?'기본/상점':tailText(overallDropRank(i).tail))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'<\/small><\/span><em>'+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":"")+'<\/em><\/button>';
+        return '<button class="loot-card '+(i.uid===lootSelected[k]?"selected":"")+'" data-pick-loot="'+i.uid+'" data-rarity="'+i.rarity+'"><div class="icon-box">'+iconHTML(i.id)+'<\/div><span><b style="color:'+L.rarities[i.rarity].color+'">'+itemLabel(i)+(i.power?" +"+i.power:"")+'<\/b><small>'+(bagRankText(i))+' · 공 '+(itemById[i.id].att+i.att+i.power)+'<\/small><\/span><em>'+((state.lockedLoot[i.uid]?"🔒 ":"")+(eq?"장착":better?"▲ 추천":i.uid===state.newestLoot?"NEW":i.uid===state.inheritUid?"계승":""))+'<\/em><\/button>';
       }).join("")+'<\/div><div class="strategy-row"><button data-loot-page="-1" class="btn-muted" '+(page===0?"disabled":"")+'>이전<\/button><button data-loot-page="1" class="btn-muted" '+(page===lastPage?"disabled":"")+'>다음<\/button><\/div>';
+    }else if(view==="market"){content='<div id="freeMarket"><\/div>';
     }else if(view==="shop"){
       const items=[...DATA.WEAPONS,...DATA.ARMORS].filter(x=>!x.dropOnly&&x.cost>0&&x.id!=="1002357");
       content='<div class="shop-sign"><span><b>커닝시티 장비 상점<\/b><small>기본 옵션 장비 구입 · 희귀품은 사냥으로 획득<\/small><\/span><\/div><div class="loot-list">'+items.map(x=>'<div class="loot-card"><div class="icon-box">'+iconHTML(x.id)+'<\/div><span><b>'+x.name+'<\/b><small>Lv.'+x.reqLv+' · 공 '+x.att+' · LUK '+(x.luk||0)+'<\/small><\/span><button data-buy-loot="'+x.id+'" class="btn-amber" '+(!eligibleItem(x)||state.meso<Math.floor(x.cost*getComputedStats().equipDiscount)||inventory().length>=BAG_LIMIT?"disabled":"")+'>'+fmt(Math.floor(x.cost*getComputedStats().equipDiscount))+'<\/button><\/div>').join("")+'<\/div>';
@@ -5558,17 +6607,42 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       }).join("")+'<\/div>';
     }
     container.innerHTML='<div class="stack">'+(stars?'<div class="strategy-row"><b>표창 자동 장착<\/b><button class="btn-blue" id="starPin">'+(state.pinStar?"장착 고정":"자동 장착")+'<\/button>'+[["hunt","사냥"],["boss","보스"],["growth","성장"]].map(([id,label])=>'<button data-star-strategy="'+id+'" class="btn-blue" aria-pressed="'+(state.starStrategy===id&&!state.pinStar)+'">'+label+'<\/button>').join("")+'<\/div>':'<div class="info-bar"><b>도감 '+catalogCount()+'종/등급 · 영구 피해 +'+Math.min(20,catalogCount()*.1).toFixed(1)+'%<\/b><button id="autoSalvage" class="btn-blue">낮은 중복 분해 '+(state.autoSalvage?"ON":"OFF")+'<\/button><\/div>')
-      +'<div class="strategy-row">'+[["bag","가방"],["catalog","획득처·도감"],...(!stars?[["shop","상점"]]:[])].map(([id,label])=>'<button class="btn-blue" data-loot-view="'+id+'" aria-pressed="'+(view===id)+'">'+label+'<\/button>').join("")+'<\/div>'+targetRow+craft+content+'<\/div>';
+      +'<div class="strategy-row">'+[["bag","가방"],["catalog","획득처·도감"],...(!stars?[["shop","상점"]]:[]),["market","자유시장"]].map(([id,label])=>'<button class="btn-blue" data-loot-view="'+id+'" aria-pressed="'+(view===id)+'">'+label+'<\/button>').join("")+'<\/div>'+(view==='bag'?buildPanel():'')+(view==='market'?'':targetRow+craft)+content+'<\/div>';
     const redraw=()=>renderLootTab(container,stars);
     const bind=(sel,fn)=>container.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+    if(view==="market"){
+      if(previousMarket)$("freeMarket").replaceWith(previousMarket);
+      const marketRoot=$("freeMarket");
+      Market.render(marketRoot,state,{buy:id=>{
+        const result=Market.buy(state,id,{bagLimit:BAG_LIMIT,nextUid});
+        if(result.ok){syncOwned();saveGame(true);updateHud();showToast(itemLabel(result.item)+" 구매 · "+fmt(result.price)+" 메소");}
+        else showToast(result.reason||"구매할 수 없습니다.");
+        redraw();
+      },sell:uid=>{
+        const i=entry(uid);if(!i)return;
+        const result=Market.sell(state,uid,{protectedLoot});
+        if(result.ok){if(state.newestLoot===uid)state.newestLoot=null;syncOwned();saveGame(true);updateHud();showToast(itemLabel(result.item)+" 판매 · "+fmt(result.price)+" 메소");}
+        else showToast(result.reason||"판매할 수 없습니다.");
+        redraw();
+      },bagLimit:BAG_LIMIT,protectedLoot,itemPic,fmt});
+    }
+    if($("gearBuilds"))$("gearBuilds").ontoggle=()=>{buildOpen=$("gearBuilds")?.open||false;};
+    bind("[data-build-mode]",b=>{buildMode=b.dataset.buildMode;buildOpen=true;redraw();});
+    if($("applyBuild"))$("applyBuild").onclick=()=>applyBuild(buildMode);
+    if($("saveBuild"))$("saveBuild").onclick=()=>{storeBuild(buildMode);redraw();};
+    if($("loadBuild"))$("loadBuild").onclick=()=>applyBuild(buildMode,true);
+    if($("clearBuild"))$("clearBuild").onclick=()=>{state.gearPresets[buildMode]={};saveGame(true);redraw();};
+    if($("bulkSalvage"))$("bulkSalvage").onclick=()=>bulkSalvage(stars);
+    if($("compactLoot"))$("compactLoot").onclick=()=>{lootCompact[k]=!lootCompact[k];redraw();};
+    bind("[data-lock-loot]",b=>{const uid=b.dataset.lockLoot;if(entry(uid)){if(state.lockedLoot[uid])delete state.lockedLoot[uid];else state.lockedLoot[uid]=true;saveGame(true);redraw();}});
     bind("[data-loot-view]",b=>{lootView[k]=b.dataset.lootView;lootPage[k]=0;redraw();});
     bind("[data-loot-page]",b=>{lootPage[k]+=Number(b.dataset.lootPage);redraw();});
-    bind("[data-pick-loot]",b=>{lootSelected[k]=b.dataset.pickLoot;redraw();container.scrollTop=0;});
+    bind("[data-pick-loot]",b=>{lootSelected[k]=b.dataset.pickLoot;lootCompact[k]=false;redraw();container.scrollTop=0;});
     bind("[data-loot-equip]",b=>equipLoot(b.dataset.lootEquip));
     bind("[data-upgrade-loot]",b=>upgradeLoot(entry(b.dataset.upgradeLoot),b.dataset.scrollType));
     bind("[data-inherit]",b=>{state.inheritUid=state.inheritUid===b.dataset.inherit?null:b.dataset.inherit;saveGame(true);redraw();});
     bind("[data-salvage]",b=>{const i=entry(b.dataset.salvage);if(i&&((i.rarity<3&&i.attempts.length===0)||window.confirm(itemLabel(i)+"을 분해할까요?")))salvage(i);});
-    bind("[data-share]",b=>{const i=entry(b.dataset.share);if(i){Chat.shareLoot?.(state.nickname,itemLabel(i),"드롭 "+tailText(overallDropRank(i).tail)+(i.attempts.length?" · 강화 "+tailText(L.rank(i).tail):"")+" · "+detailAffix(i));showToast("월드 채팅에 장비를 자랑했습니다.");}});
+    bind("[data-share]",b=>{const i=entry(b.dataset.share);if(i){Chat.shareLoot?.(state.nickname,itemLabel(i),bagRankText(i)+(i.attempts.length?" · 강화 "+tailText(L.rank(i).tail):"")+" · "+detailAffix(i));showToast("월드 채팅에 장비를 자랑했습니다.");}});
     bind("[data-craft]",b=>{const type=b.dataset.craft,cost=craftCosts[type];if(state.powder>=cost){state.powder-=cost;state.scrollStock[type]++;saveGame(true);redraw();}});
     bind("[data-target]",b=>{state.wishlist=state.wishlist===b.dataset.target?null:b.dataset.target;saveGame(true);redraw();});
     bind("[data-farm]",b=>{const idx=Number(b.dataset.farm);if(activeBoss?.isTrial||idx>state.maxStageUnlocked||state.level<DATA.STAGES[idx].reqLv){showToast("입장 조건을 먼저 달성하세요.");return;}activeBoss=null;spawnFieldBoss(idx);updateHud();});
@@ -6148,7 +7222,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.6.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.0", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -6168,7 +7242,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       try {
         const raw = JSON.parse(String(reader.result || ""));
         const payload = raw?.data && typeof raw.data.level === "number" ? raw.data : raw;
-        if(payload.schema!==6){showToast("v0.6 세이브만 불러올 수 있습니다.");return;}
+        if(payload.schema!==6){showToast("v0.6~v0.7 세이브만 불러올 수 있습니다.");return;}
         applyParsedSave(payload);
         showToast("✅ 세이브 파일 불러오기 완료!");
         closeModal("saveModal");
@@ -6193,7 +7267,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     if (!code) { showToast("세이브 코드를 입력하세요."); return; }
     try {
       const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
-      if(parsed.schema!==6){showToast("v0.6 세이브 코드만 불러올 수 있습니다.");return;}
+      if(parsed.schema!==6){showToast("v0.6~v0.7 세이브 코드만 불러올 수 있습니다.");return;}
       applyParsedSave(parsed);
       showToast("✅ 세이브 코드 불러오기 완료!"); closeModal("saveModal");
     } catch { showToast("올바르지 않은 세이브 코드입니다."); }

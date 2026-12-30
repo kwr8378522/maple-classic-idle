@@ -1,0 +1,12 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+global.window={};require('../src/damage-format.js');
+const f=window.MAPLE_DAMAGE.format;
+test('damage uses exact Korean myriads, not decimal abbreviations',()=>{
+ for(const [n,s] of [[0,'0'],[9999,'9999'],[10000,'1만'],[31125,'3만1125'],[156789887,'1억5678만9887'],[100010001,'1억1만1'],[100000000,'1억'],[12345678901234,'12조3456억7890만1234'],[1e16,'1경'],[NaN,'0'],[-1,'0']])assert.equal(f(n),s);
+});
+
+test('large damage placement never overlaps across nearby enemies',()=>{
+ const p=window.MAPLE_DAMAGE.place(Array.from({length:18},(_,i)=>({key:i,x:200+i%2*8,y:120,width:104,height:23})),320,35,170);
+ assert(p.has(0));assert(p.size<18);const boxes=[...p.values()];
+ for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top);}
+});

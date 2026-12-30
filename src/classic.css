@@ -543,3 +543,14 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .loot-card[data-rarity="3"],.loot-detail[data-rarity="3"]{border-color:#d8ad2b}
 .loot-card[data-rarity="4"],.loot-detail[data-rarity="4"],.loot-banner[data-rarity="4"]{border-color:#38ac69;box-shadow:0 0 5px #56b76b70}
 .loot-card[data-rarity="5"],.loot-detail[data-rarity="5"],.loot-banner[data-rarity="5"]{border-color:#ec74ba;box-shadow:0 0 7px #e86fbd80}
+
+/* v0.7 mobile gear workbench */
+.build-panel{border:1px solid #95aabd;border-radius:6px;background:linear-gradient(#f9fcff,#e0ebf4);padding:6px;min-width:0}
+.build-panel summary{cursor:pointer;font-weight:800;color:#294d65;font-size:12px;list-style-position:inside;padding:5px 2px}.build-panel summary small{font-size:10px;color:#627282;font-weight:normal}
+.build-mode,.build-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:5px 0}.build-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+.build-panel button{white-space:normal;min-height:32px;font-size:11px;padding:4px 2px}.build-panel>small{display:block;color:#496078;font-size:10px;line-height:1.4}
+.loot-extra{display:grid;gap:6px;min-width:0}.loot-extra[hidden]{display:none!important}
+#compactLoot,#bulkSalvage{min-height:32px;white-space:normal}
+#titleMount{display:grid;gap:5px}.loot-card span,.loot-head small{word-break:break-word}
+@media(max-width:360px){.build-mode{grid-template-columns:repeat(2,minmax(0,1fr))}.loot-controls button{min-height:32px}}
+@media(max-width:700px){.dmg-win{position:absolute;top:5px;right:5px;max-height:calc(100% - 10px);width:min(330px,calc(100% - 10px));overflow:auto;z-index:40}.dw-stats,.dw-log-head,.dw-log{padding:5px 7px}.dw-log{max-height:100px;min-height:30px}.dw-stat-top span:last-child,.dw-kv span:last-child{overflow-wrap:anywhere}}

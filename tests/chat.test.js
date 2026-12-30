@@ -19,3 +19,11 @@ test("nickname permits Korean/ASCII/digits/underscore but never HTML",()=>{
   for(const name of ["","a","1234567890123","<img src=x>","닉 네 임","hello\n<script>","🌲나무"])assert.equal(C.normalizeNickname(name),"");
   assert.equal(C.normalizeNickname("  모험가  "),"모험가");
 });
+
+test("top 1% drop rolls trigger congratulations even on ordinary rarity",()=>{
+  assert.equal(C.shouldCelebrateLoot("일반",false),false);
+  assert.equal(C.shouldCelebrateLoot("레어",true),true);
+  assert.equal(C.shouldCelebrateLoot("일반",true),true);
+  assert.equal(C.shouldCelebrateLoot("미스틱"),true);
+  assert.equal(C.shouldCelebrateLoot("legendary"),true);
+});

@@ -327,15 +327,18 @@ window.MAPLE_CHAT = (() => {
       }else ambient(current);
     }
   }
-  function systemLoot(player,itemName,rarity) {
+  function shouldCelebrateLoot(rarity,top1=false) {
+    return top1===true||/레전더리|미스틱|유니크|전설|신화|영웅|극상급|최상급|legend|myth/i.test(rarityName(rarity));
+  }
+  function systemLoot(player,itemName,rarity,top1=false) {
     if(!root || !log)return;
     const who=normalizeNickname(player)||nickname||"모험가",item=safeText(itemName,55),r=rarityName(rarity);
     if(!item)return;
-    const epic=/레전더리|미스틱|유니크|전설|신화|영웅|극상급|최상급|legend|myth/i.test(r);
+    const epic=shouldCelebrateLoot(r,top1);
     const name=r&&!item.startsWith(r)?r+" "+item:item;
-    add("획득 알림",who+"님이 "+name+objectParticle(name)+" 획득했습니다!",epic?"rare":"notice");
+    add("획득 알림",who+"님이 "+name+objectParticle(name)+" 획득했습니다!"+(top1===true?" · 이론적 드롭 상위 1%":""),epic?"rare":"notice");
     if(epic&&!paused){
-      enqueueReply(choose(reactions),.9+random());
+      enqueueReply(top1===true?choose([["farmer","와 상위 1% 옵션이라니 완전 득템!"],["veteran","상위 1%는 귀하네 진짜 축하"],["social","우와 상위 1%! 축하해요~"]]):choose(reactions),.9+random());
       enqueueReply(choose(reactions),2.1+random());
     }
   }
@@ -370,5 +373,5 @@ window.MAPLE_CHAT = (() => {
       enqueueReply(choose([["veteran","오 옵션 괜찮으면 랭킹에서도 빛나겠네요"],["farmer","와 강화까지 멋지게 됐네요!"],["social","멋져요 ㅎㅎ 다음 득템도 파이팅!"],["grump","저도 그런 거 먹고 자랑해 보고 싶다 ㅠ"]]),2+random());
     }
   }
-  return Object.freeze({init,tick,systemLoot,systemUpgrade,shareLoot,setNickname,normalizeNickname,presets:unique,presetCount:unique.length,cast});
+  return Object.freeze({init,tick,systemLoot,systemUpgrade,shouldCelebrateLoot,shareLoot,setNickname,normalizeNickname,presets:unique,presetCount:unique.length,cast});
 })();
