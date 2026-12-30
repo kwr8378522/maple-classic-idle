@@ -10,7 +10,15 @@ ORIGIN = "https://idle.test/"
 ERRORS = []
 
 
-def launch(browser, save, stepped=False):
+def enter_game(page):
+    if page.is_visible("#prologue"):
+        page.keyboard.press("Escape")
+    page.click("#startGame")
+    page.wait_for_selector("#titleScreen", state="detached")
+    page.wait_for_selector("#tabBody .item-card")
+
+
+def launch(browser, save, stepped=False, title=False):
     page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark")
     page.set_default_timeout(5000)
     page.on("pageerror", lambda e: ERRORS.append(str(e)))
@@ -19,7 +27,8 @@ def launch(browser, save, stepped=False):
     page.route("**/*", lambda r: r.fulfill(content_type="text/html; charset=utf-8",
                                            body=GAME if r.request.url == ORIGIN else b""))
     page.goto(ORIGIN + "setup")
-    page.evaluate("([key,data]) => localStorage.setItem(key,JSON.stringify(data))", [KEY, save])
+    if save is not None:
+        page.evaluate("([key,data]) => localStorage.setItem(key,JSON.stringify(data))", [KEY, save])
     page.add_init_script("""{
       const original = AudioBufferSourceNode.prototype.start;
       window.ticks = [];
@@ -44,7 +53,8 @@ def launch(browser, save, stepped=False):
           };
         }""")
     page.goto(ORIGIN)
-    page.wait_for_selector("#tabBody .item-card")
+    if not title:
+        enter_game(page)
     return page
 
 
@@ -54,6 +64,56 @@ def read(page, suffix=""):
 
 def tab(page, name):
     page.click(f'[role="tab"][data-tab="{name}"]')
+
+
+def title_screen(browser):
+    page = launch(browser, None, title=True, stepped=True)
+    for scene in ("wz", "nexon", "book"):
+        page.wait_for_selector(f"#titleScreen[data-scene={scene}]")
+    assert page.inner_text("#startGame") == "게임 시작"
+    assert page.evaluate("appShell.inert && !document.querySelector('#tabBody .item-card')")
+    assert read(page) is None
+    colors = []
+    for mode in ("light", "dark"):
+        page.emulate_media(color_scheme=mode)
+        colors.append(page.evaluate("""() => [titleScreen, startGame, savePreview,
+            document.querySelector('.bookCover')].map(el => {
+              const s = getComputedStyle(el);
+              return [s.color,s.backgroundColor,s.backgroundImage,s.colorScheme]
+            })"""))
+    assert colors[0] == colors[1]
+    for w, h in ((320, 568), (390, 844), (740, 320), (1360, 800)):
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.evaluate("""() => [startGame,savePreview,document.querySelector('.tome')].every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
+        })"""), (w, h)
+    page.evaluate("Date.now = () => performance.timeOrigin + 300000")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#titleScreen", state="detached")
+    assert not page.is_visible("#awayModal")
+    assert page.evaluate("!appShell.inert")
+    page.close()
+
+    save = {"level": 72, "jobTier": 3, "savedAt": 1, "sound": False, "bgm": False}
+    page = launch(browser, save, title=True, stepped=True)
+    page.click("#skipIntro")
+    assert page.inner_text("#startGame") == "이어하기"
+    assert "Lv.72" in page.inner_text("#savePreview") and "허밋" in page.inner_text("#savePreview")
+    page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    assert read(page) == save and not page.is_visible("#awayModal")
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    assert page.is_visible("#startGame") and not page.is_visible("#prologue")
+    assert read(page) == save
+    # A newer save arriving between preview and entry must take precedence.
+    page.evaluate("k => localStorage.setItem(k, JSON.stringify({...JSON.parse(localStorage.getItem(k)),level:73}))", KEY)
+    page.keyboard.press("Space")
+    assert "Lv.73 →" in page.inner_text("#awayText")
+    assert not page.is_visible("#titleScreen")
+    page.close()
+    print("Intro, skip, keyboard, motion, title layouts, save and offline timing OK", flush=True)
+
 
 
 def display(browser):
@@ -188,6 +248,7 @@ def quest_and_relay(browser):
     page.click("#btnManualSave")
     assert read(page)["totalKills"] == 12  # One cast, two unique enemies.
     page.reload()
+    enter_game(page)
     assert read(page)["quests"]["progress"] == 1
     tick(page, 8)
     page.click("#questButton")
@@ -287,6 +348,7 @@ def away(browser):
     assert data["bossKills"] == 5400 and data["ownedStars"]["2070001"] == 20
     page.click("#awayOK")
     page.reload()
+    enter_game(page)
     assert not page.is_visible("#awayModal")
     assert read(page)["bossKills"] < 5410
     tab(page, "rebirth")
@@ -307,6 +369,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         chromium = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         try:
+            title_screen(chromium)
             display(chromium)
             progress(chromium)
             saves(chromium)

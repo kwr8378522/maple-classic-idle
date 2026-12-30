@@ -27,7 +27,9 @@ def render():
     page = (SOURCE / "template.html").read_text(encoding="utf-8")
     def code(s):
         return "<script>" + s.replace("</", "<\\/") + "</script>"
-    blocks = {"STYLE": "<style>\n" + (SOURCE / "classic.css").read_text(encoding="utf-8") + "</style>",
+    styles = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("classic.css", "title.css"))
+    blocks = {"STYLE": "<style>\n" + styles + "</style>",
+              "TITLE": (SOURCE / "title.html").read_text(encoding="utf-8"),
               "ASSETS": code("window.__MAPLE_ASSETS__=" + assets() + ";")}
     for name in ("game-data", "game-rules", "quests", "game-engine"):
         blocks[name.upper().replace("-", "_")] = code("\n" + (SOURCE / (name + ".js")).read_text(encoding="utf-8") + "\n")

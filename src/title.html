@@ -1,0 +1,148 @@
+<section id="titleScreen" data-scene="wz" aria-label="메이플스토리 클래식 방치형 시작 화면">
+  <div id="prologue">
+    <div class="studio wz"><b>WZ</b><span>WIZET</span></div>
+    <div class="studio nexon"><b>NEXON</b></div>
+    <button id="skipIntro">건너뛰기 <span aria-hidden="true">»</span></button>
+  </div>
+  <div id="titleWorld" hidden>
+    <svg class="valley" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyBlue" x2="0" y2="1">
+          <stop stop-color="#419edd"/><stop offset=".4" stop-color="#93e1fa"/><stop offset=".72" stop-color="#fffbcb"/>
+        </linearGradient>
+        <radialGradient id="daylight"><stop stop-color="#ffffed"/><stop offset="1" stop-color="#fff6cb" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hill" x2=".24" y2="1"><stop stop-color="#d9f67e"/><stop offset="1" stop-color="#49a974"/></linearGradient>
+        <linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#def879"/><stop offset=".48" stop-color="#8ccf50"/><stop offset="1" stop-color="#368968"/></linearGradient>
+        <linearGradient id="leaves" x2=".2" y2="1"><stop stop-color="#a5d849"/><stop offset=".53" stop-color="#4fa748"/><stop offset="1" stop-color="#237460"/></linearGradient>
+        <g id="puff">
+          <path fill="#eefbff" d="M0 54Q5 35 39 36Q45 10 78 19C83 -16 157 -14 164 23Q193 15 209 38Q250 34 260 57Q188 74 0 54"/>
+          <path fill="#fff" d="M28 36L39 36Q45 10 78 19C83 -16 157 -14 164 23Q193 15 209 38Q164 29 129 45Q93 26 28 36"/>
+        </g>
+        <g id="pine"><path d="M0 0L-15 36L-9 34L-24 64L-17 61L-30 89L30 89L17 61L24 64L9 34L15 36Z"/></g>
+        <g id="grove"><use href="#pine" x="12" y="18"/><use href="#pine" transform="translate(49 -10)scale(1.32)"/><use href="#pine" x="89" y="14"/><use href="#pine" x="127" y="26"/></g>
+        <g id="windmill" stroke="#9c6a4a" stroke-width="2" stroke-linejoin="round">
+          <path fill="#fff5c5" d="M-22 16H22L33 105H-33Z"/><path fill="#eaba78" stroke="none" d="M9 17H21L32 104H12Z"/>
+          <path fill="#f58243" d="M-32 18L0 -15L32 18Z"/><path fill="#835842" d="M-6 105V85Q0 76 6 85V105M-4 53H4V67H-4Z"/>
+          <g transform="rotate(31)"><path id="sail" fill="#fffadc" d="M0 0V-70H13L9 -20H0Z"/><use href="#sail" transform="rotate(90)"/><use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/></g>
+          <circle r="6" fill="#ffcb4c"/>
+        </g>
+        <g id="bough">
+          <path fill="url(#leaves)" d="M-120 0Q-146 -42 -100 -63Q-106 -121 -53 -108Q-20 -171 29 -127Q79 -142 83 -98Q132 -91 107 -50Q151 -20 106 4Q92 41 41 25Q11 60 -21 32Q-97 54 -120 0Z"/>
+          <path fill="#bae751" d="M-122 -35Q-119 -54 -100 -63Q-106 -121 -53 -108Q-20 -171 29 -127Q79 -142 83 -98Q116 -91 112 -68Q87 -98 62 -76Q35 -118 -5 -91Q-31 -110 -57 -74Q-87 -84 -91 -57Z"/>
+          <path fill="#ebfd76" d="M-94 -77Q-90 -110 -55 -98Q-56 -86 -94 -77M-21 -122Q6 -144 22 -118Q4 -110 -21 -122M44 -101Q68 -119 68 -99L51 -93Z"/>
+          <path fill="#90cb43" d="M-72 -36Q-68 -57 -45 -53Q-47 -38 -72 -36M0 -76Q16 -55 36 -66Q32 -81 0 -76M42 -30Q47 -56 74 -47Z"/>
+        </g>
+        <g id="oak">
+          <path fill="#774436" stroke="#54393a" stroke-width="5" d="M-80 10Q-28 -16 -37 -146L-114 -245L-35 -181L-19 -327L23 -323L18 -165L91 -231L27 -117Q23 -18 79 6Z"/>
+          <path fill="#b4703d" d="M-37 -4Q-4 -71 -16 -160L-5 -124L8 -301L7 -130L52 -188L9 -111Q3 -16 44 2L6 -18L-5 5L-8 -43Z"/>
+          <use href="#bough" transform="translate(-67 -226)"/><use href="#bough" transform="translate(70 -199)scale(.9)"/><use href="#bough" transform="translate(0 -300)scale(1.18)"/>
+        </g>
+        <g id="bloom" fill="#fffbee"><ellipse cy="-7" rx="4" ry="8"/><ellipse cy="7" rx="4" ry="8"/><ellipse cx="7" rx="8" ry="4"/><ellipse cx="-7" rx="8" ry="4"/><circle r="5" fill="#ffac22"/></g>
+        <g id="flowers"><use href="#bloom"/><use href="#bloom" transform="translate(26 -22) rotate(35)scale(.62)"/><use href="#bloom" transform="translate(49 4) rotate(18)scale(.8)"/></g>
+      </defs>
+      <path fill="url(#skyBlue)" d="M0 0H1440V900H0Z"/>
+      <circle fill="url(#daylight)" cx="529" cy="129" r="451"/>
+      <g fill="#fff" opacity=".18"><path d="M430 0H485L171 650H0ZM560 0H585L458 700H350ZM680 0H713L890 613H811Z"/></g>
+      <g opacity=".92">
+        <use href="#puff" transform="translate(-80 197)scale(2 1.8)"/><use href="#puff" transform="translate(296 147)scale(.85 .64)"/>
+        <use href="#puff" transform="translate(822 89)scale(.73 .54)"/><use href="#puff" transform="translate(998 232)scale(2.2 1.48)"/>
+        <use href="#puff" transform="translate(102 403)scale(2.5 1.6)"/><use href="#puff" transform="translate(785 441)scale(2.8 1.6)"/>
+      </g>
+      <path fill="none" stroke="#4892b5" stroke-linecap="round" stroke-width="3" d="M964 194q10 0 15 8q5 -11 16 -12M1010 179q6 0 9 5q3 -7 10 -7M363 271q10 -2 16 6q4 -10 13 -11"/>
+      <path fill="#9ad5dd" d="M0 432Q130 230 272 501Q342 340 462 527Q602 262 723 474Q830 288 957 498Q1111 276 1178 493Q1345 285 1440 386V900H0Z"/>
+      <path fill="#79c0c1" d="M0 471Q176 343 310 565Q408 432 593 612L923 592Q1063 426 1150 545Q1287 367 1440 475V900H0Z"/>
+      <g fill="#62afa3"><use href="#grove" x="336" y="524"/><use href="#grove" x="950" y="530"/><use href="#grove" x="1220" y="474"/></g>
+      <path fill="url(#hill)" d="M0 550Q196 436 474 581T952 604Q1200 440 1440 549V900H0Z"/>
+      <use href="#windmill" transform="translate(1075 491)scale(1.18)"/>
+      <use href="#windmill" transform="translate(1175 528)scale(.63)"/>
+      <g fill="#428b77"><use href="#grove" x="70" y="484"/><use href="#grove" x="226" y="551"/><use href="#grove" x="1252" y="521"/></g>
+      <path fill="url(#hill)" d="M0 525Q302 525 642 707Q1068 533 1440 605V900H0Z"/>
+      <use href="#oak" transform="translate(184 687)scale(1.23)"/><use href="#oak" transform="translate(1330 692)scale(.94)"/>
+      <path fill="url(#meadow)" d="M0 663Q186 621 439 719T930 714Q1188 628 1440 670V900H0Z"/>
+      <path fill="#f9e299" d="M794 743Q443 763 714 900H999Q506 786 854 730Z"/>
+      <g fill="#fff886"><path id="grass" d="M250 770l-8 -15l14 10l-1 -21l9 19l13 -11l-6 15ZM350 807l-12 -25l19 16l4 -24l6 26l18 -14l-6 17Z"/>
+        <use href="#grass" x="174" y="17"/><use href="#grass" x="751" y="-8"/><use href="#grass" x="834" y="69"/></g>
+      <use href="#bough" transform="translate(0 836)scale(1.8 1.3)"/><use href="#bough" transform="translate(1382 888)scale(1.7 1.5)"/>
+      <use href="#flowers" x="124" y="799"/><use href="#flowers" x="329" y="729"/><use href="#flowers" x="494" y="834"/>
+      <use href="#flowers" x="966" y="812"/><use href="#flowers" x="1154" y="722"/><use href="#flowers" x="1310" y="800"/>
+      <g class="portraitGrove">
+        <use href="#puff" transform="translate(486 164)scale(.72 .67)"/>
+        <use href="#bough" transform="translate(494 24) rotate(23) scale(1.2)"/>
+        <use href="#bough" transform="translate(958 5) rotate(-15) scale(.95)"/>
+        <path stroke="#4892b5" fill="none" stroke-width="3" stroke-linecap="round" d="M713 160q10 0 15 8q5 -11 16 -12M757 142q6 0 9 5q3 -7 10 -7"/>
+        <use href="#oak" transform="translate(517 748)scale(.4)"/>
+        <use href="#windmill" transform="translate(903 634)scale(.75)"/>
+        <use href="#bough" transform="translate(509 872)scale(.83)"/>
+        <use href="#bough" transform="translate(949 848)scale(.82)"/>
+        <use href="#flowers" transform="translate(567 781)scale(.84)"/>
+        <use href="#flowers" transform="translate(865 799)scale(.77)"/>
+      </g>
+    </svg>
+    <div class="fall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="tome">
+      <div class="bookmark" aria-hidden="true"></div>
+      <div class="paperBlock" aria-hidden="true"><span>모험의 기록</span></div>
+      <div class="bookCover">
+        <div class="binding" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <svg class="gilding" viewBox="0 0 400 470" aria-hidden="true">
+          <defs>
+            <linearGradient id="brass" x2=".14" y2="1">
+              <stop stop-color="#fff7a5"/><stop offset=".18" stop-color="#ffbf45"/><stop offset=".4" stop-color="#fff2aa"/><stop offset=".66" stop-color="#e68422"/><stop offset=".92" stop-color="#ffc354"/><stop offset="1" stop-color="#a64a14"/>
+            </linearGradient>
+            <linearGradient id="enamel" x2="0" y2="1">
+              <stop stop-color="#ffec54"/><stop offset=".48" stop-color="#ff7824"/><stop offset=".78" stop-color="#ef3c19"/><stop offset="1" stop-color="#ad1a15"/>
+            </linearGradient>
+            <linearGradient id="cream" x2="0" y2="1">
+              <stop stop-color="white"/><stop offset=".5" stop-color="#fffed9"/><stop offset=".54" stop-color="#ffdf8c"/><stop offset="1" stop-color="#ffb038"/>
+            </linearGradient>
+            <g id="corner" stroke="#6d3418" fill="url(#brass)">
+              <path stroke-width="2" d="M0 74V0H74L64 10L37 12L12 37L10 64Z"/>
+              <path d="M3 4H32Q26 28 4 32Z"/><circle cx="13" cy="13" r="5"/>
+              <path fill="none" stroke="#facc62" stroke-width="2" d="M18 60Q19 34 35 35C53 36 37 53 32 43Q35 20 60 19"/>
+            </g>
+            <g id="wing" fill="url(#brass)">
+              <path d="M-58 24Q-98 33 -119 -12Q-85 5 -65 -5Q-89 18 -107 0Q-91 25 -58 15M-49 38Q-88 50 -98 20Q-75 34 -60 27M-35 48Q-66 65 -79 42Z"/>
+              <path d="M-105 -24L-101 -35L-96 -24L-86 -20L-96 -17L-101 -6L-105 -17L-115 -20Z"/>
+            </g>
+            <text id="mapleName" x="217" y="249" text-anchor="middle" font-size="53" font-weight="1000" letter-spacing="-3.5" font-family="'Noto Serif CJK KR','바탕','AppleMyungjo',serif">메이플스토리</text>
+          </defs>
+          <g fill="none" stroke="#f7bd5d">
+            <rect x="53" y="20" width="326" height="430" rx="9" stroke-width="1.7"/>
+            <path d="M61 70L103 28H330L371 70V400L330 442H103L61 400Z" stroke-opacity=".75"/>
+            <path d="M70 73L106 37H327L362 73V397L327 433H106L70 397Z" stroke-dasharray="3 4" stroke-opacity=".53"/>
+          </g>
+          <use href="#corner" transform="translate(43 8)scale(.87)"/>
+          <use href="#corner" transform="translate(43 462)scale(.87 -.87)"/>
+          <use href="#corner" transform="translate(397 3)scale(-1 1)"/>
+          <use href="#corner" transform="translate(397 467)scale(-1 -1)"/>
+          <g transform="translate(217 121)">
+            <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+            <circle r="69" fill="#531f19" stroke="#4c170e" stroke-width="5"/>
+            <circle r="68" fill="#572521" stroke="url(#brass)" stroke-width="5"/>
+            <circle r="61" fill="#184556" stroke="#ffd36a" stroke-dasharray="2 4" stroke-width="2"/>
+            <path fill="#246879" d="M0 -58A58 58 0 0 1 57 -9Q-6 -39 -52 24A58 58 0 0 1 0 -58"/>
+            <g transform="rotate(13)" stroke-linejoin="round">
+              <path d="M0 -51L11 -29L20 -33L16 -5L32 -21L34 -12L52 -15L45 3L52 6L23 25L27 35L3 30L3 52H-3V30L-27 35L-23 25L-52 6L-45 3L-52 -15L-34 -12L-32 -21L-16 -5L-20 -33L-11 -29Z" fill="url(#enamel)" stroke="#fff0a1" stroke-width="2.6"/>
+              <path fill="#ffe684" d="M0 -34L2 14L36 -4L4 20L0 38L-4 20L-35 -4L-2 14Z"/>
+            </g>
+          </g>
+          <g stroke-linejoin="round">
+            <use href="#mapleName" stroke="#44160c" stroke-width="10" transform="translate(0 5)"/>
+            <use href="#mapleName" stroke="#ffbf48" stroke-width="9"/>
+            <use href="#mapleName" stroke="#75250d" stroke-width="6"/>
+            <use href="#mapleName" fill="url(#cream)" stroke="#fff2bd" stroke-width="1"/>
+          </g>
+          <path fill="#491717" d="M80 272H355L345 283L355 295H80L90 283Z"/>
+          <path fill="#185563" stroke="#ffcd6a" stroke-width="2" d="M89 266H345L333 280L345 294H89L101 280Z"/>
+          <text x="219" y="286" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="bold" letter-spacing="4" fill="#fff3b6">CLASSIC IDLE</text>
+          <path fill="url(#brass)" d="M142 413L202 411L217 404L232 411L292 413L232 415L217 422L202 415Z"/>
+          <path fill="#ffe585" d="M383 204H400V255H383L368 230Z"/>
+          <circle cx="387" cy="230" r="7" fill="#a93517" stroke="#733210" stroke-width="3"/>
+        </svg>
+        <p id="savePreview"></p>
+        <button id="startGame" aria-describedby="savePreview">게임 시작</button>
+      </div>
+    </div>
+    <div class="titleCredit">MapleClassicIdle · v0.3.1 · 비공식 팬 게임</div>
+  </div>
+</section>

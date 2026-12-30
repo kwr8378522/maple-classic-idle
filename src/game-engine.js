@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.3.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -3177,9 +3177,13 @@
     prewarmCurrentStage(); populateField(); renderQuickslots(); renderBottomTab(); updateHud(); saveGame(true);
   }
 
+  function hasCharacter(parsed) {
+    return Number.isInteger(parsed?.level) && parsed.level >= 1 &&
+      Number.isInteger(parsed.jobTier ?? 0) && !!DATA.JOBS[parsed.jobTier ?? 0];
+  }
+
   function restoreState(parsed) {
-    if (!Number.isInteger(parsed?.level) || parsed.level < 1 ||
-        !Number.isInteger(parsed.jobTier ?? 0) || !DATA.JOBS[parsed.jobTier ?? 0]) throw new Error("bad save");
+    if (!hasCharacter(parsed)) throw new Error("bad save");
     const base = freshRunState();
     state = { ...base, ...parsed };
     state.upgrades = { ...base.upgrades, ...(parsed.upgrades || {}) };
@@ -3193,18 +3197,18 @@
     normalizeLoadedState();
   }
 
-  function loadGame() {
+  function readSave() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return;
-      restoreState(JSON.parse(raw));
+      const parsed = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (hasCharacter(parsed)) return parsed;
     } catch {}
+    return null;
   }
 
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3431,8 +3435,68 @@
     });
   }
 
+  function showTitle() {
+    const screen = $("titleScreen");
+    const start = $("startGame");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const logoDuration = 1350;
+    let timer;
+
+    function preview() {
+      const saved = readSave();
+      $("savePreview").textContent = saved
+        ? `Lv.${saved.level} · ${DATA.JOBS[saved.jobTier ?? 0].name}`
+        : "첫 번째 모험";
+      start.textContent = saved ? "이어하기" : "게임 시작";
+    }
+    function showBook() {
+      clearTimeout(timer);
+      screen.dataset.scene = "book";
+      $("prologue").hidden = true;
+      $("titleWorld").hidden = false;
+      preview();
+      window.addEventListener("storage", preview);
+    }
+    function enter(event) {
+      event.stopPropagation();
+      if (screen.dataset.scene !== "book") return;
+      screen.dataset.scene = "opening";
+      window.removeEventListener("storage", preview);
+      document.removeEventListener("keydown", shortcuts);
+      init();
+      unlockAudio();
+      const finish = () => {
+        screen.remove();
+        $("appShell").inert = false;
+        if (!$("awayModal").classList.contains("hidden")) $("awayOK").focus({preventScroll:true});
+      };
+      if (reduced.matches) finish();
+      else setTimeout(finish, 730);
+    }
+    function shortcuts(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      const book = screen.dataset.scene === "book";
+      if (!["Enter", " "].includes(event.key) && (book || event.key !== "Escape")) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (book) enter(event);
+      else showBook();
+    }
+    document.addEventListener("keydown", shortcuts);
+    $("prologue").addEventListener("click", showBook, {once:true});
+    start.addEventListener("click", enter, {once:true});
+    if (reduced.matches) showBook();
+    else timer = setTimeout(() => {
+      screen.dataset.scene = "nexon";
+      timer = setTimeout(showBook, logoDuration);
+    }, logoDuration);
+  }
+
   function init() {
-    loadGame();
+    // Re-read on entry. Time spent looking at a blank book is never offline play.
+    const saved = readSave();
+    state.savedAt = Date.now();
+    if (saved) restoreState(saved);
     prepareMentor();
     resetBattle();
     settleAway(state.savedAt);
@@ -3477,6 +3541,6 @@
     requestAnimationFrame(step);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showTitle);
+  else showTitle();
 })();
