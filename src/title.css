@@ -7,32 +7,23 @@ body:has(#titleScreen){overflow:hidden}
 #playIntro span,#skipIntro span{color:#ee7700;font-size:19px;vertical-align:middle}
 #skipIntro{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));font-size:13px}
 [data-scene=ready] #playIntro{display:block}
-/* Keep both pre-existing studio cards centred at all aspect ratios.
-   The bundled graphics are approximations, not the original official logos. */
+#prologue{background:#ffffff;color-scheme:only light}
+/* Render the original 2007 MapleStory (GMS v62) Wizet animation and Nexon logo
+   centred on a white stage across phone and desktop aspect ratios. */
 #introStatus{display:none;color:#686868;font:600 14px/1.4 Tahoma,sans-serif}
 [data-scene=starting] #introStatus{display:block}
-.studio{display:none;position:absolute;inset:0;place-items:center;align-items:center;line-height:1;pointer-events:none;overflow:hidden}
+.studio{display:none;position:absolute;inset:0;place-items:center;align-items:center;line-height:1;background:#ffffff;pointer-events:none;overflow:hidden}
 [data-scene=wz] .wz{display:grid}
-.wz strong{color:#25232a;font:900 italic clamp(62px,16vw,122px)/1 Arial,sans-serif;letter-spacing:-.09em;animation:wzFlash var(--wz-time) linear both}
-.wz strong span{color:#ff8500}
-.orangePointer{position:absolute;width:clamp(44px,10vw,96px);animation:arrowHop var(--wz-time) linear both;filter:drop-shadow(1px 3px 1px #a8590026)}
-@keyframes arrowHop{
-  0%,3%{transform:translate(62vw,58vh);animation-timing-function:cubic-bezier(.22,.55,.45,1)}
-  25%{transform:translate(21vw,8vh);animation-timing-function:cubic-bezier(.4,0,.82,1)}
-  33%{transform:translate(19vw,20vh) scale(1.09,.88)}
-  42%{transform:translate(10vw,2vh) scale(.99,1.03)}
-  65%,100%{transform:translate(-68vw,-64vh)}
+.wzStage{display:block;width:100%;height:100%}
+[data-scene=nexon] .nexon{display:grid;place-items:center;animation:nxOriginal var(--nx-time) ease-in-out both}
+.nexonLogoImg{display:block;width:min(328px,68vw,78vh);width:min(328px,68vw,78dvh);height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}
+@keyframes nxOriginal{
+  0%{opacity:0;transform:scale(.985)}
+  12%{opacity:1;transform:scale(1)}
+  84%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1)}
 }
-@keyframes wzFlash{
-  0%,33%{opacity:0;transform:scale(.94)}
-  46%,100%{opacity:1;transform:scale(1)}
-}
-[data-scene=nexon] .nexon{display:flex;justify-content:center;align-items:center;gap:.16em;font-size:clamp(34px,10vw,82px);animation:nxChime var(--nx-time) ease both}
-.nexon svg{width:1.26em;height:auto;flex:none}
-.nexon b{font:900 1em/1 Arial,sans-serif;color:#10131b;letter-spacing:-.055em}
-@keyframes nxChime{0%{opacity:.65;transform:scale(.97)}18%,100%{opacity:1;transform:scale(1)}}
 #skipIntro{z-index:3}
-@media(prefers-reduced-motion:reduce){.orangePointer{transform:translate(18vw,12vh)}}
 
 #titleWorld{background:radial-gradient(ellipse,#5d472a,#1f1912 82%);animation:inFromWhite .48s ease-out}
 @keyframes inFromWhite{from{opacity:0}}

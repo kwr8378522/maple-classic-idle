@@ -899,7 +899,157 @@ def fetch_ui_assets() -> dict:
     return out
 
 
+def extract_wz_mp3(wz_path: str) -> bytes:
+    node = wz_node(wz_path)
+    if not node or not isinstance(node.get("value"), str):
+        raise RuntimeError(f"Missing WZ audio node: {wz_path}")
+    raw = base64.b64decode(node["value"])
+    for i in range(min(240, len(raw) - 1)):
+        if raw[i] == 0xFF and (raw[i + 1] & 0xE0) == 0xE0:
+            return raw[i:]
+    raise RuntimeError(f"No MP3 sync header in {wz_path}")
+
+
+def transcode_mp3(mp3_bytes: bytes, args: list[str], timeout: int = 60) -> bytes:
+    import subprocess
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".mp3", delete=True) as fin, \
+         tempfile.NamedTemporaryFile(suffix=".mp3", delete=True) as fout:
+        fin.write(mp3_bytes)
+        fin.flush()
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", fin.name, *args, fout.name]
+        res = subprocess.run(cmd, check=False, timeout=timeout)
+        if res.returncode != 0:
+            raise RuntimeError(f"ffmpeg failed rc={res.returncode}: {cmd}")
+        return Path(fout.name).read_bytes()
+
+
+def fetch_logo_assets() -> tuple[dict, dict]:
+    print("[11/12] Fetching original 2007 Wizet & Nexon logo assets...")
+
+    def load_wz_frame(idx: int) -> tuple[int, Image.Image]:
+        node = wz_node(f"UI/Logo.img/Wizet/{idx}")
+        if not node or not isinstance(node.get("value"), str):
+            raise RuntimeError(f"Missing Wizet frame {idx}")
+        img = decode_b64_img(node["value"])
+        if not img:
+            raise RuntimeError(f"Failed to decode Wizet frame {idx}")
+        return idx, img
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        raw_frames = sorted(ex.map(load_wz_frame, range(62)), key=lambda item: item[0])
+
+    crop_box = (28, 68, 548, 416)  # 520x348 from 550x420
+    scale = 0.8
+    fw, fh = round(520 * scale), round(348 * scale)  # 416x278
+    cols = 8
+    rows = (len(raw_frames) + cols - 1) // cols
+    sheet = Image.new("RGB", (fw * cols, fh * rows), (255, 255, 255))
+    for k, (_, img) in enumerate(raw_frames):
+        bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
+        bg.alpha_composite(img)
+        frame = bg.convert("RGB").crop(crop_box).resize((fw, fh), Image.Resampling.LANCZOS)
+        sheet.paste(frame, ((k % cols) * fw, (k // cols) * fh))
+    wz_buf = io.BytesIO()
+    sheet.save(wz_buf, format="WEBP", quality=82, method=6)
+    wz_b64 = base64.b64encode(wz_buf.getvalue()).decode("ascii")
+    wizet_logo = {
+        "src": f"data:image/webp;base64,{wz_b64}",
+        "fw": fw,
+        "fh": fh,
+        "cols": cols,
+        "frames": len(raw_frames),
+        "delay": 80,
+        "logoCx": 293.6,
+        "logoCy": 196.0,
+        "logoW": 228.8,
+        "logoH": 158.4,
+        "staticFrame": 30,
+    }
+    print(f"  -> Wizet sheet: {sheet.size}, {len(wz_buf.getvalue())/1024:.1f} KB WebP")
+
+    nx_node = wz_node("UI/Logo.img/Nexon/0")
+    if not nx_node or not isinstance(nx_node.get("value"), str):
+        raise RuntimeError("Missing UI/Logo.img/Nexon/0")
+    nx_img = decode_b64_img(nx_node["value"])
+    if not nx_img:
+        raise RuntimeError("Failed to decode Nexon logo")
+    nx_bg = Image.new("RGBA", nx_img.size, (255, 255, 255, 255))
+    nx_bg.alpha_composite(nx_img)
+    nx_crop = nx_bg.convert("RGB").crop((236, 164, 564, 424))  # 328x260 from 800x600
+    nx_buf = io.BytesIO()
+    nx_crop.save(nx_buf, format="WEBP", lossless=True, method=6)
+    nx_b64 = base64.b64encode(nx_buf.getvalue()).decode("ascii")
+    nexon_logo = {
+        "src": f"data:image/webp;base64,{nx_b64}",
+        "w": nx_crop.width,
+        "h": nx_crop.height,
+    }
+    print(f"  -> Nexon logo: {nx_crop.size}, {len(nx_buf.getvalue())/1024:.1f} KB lossless WebP")
+    return wizet_logo, nexon_logo
+
+
+def fetch_title_audio() -> tuple[str, str, dict]:
+    print("[12/12] Fetching original 2007 WzLogo, NxLogo & Title BGM...")
+    wz_raw = extract_wz_mp3("Sound/BgmUI.img/WzLogo")
+    wz_bytes = transcode_mp3(
+        wz_raw,
+        ["-t", "5.4", "-vn", "-ac", "2", "-ar", "44100", "-b:a", "64k", "-af", "afade=t=out:st=4.95:d=0.45"],
+    )
+    print(f"  -> sfx.wzLogo: {len(wz_bytes)/1024:.1f} KB mp3")
+
+    nx_bytes = extract_wz_mp3("Sound/BgmUI.img/NxLogo")
+    print(f"  -> sfx.nxLogo: {len(nx_bytes)/1024:.1f} KB mp3 (raw)")
+
+    title_raw = extract_wz_mp3("Sound/BgmUI.img/Title")
+    title_bytes = transcode_mp3(
+        title_raw,
+        ["-t", "79.2", "-vn", "-ac", "2", "-ar", "22050", "-b:a", "48k", "-af", "afade=t=in:st=0:d=0.05,afade=t=out:st=78.0:d=1.2"],
+    )
+    print(f"  -> bgm.title: {len(title_bytes)/1024:.1f} KB mp3")
+    title_entry = {
+        "title": "Title (메이플스토리 오리지널 타이틀)",
+        "b64": base64.b64encode(title_bytes).decode("ascii"),
+    }
+    return (
+        base64.b64encode(wz_bytes).decode("ascii"),
+        base64.b64encode(nx_bytes).decode("ascii"),
+        title_entry,
+    )
+
+
+def patch_title_bundle():
+    t0 = time.time()
+    index_path = BASE_DIR / "index.html"
+    if not index_path.exists():
+        raise SystemExit("index.html not found; cannot patch existing bundle.")
+    text = index_path.read_text(encoding="utf-8")
+    marker = "<script>window.__MAPLE_ASSETS__="
+    raw_json = text.split(marker, 1)[1].split(";</script>", 1)[0]
+    bundle = json.loads(raw_json)
+
+    wizet_logo, nexon_logo = fetch_logo_assets()
+    wz_b64, nx_b64, title_entry = fetch_title_audio()
+
+    bundle.setdefault("ui", {})["wizetLogo"] = wizet_logo
+    bundle["ui"]["nexonLogo"] = nexon_logo
+    bundle.setdefault("sfx", {})["wzLogo"] = wz_b64
+    bundle["sfx"]["nxLogo"] = nx_b64
+    # Keep existing keys (notably "henesys_hg") first in bgm dict order.
+    bgm = bundle.setdefault("bgm", {})
+    bgm["title"] = title_entry
+
+    payload = json.dumps(bundle, separators=(",", ":"))
+    OUT_PATH.write_text(payload, encoding="utf-8")
+    size_mb = len(payload.encode("utf-8")) / (1024 * 1024)
+    print(f"\nPATCHED in {time.time() - t0:.1f}s -> {OUT_PATH} ({size_mb:.2f} MB)")
+
+
 def main():
+    if "--patch-title" in sys.argv[1:]:
+        patch_title_bundle()
+        return
     t0 = time.time()
     bundle = {
         "damage": fetch_damage_skin(),
@@ -916,6 +1066,13 @@ def main():
     bundle["bgm"] = fetch_bgm()
     bundle["sfx"] = fetch_sfx()
     bundle["ui"] = fetch_ui_assets()
+    wizet_logo, nexon_logo = fetch_logo_assets()
+    wz_b64, nx_b64, title_entry = fetch_title_audio()
+    bundle["ui"]["wizetLogo"] = wizet_logo
+    bundle["ui"]["nexonLogo"] = nexon_logo
+    bundle["sfx"]["wzLogo"] = wz_b64
+    bundle["sfx"]["nxLogo"] = nx_b64
+    bundle["bgm"]["title"] = title_entry
 
     payload = json.dumps(bundle, separators=(",", ":"))
     OUT_PATH.write_text(payload, encoding="utf-8")

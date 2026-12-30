@@ -1,8 +1,15 @@
-# MapleClassicIdle v0.7.5
+# MapleClassicIdle v0.7.6
 
 초보자부터 나이트로드까지 키우며 보스에게서 표창을 모으는 브라우저 방치형 게임입니다. PC와 모바일에서 같은 화면을 사용하며, 작은 화면에서는 캐릭터 정보와 육성 메뉴를 간결하게 표시합니다.
 
 [GitHub Pages에서 플레이](https://kwr8378522.github.io/maple-classic-idle/) · [단일 실행 파일](index.html)
+
+## v0.7.6 오리지널 위젯·넥슨 로고 및 타이틀 BGM 적용
+
+- 기존 에셋과 같은 출처(`maplestory.io` GMS v62)에서 누락되어 있던 오리지널 5종(`UI/Logo.img/Wizet` 62프레임 애니메이션, `UI/Logo.img/Nexon` 2007년 로고, `Sound/BgmUI.img/WzLogo`, `Sound/BgmUI.img/NxLogo`, `Sound/BgmUI.img/Title` 원곡 BGM)만 기존 번들에 추가했습니다. 기존 에셋은 재다운로드하지 않고 단일 오프라인 파일(`index.html`) 구성을 유지합니다.
+- 위젯 인트로는 원본 62프레임 스프라이트 시트(`416×278`, 8×8)를 캔버스에 중앙 정렬해 재생하며, 동작 줄이기 설정 시 정적 대표 프레임을 표시합니다. 넥슨 인트로는 무손실 원본 로고 이미지를 페이드 연출로 중앙 표시합니다.
+- Web Audio 합성 기타·종소리를 실제 `WzLogo`·`NxLogo` 음원으로 교체하고, 타이틀 화면 음악을 헤네시스 임시 BGM에서 오리지널 로그인 `Title` BGM(도입부 및 메인 테마 79.2초 루프)으로 교체했습니다.
+- 기존 세이브, 데미지/게임 룰, 장비 및 인벤토리 기능과 호환성은 그대로 유지합니다.
 
 ## v0.7.5 시작 화면 및 라이트 모드 수정
 

@@ -88,32 +88,54 @@ def title_screen(browser):
     page = launch(browser, None, title=True, stepped=True)
     assert page.is_visible("#playIntro")
     page.evaluate("""() => {
-        window.introNotes = [];window.titleLoops=[];
-        for (const [source,kind] of [[AudioBufferSourceNode,"string"],[OscillatorNode,"bell"]]) {
-          const original = source.prototype.start;
-          source.prototype.start = function(t,...args) {
-            if(this.loop===true)titleLoops.push([this.buffer.duration,this.context.state]);else introNotes.push([kind,t,this.context.state]);
-            return original.call(this,t,...args);
-          };
-        }
+        window.introCues = []; window.titleLoops = [];
+        const original = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function(...args) {
+          if (this.loop === true) titleLoops.push([this.buffer.duration, this.context.state]);
+          else if (this.buffer && Math.abs(this.buffer.duration - .061) >= .0001)
+            introCues.push([this.buffer.duration, this.context.state, document.getElementById("titleScreen")?.dataset.scene]);
+          return original.apply(this, args);
+        };
     }""")
     page.click("#playIntro")
-    for scene in ("wz", "nexon", "book"):
-        page.wait_for_selector(f"#titleScreen[data-scene={scene}]")
-    page.wait_for_selector('#titleBgm[data-status="playing"]')
-    assert page.evaluate("titleLoops.length===1 && titleLoops[0][0]>1 && titleLoops[0][1]==='running'")
-    notes = page.evaluate("introNotes")
-    assert [n[0] for n in notes] == ["string"] * 8 + ["bell"] * 9
-    assert .6 < notes[2][1] - notes[0][1] < .63
-    assert notes[8][2] == "running" and notes[8][1] > notes[7][1]
+    page.wait_for_selector("#titleScreen[data-scene=wz]", timeout=8000)
+    page.wait_for_function("""() => {
+      const c = document.getElementById("wzCanvas");
+      if (!c || c.width === 0 || c.height === 0) return false;
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 16) {
+        if (d[i] < 250 || d[i + 1] < 250 || d[i + 2] < 250) return true;
+      }
+      return false;
+    }""", timeout=8000)
+    assert page.is_visible("#wzCanvas")
+    page.wait_for_selector("#titleScreen[data-scene=nexon]", timeout=8000)
+    assert page.is_visible("#nexonLogoImg")
+    assert page.evaluate("""() => {
+      const img = document.getElementById("nexonLogoImg");
+      const r = img.getBoundingClientRect();
+      return img.complete && img.naturalWidth === 328 && img.naturalHeight === 260 &&
+        r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+        Math.abs((r.left + r.right) / 2 - innerWidth / 2) <= 2 &&
+        Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) <= 2;
+    }""")
+    page.wait_for_selector("#titleScreen[data-scene=book]", timeout=8000)
+    page.wait_for_selector('#titleBgm[data-status="playing"]', timeout=8000)
+    assert page.evaluate("titleLoops.length===1 && titleLoops[0][0]>60 && titleLoops[0][1]==='running'")
+    cues = page.evaluate("introCues")
+    assert len(cues) == 2, cues
+    assert 5.2 < cues[0][0] < 5.7 and cues[0][1] == "running" and cues[0][2] == "wz", cues
+    assert 1.7 < cues[1][0] < 2.2 and cues[1][1] == "running" and cues[1][2] == "nexon", cues
+    assert page.inner_text("#titleMusicStatus") == "메이플스토리 오리지널 타이틀 BGM"
     assert page.inner_text("#startGame") == "게임 시작"
     assert page.inner_text("#mapPreview") == "헤네시스 사냥터 I"
     page.click("#titleBgm");assert page.inner_text("#titleBgm")=="타이틀 음악 끔"
     page.click("#introSound")
     page.click("#replayIntro")
-    assert page.is_visible(".orangePointer")
+    page.wait_for_selector("#titleScreen[data-scene=wz]", timeout=8000)
+    assert page.is_visible("#wzCanvas")
     page.keyboard.press("Escape")
-    assert page.is_visible("#startGame") and page.evaluate("introNotes.length") == len(notes)
+    assert page.is_visible("#startGame") and page.evaluate("introCues.length") == len(cues)
     assert page.evaluate("appShell.inert && !document.querySelector('#tabBody .item-card')")
     assert read(page) is None
     colors = []
@@ -183,11 +205,21 @@ def title_touch(browser):
           AudioBufferSourceNode.prototype.stop=function(...a){if(this.loop)musicEvents.push(['stop']);return stop.apply(this,a)};
         }""")
         page.tap("#playIntro")
-        page.wait_for_selector("#titleScreen[data-scene=wz]")
+        page.wait_for_selector("#titleScreen[data-scene=wz]", timeout=8000)
         page.touchscreen.tap(10,10)
         assert page.locator("#titleScreen").get_attribute("data-scene")=="wz"
-        page.wait_for_selector("#titleScreen[data-scene=nexon]")
-        page.wait_for_selector("#titleBgm[data-status=playing]")
+        assert page.evaluate("""() => {
+          const r = document.getElementById("wzCanvas").getBoundingClientRect();
+          return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 &&
+            document.documentElement.scrollWidth <= innerWidth + 1;
+        }"""), width
+        page.wait_for_selector("#titleScreen[data-scene=nexon]", timeout=8000)
+        assert page.evaluate("""() => {
+          const r = document.getElementById("nexonLogoImg").getBoundingClientRect();
+          return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 &&
+            document.documentElement.scrollWidth <= innerWidth + 1;
+        }"""), width
+        page.wait_for_selector("#titleBgm[data-status=playing]", timeout=8000)
         assert page.evaluate("musicEvents") == [["start","running"]]
         page.wait_for_timeout(500)
         assert page.evaluate("""() => {
@@ -199,7 +231,7 @@ def title_touch(browser):
         page.tap("#titleBgm")
         assert page.locator("#titleBgm").get_attribute("data-status")=="off"
         page.tap("#titleBgm")
-        page.wait_for_selector("#titleBgm[data-status=playing]")
+        page.wait_for_selector("#titleBgm[data-status=playing]", timeout=8000)
         assert page.evaluate("musicEvents") == [["start","running"],["stop"],["start","running"]]
         page.fill("#nicknameInput","테스트캐릭터")
         page.tap("#startGame")
