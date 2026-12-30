@@ -62,5 +62,16 @@ window.MAPLE_RULES = (() => {
     const rate = rebirths >= 1 ? .75 : .70;
     return { time, mobs, bosses, rate, gearRate: .50 };
   }
-  return { star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
+  // Only consider survivors from this cast. Never follow a replacement spawn or
+  // stack multiple damage lanes from a chain/area attack onto a single target.
+  function followupTarget(target, candidates, reserved) {
+    if (!target.dying) return target;
+    let nearest = null;
+    for (const candidate of candidates) {
+      if (candidate.dying || candidate.hp <= 0 || reserved.includes(candidate)) continue;
+      if (!nearest || Math.abs(candidate.x - target.x) < Math.abs(nearest.x - target.x)) nearest = candidate;
+    }
+    return nearest;
+  }
+  return { followupTarget, star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
 })();

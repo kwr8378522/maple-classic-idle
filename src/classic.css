@@ -182,11 +182,9 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .modal-body .item-card.locked{opacity:.76}
 .stage-item-card:not(.locked){cursor:pointer}
 .modal-actions button{min-height:34px}
-.save-textarea,.modal-req,.rb-summary,.rb-col-red,.rb-col-green,.npc-dialog,#awayText{border-radius:5px;padding:10px;background:#1d2e42;border:1px solid #5b748d;font-size:12px;line-height:1.6}
+.save-textarea,.rb-summary,.rb-col-red,.rb-col-green,#awayText{border-radius:5px;padding:10px;background:#1d2e42;border:1px solid #5b748d;font-size:12px;line-height:1.6}
 .save-textarea{resize:vertical;color:#e0ebfb;user-select:text}
 .save-textarea::placeholder{color:#bbccdc}
-.npc-dialog{display:flex;align-items:center;gap:10px}
-.npc-dialog-img img{width:65px;max-height:95px;object-fit:contain}
 .rb-summary{text-align:center}.rb-gain{font-size:24px;color:#fadb74;font-weight:900}
 .rb-col-red{background:#502f39}.rb-col-green{background:#194b49}
 #awayText{white-space:pre-line;line-height:2}
@@ -283,3 +281,189 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 }
 @media(max-width:355px){.stage-sub span:last-child{display:none}.weak-tag{font-size:9px}.title-bar b,.title-bar:before{display:none}#nextGoal{margin-left:0;margin-right:auto}.top-right{flex-wrap:wrap}.pill{padding:0 3px}.ms-topbar button{padding:0 4px}.stage-name{font-size:11px}.gauge-label{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#petDot i{animation:none}}
+
+/* Autumn window trim, enamel controls and a paper quest journal. */
+:root {
+  --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='%23f55920' stroke='%23713a21' stroke-linejoin='round' d='M11 1l3 6 3-3-1 6 5-1-2 4 2 1-8 3-1 4h-2l1-4-8-1 2-2-4-5 6 1-1-6 3 3z'/%3E%3Cpath fill='%23ffae32' d='M11 3v12L7 6l3 3zm1 12 3-5 3-4-2 6 3-1zM4 10l7 6-4-1z'/%3E%3Cpath stroke='%23ffe389' d='M11 5v11l-4-5m4 5 5-5'/%3E%3C/svg%3E");
+  --blue: linear-gradient(#75d8ee,#3baddb 42%,#1675b2 46%,#328dc3 85%,#236693);
+  --orange: linear-gradient(#fff4a1,#ffcc4c 40%,#ff9b16 46%,#ffbd36 85%,#e77a0c);
+  --copper: linear-gradient(#f7cf90,#ce884e 47%,#b16939 53%,#db9452);
+}
+.diary h2:before,.title-bar:before,.win-title:before,.career-banner:before{
+  content:"";display:inline-block;flex:none;width:21px;height:21px;background:var(--leaf) center/contain no-repeat;
+  filter:drop-shadow(0 1px #fff9);transform:rotate(-12deg);border:0;box-shadow:none;vertical-align:middle
+}
+.win-title:before{margin-right:5px}
+.win-title em{font:italic 900 14px Tahoma,sans-serif;letter-spacing:.6px;color:#ffef96;margin-right:4px}
+.title-bar,.diary h2,.win-head{border-top:1px solid #d5fcff;box-shadow:inset 0 0 0 1px #cbf6ff60,0 1px white;text-shadow:1px 1px #124a75,0 -1px #28769e}
+.ms-topbar{background:linear-gradient(#929fad,#677583 47%,#435364 49%,#607488);box-shadow:inset 0 1px #eef7ff,inset 0 -1px #92a8b7}
+.stage-select-btn{background:linear-gradient(#213344,#36495a);box-shadow:inset 1px 2px #152c39,0 1px #ddeaff}
+.stage-name:before{content:"";display:inline-block;width:7px;height:7px;background:#8fff75;box-shadow:inset 1px 1px #e3ffaf,0 0 0 1px #285923;margin:0 5px 1px 0;border-radius:1px}
+.ms2007-lv-plate{background:linear-gradient(#613117,#853d15 48%,#5b2714 50%,#88451b);border-color:#582a10;box-shadow:inset 0 0 0 1px #d28530,0 1px #fff}
+.ms-statusbar{background:linear-gradient(#fff,#e7edf0 10%,#a2b1bb 47%,#95a4af 50%,#d2dfe8 95%,#eef8ff)}
+.bottom-pane{background:linear-gradient(135deg,#6a8b99,#35485c)}
+.inventory,.diary{background:linear-gradient(#cddfea,#9cbbd0);box-shadow:inset 0 0 0 2px #e0f1fd,0 2px 2px #18263761}
+.tab-body{background-color:#f3f7f6;background-image:repeating-linear-gradient(135deg,#99b2b61a 0 1px,transparent 1px 5px);border-color:#627e96}
+.tab-btn{background:linear-gradient(#fff,#e3eef3 43%,#cedde8 46%,#bacfdd);box-shadow:inset 1px 1px #fff,0 1px #67879d}
+.tab-btn.active{border-color:#955018;box-shadow:inset 0 0 0 1px #fff6bc,0 1px #855021;color:#6f2904}
+.tab-btn.active img{filter:drop-shadow(0 1px 1px #fff5b3)}
+.tab-body .item-card{box-shadow:inset 0 0 0 1px white,0 1px 0 #91a3ac8f}
+.stat-strip,.career-banner{
+  display:flex;align-items:center;gap:5px;background:linear-gradient(#e7f6ff,#c2e2f5);border:1px solid #88abbd;
+  box-shadow:inset 0 0 0 1px #fffb;border-radius:5px;color:#285675;padding:4px 7px;font-size:12px
+}
+.stat-strip strong{color:#152c4f}
+.stat-strip .qty-group{margin-left:auto}
+.stat-strip .qty-btn{min-height:27px;font:bold 12px Tahoma,sans-serif}
+.tab-body[data-tab=stats] .item-card{border-color:#aeaea1;background:linear-gradient(#fff,#fffefa 47%,#fff6de);padding:6px 8px}
+.tab-body[data-tab=stats] .icon-box{background:linear-gradient(140deg,#d5eef6,#94aabe 56%,#cde8f5);box-shadow:inset 0 0 0 2px #e7f6fa,0 1px #fff}
+.tab-body[data-tab=stats] .lv-accent{font:bold 11px Tahoma;color:#bb4d10}
+.item-card .level-button{
+  padding:0;min-width:97px;min-height:42px;border-radius:6px;overflow:hidden;flex:none;
+  border:1px solid #92430a;box-shadow:0 2px #9b4e16,0 3px #ffe59f;background:#ffc541;
+}
+.level-button b,.level-button small{display:flex;justify-content:center;align-items:center;gap:4px}
+.level-button b{
+  color:#682500;background:var(--orange);text-shadow:0 1px #fffcb8;border-radius:5px 5px 0 0;
+  padding:2px 6px;height:22px;font:bold 12px/1 Tahoma,"돋움",sans-serif;box-shadow:inset 0 1px #fffff2,inset 1px 0 #fff9,inset -1px 0 #fff9
+}
+.level-button b:only-child{height:40px}
+.level-button i{width:11px;height:12px;background:linear-gradient(90deg,#fff 50%,#fdffad 50%);clip-path:polygon(50% 0,100% 52%,73% 52%,73% 100%,27% 100%,27% 52%,0 52%)}
+.level-button small{background:#673417;box-shadow:inset 0 1px #4e2509;color:#ffed88;font:bold 11px/1 Tahoma,sans-serif;height:17px;margin:0 2px 2px;border-radius:3px}
+.level-button small:before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(120deg,#fff8a4 20%,#faba12 35% 58%,#ffe365 61%);border:1px solid #9c5816;box-shadow:inset 0 0 0 1px #fff17b}
+.item-card .level-button:disabled{filter:none;background:#c2cad1;border-color:#77818a;box-shadow:0 2px #8e989d}
+.level-button:disabled b{background:var(--metal);text-shadow:0 1px white;color:#55616e}
+.level-button:disabled small{background:#485464;box-shadow:inset 0 1px #303946;color:#fff4d4}
+.skill-ups{display:flex;align-items:center;gap:5px;flex:none}
+.skill-ups button{min-width:34px;border-radius:6px;box-shadow:inset 0 0 0 1px #fffd,0 2px #6d7884;font:bold 13px Tahoma}
+.skill-ups button:enabled{border-color:#985113;box-shadow:inset 0 0 0 1px #fff8aa,0 2px #9e4c0d}
+.skill-ups .btn-blue:enabled{border-color:#225280;box-shadow:inset 0 0 0 1px #e6ffff,0 2px #184c77}
+@media(prefers-reduced-motion:no-preference){
+ .item-card.raised{animation:upshine .52s ease-out}
+ .item-card.raised .lv-accent{animation:nudge .5s ease-out}
+ .journal{animation:appear .15s ease-out}
+ .payday .scroll-icon:after,.job-banner:before{animation:nudge .9s infinite alternate ease-out}
+}
+@keyframes upshine{0%,25%{background:#ffe080;box-shadow:inset 0 0 0 2px #fff9c6,0 0 6px #fd9632}}
+@keyframes nudge{50%{transform:translateY(-3px) scale(1.08)}}
+@keyframes appear{from{opacity:.4;transform:translateY(6px) scale(.98)}}
+
+/* The quest shortcut stays clear of the attack area and the boss timer. */
+#questButton{position:absolute;bottom:5px;right:6px;display:flex;align-items:center;gap:6px;max-width:69%;min-height:32px;padding:3px 7px;background:linear-gradient(#fff3bb,#f6c365);border:1px solid #6d4117;color:#643711;font-size:12px;box-shadow:0 2px #583416, inset 0 0 0 1px #fff6d6}
+#questHint{font-size:11px;color:#fff9cf;background:#644124;padding:3px 5px;border-radius:3px;overflow:hidden;text-overflow:ellipsis}
+#questButton.payday{background:var(--orange);border-color:#93461d}
+#questButton.payday #questHint{background:#b22e19;color:white}
+.scroll-icon{display:block;position:relative;flex:none;width:14px;height:17px;transform:rotate(8deg);background:linear-gradient(#ffd16c,#fffddb,#ffdc7a);border:1px solid #a05620;box-shadow:0 1px #fff}
+.scroll-icon:before{content:"";position:absolute;inset:-2px -3px;border-block:3px solid #ab5a24;border-radius:2px}
+.scroll-icon:after{content:"!";position:absolute;inset:-2px 0 0;font:bold 15px Tahoma;color:#d73616}
+.job-banner:before{content:"!";display:inline-block;border:1px solid #862213;background:#e93b12;border-radius:50%;width:15px;height:15px;line-height:14px;font-weight:900;color:#fff9ae;text-shadow:1px 1px #a0250d;margin-right:4px}
+.career-banner{font-size:13px;background:linear-gradient(#f9f4cf,#ffdb9e);color:#703b19;border-color:#c6915a}
+.career-banner span{margin-left:auto;font-weight:bold;font-size:12px}
+.career-name{font-weight:800;font-size:14px;color:#373b49}
+.career-name b,.chapter-heading>span,.prize>span{background:linear-gradient(#498acc,#215d9a);border-radius:4px;color:white;font:bold 11px Tahoma,sans-serif;padding:3px 6px}
+.career-name small{font:11px Tahoma;color:#9d4713}
+.career-skill{display:flex;gap:4px;align-items:center;margin-top:4px;color:#2b6396;font-size:11px}
+.career-skill img{width:19px;height:19px}
+.career .npc-box{width:60px;height:70px;background:linear-gradient(#90cff6,#f5fffe 81%,#b0d762 82%,#6f9d4e)}
+.career .npc-box img{max-width:55px;max-height:65px}
+.career.finished button{background:#def0d6;color:#276735;border-color:#86b694;filter:none}
+.career.ready{background:linear-gradient(#fffde4,#ffe29b);border-color:#cf862f}
+
+
+/* Shared NPC dialogue and journal pages. */
+.journal{
+  width:min(480px,calc(100vw - 18px));border-color:#60432b;background:var(--copper);
+  box-shadow:0 5px 18px #12202c66,0 0 0 1px #ffefc2,inset 0 0 0 2px #ffe9ad;
+  color:#503518;border-radius:10px
+}
+.journal .win-head{border-bottom:1px solid #254765;flex:none}
+.journal-index{display:flex;align-items:end;padding:6px 9px 0;gap:3px}
+.journal-index button{flex:1;padding:7px 4px;border-radius:6px 6px 0 0;background:linear-gradient(#f9d6a5,#e4b67c);font-size:12px;border-color:#955629;color:#764218}
+.journal-index button[aria-pressed=true]{background:#fff7d9;color:#993c0d;border-bottom-color:#fff7d9;box-shadow:inset 0 2px #fff}
+.journal .parchment{
+  margin:6px;gap:12px;padding:14px;border:1px solid #86562d;border-radius:6px;
+  background:radial-gradient(ellipse at center,#fffdf4,#fff8df 72%,#ffedbc);
+  box-shadow:inset 0 0 0 2px #fff9ed,inset 0 0 0 3px #e8c681;font-size:13px;line-height:1.55;
+  scrollbar-width:thin;scrollbar-color:#aa7547 #ffefbd;overscroll-behavior:contain
+}
+.journal #questBody{margin-top:0;min-height:min(235px,48vh)}
+.parchment h3{margin:0;font-size:16px;color:#603a1d;letter-spacing:-.4px}
+.parchment p{margin:0;font-size:13px}
+.parchment small{font-size:11px;color:#795736}
+.chapter-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-bottom:1px dashed #bf9a65;padding-bottom:7px}
+.chapter-heading small,.seal{margin-left:auto}
+.seal{color:#32668c;font-size:12px}
+.seal.done{border:2px solid #d55927;color:#bf3612;padding:0 6px;border-radius:5px;transform:rotate(-6deg)}
+.conversation{display:flex;align-items:center;gap:15px}
+.mentor{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:78px;flex:none;position:relative}
+.mentor:before{content:"";position:absolute;bottom:17px;background:radial-gradient(ellipse,#85623577 20%,transparent 70%);width:100%;height:16px}
+.mentor img{position:relative;max-width:86px;height:91px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 -1px #fff)}
+.mentor figcaption{min-width:70px;text-align:center;background:#62503c;color:#fff28f;padding:1px 6px;border:1px solid #4b3927;box-shadow:inset 0 0 0 1px #9b8166,0 1px #fff;border-radius:4px;font-size:12px;font-weight:bold}
+.speech{
+  position:relative;background:#fff;border:1px solid #928579;box-shadow:0 2px #d9c8a6;flex:1;
+  border-radius:10px;padding:12px 13px;color:#2d333e;white-space:pre-line;line-height:1.7;overflow-wrap:anywhere
+}
+.speech:before{content:"";position:absolute;top:42%;left:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fff;border:solid #928579;border-width:0 0 1px 1px}
+#jobModalReqBox{background:#f4e5be;color:#553d22;padding:7px 9px;border-radius:4px;font-size:12px}
+#jobModalReqBox b{color:#864013;margin-right:4px}
+.success #jobModalReqBox{background:#e1f1cf;color:#216433}
+.success #jobModalReqBox b{color:#177947}
+.gift{display:flex;flex-direction:column;gap:7px}
+.gift header{display:flex;justify-content:space-between;font-weight:bold;color:#1c5f96;font-size:12px}
+.gift header strong{color:#71411b}
+.gift>div,.gift span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gift span{background:#fffdfa;border:1px solid #d2b893;padding:4px 7px 4px 4px;border-radius:5px;color:#654327;font-size:12px}
+.gift img{width:24px;height:24px;object-fit:contain}
+.job-actions{display:flex;justify-content:end;gap:6px;padding:0 8px 8px}
+.job-actions button{min-height:34px;min-width:92px}
+.job-actions .btn-amber:after{content:" ▶";font-size:10px}
+.objective>div,.prize,.history-row,.contract{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.objective b{color:#20628d;flex:none}
+.objective progress{
+  display:block;width:100%;height:12px;border-radius:4px;appearance:none;border:1px solid #685a48;
+  background:#675a4a;margin-top:5px;overflow:hidden
+}
+.objective progress::-webkit-progress-bar{background:#675a4a}
+.objective progress::-webkit-progress-value{background:linear-gradient(#ecfc98,#b5de35 44%,#75aa18 50%,#afdb43);border:1px solid #fff8}
+.objective progress::-moz-progress-bar{background:#88c73e}
+.prize,.contract{background:#fffefa;border:1px solid #d7b78c;border-radius:6px;padding:8px;box-shadow:0 1px #dfc793}
+.prize strong,.contract>div{flex:1;min-width:0;font-size:12px}
+.prize>span{background:#a9521d;flex:none}
+.prize button,.contract button{min-height:34px;font-size:12px;padding:5px 9px}
+.contract img{width:34px;height:34px;object-fit:contain}
+.contract strong{font-size:14px}
+.contract b{font:bold 11px Tahoma;color:#15717b}
+.history-row{padding-bottom:6px;border-bottom:1px dashed #bea375;color:#8b531e;font-size:12px}
+.history-row b{color:#306245}
+@media(max-width:480px){
+  .journal .parchment{padding:11px;gap:10px}
+  .conversation{gap:11px}
+  .speech{padding:9px;font-size:12px;line-height:1.6}
+  .mentor{min-width:65px}
+  .mentor img{max-width:68px;height:79px}
+  .mentor figcaption{min-width:60px}
+  .item-card .level-button{min-width:86px}
+  .stat-strip{font-size:11px;padding:4px}
+  .stat-strip .qty-btn{font-size:11px}
+  .skill-ups{gap:3px}
+  .skill-ups button{padding:3px 5px;min-width:29px}
+  #questButton{font-size:11px;gap:5px;max-width:66%;min-height:28px}
+  #questHint{font-size:10px}
+  .chapter-heading h3{font-size:15px}
+  .career .npc-box{width:50px}
+  .career-name{font-size:13px}
+}
+@media(max-width:355px){
+  .title-bar:before{display:none}
+  .stat-strip{gap:3px;font-size:10px}
+  .stat-strip .qty-btn{padding-inline:4px}
+  .tab-body[data-tab=stats] .item-card{padding:5px}
+  .prize,.contract{gap:5px;padding:5px}
+  .contract img{width:28px;height:28px}
+  .journal-index button{font-size:11px}
+  #questButton{padding-inline:4px;max-width:63%}
+  #boostTag{font-size:10px;padding-inline:4px;left:4px}
+}
+.diary-link{display:block;width:100%;text-align:left;border:1px solid #c69d60;background:linear-gradient(#fffefa,#ffe5b4);box-shadow:inset 0 0 0 1px #fffbf1;color:#73401d;padding:6px 5px;font-size:11px;margin-top:4px;white-space:normal}
+.diary-link:before{content:"!";display:inline-block;min-width:14px;text-align:center;background:#db6b21;color:#fff;border-radius:50%;margin-right:4px}
+#diaryJob:before{content:"↻";background:#347d9d}

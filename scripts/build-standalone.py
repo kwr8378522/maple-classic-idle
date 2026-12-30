@@ -29,7 +29,7 @@ def render():
         return "<script>" + s.replace("</", "<\\/") + "</script>"
     blocks = {"STYLE": "<style>\n" + (SOURCE / "classic.css").read_text(encoding="utf-8") + "</style>",
               "ASSETS": code("window.__MAPLE_ASSETS__=" + assets() + ";")}
-    for name in ("game-data", "game-rules", "game-engine"):
+    for name in ("game-data", "game-rules", "quests", "game-engine"):
         blocks[name.upper().replace("-", "_")] = code("\n" + (SOURCE / (name + ".js")).read_text(encoding="utf-8") + "\n")
     for key, content in blocks.items():
         marker = f"<!-- {key}_PLACEHOLDER -->"

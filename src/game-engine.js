@@ -1,9 +1,10 @@
-/* MapleClassicIdle (v0.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
   const DATA = window.MAPLE_DATA;
   const R = window.MAPLE_RULES;
+  const Q = window.MAPLE_QUESTS;
   const RAW_ASSETS = window.__MAPLE_ASSETS__ || {};
   const SAVE_KEY = "maple_classic_idle_nl_v1";
 
@@ -134,7 +135,33 @@
   }
 
   function getMapImg(mapId) { return getMapEntry(mapId)?.img || null; }
-  function getNpcSrc(id) { return RAW_ASSETS.npcs?.[id] || ""; }
+  // The bundled first mentor uses an opaque red color key around the sprite.
+  // Convert once for display, leaving the original asset pack untouched.
+  const portraits = {};
+  function getNpcSrc(id) { return portraits[id] || RAW_ASSETS.npcs?.[id] || ""; }
+  function prepareMentor() {
+    const id = "1052001", raw = getNpcSrc(id);
+    if (!raw) return;
+    const img = new Image();
+    img.onload = () => {
+      const surface = document.createElement("canvas");
+      surface.width = img.naturalWidth;
+      surface.height = img.naturalHeight;
+      const g = surface.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const pixels = g.getImageData(0, 0, surface.width, surface.height);
+      const rgba = pixels.data;
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (rgba[i] === 255 && rgba[i + 1] === 0 && rgba[i + 2] === 0) rgba[i + 3] = 0;
+      }
+      g.putImageData(pixels, 0, 0);
+      portraits[id] = surface.toDataURL();
+      document.querySelectorAll(".mentor img, .npc-box img").forEach(el => {
+        if (el.src === raw) el.src = portraits[id];
+      });
+    };
+    img.src = raw;
+  }
   function getItemSrc(id) { return RAW_ASSETS.items?.[id] || ""; }
   const _itemImgs = {};
   function getItemImg(id) {
@@ -550,7 +577,7 @@
   let pausedAt = null, eventLog = [], lastPortrait = "", lastGoal = "", pendingReport = "";
   function extraState() {
     return {
-      savedAt: Date.now(), runStart: 1, autoRepeat: false, lockMap: false, autoSell: true,
+      quests: Q.journal(), savedAt: Date.now(), runStart: 1, autoRepeat: false, lockMap: false, autoSell: true,
       preset: "hunt", disabled: { hunt: [], boss: [], farm: [] }, pinStar: false,
       clears: {}, autoClears: {}, quality: {}, surplus: 0, surplusMeso: 0, lootCount: 0,
       cards: {}, medals: [], bestFloor: 0, petExp: 0, pet: true, lastLoot: "",
@@ -590,6 +617,8 @@
     state.runStart = Math.max(1, Math.floor(+state.runStart || 1));
     state.autoRepeat = !!state.autoRepeat && state.autoBoss;
     if (!["skills","stars","equip","job","rebirth","stats","book"].includes(state.activeTab)) state.activeTab = "stats";
+    state.quests = Q.journal(state.quests);
+    Q.observe(state);
     if (!state.pinStar) wearStrongest();
   }
   function wearStrongest() {
@@ -662,6 +691,9 @@
   }
   function cardBonus() { return state.rebirthCount >= 5 ? Object.keys(state.cards).length * .005 : 0; }
   function clearKey() { return (state.chaosMode ? "c" : "n") + state.stageIndex; }
+  function allowAutoBoss() {
+    return $("bossModal").classList.contains("hidden") && $("jobModal").classList.contains("hidden");
+  }
   function canRepeat() { return state.autoBoss && state.autoRepeat && state.clears[clearKey()]; }
 
   // Estimate at the current map, ignoring tap buffs, casting cooldown skills and advancement.
@@ -687,6 +719,8 @@
     const exp = Math.floor((normal + bosses * 10) * map.baseExp * st.expMult * rate);
     state.meso += Math.floor((normal + bosses * 12) * map.baseMeso * st.mesoMult * rate);
     state.totalKills += normal + bosses;
+    Q.credit(state.quests, "hunt", normal);
+    Q.credit(state.quests, "boss", bosses);
     state.bossKills += bosses;
     state.runBossKills += bosses;
     if (petLevel() && state.pet) state.petExp += normal + bosses;
@@ -742,12 +776,19 @@
     if (activeBoss) activeBoss.assisted = true;
   }
   function failFight(message) {
+    const trial = activeBoss?.trialJobTier;
     if (activeBoss && !activeBoss.isTrial) {
       state.autoRepeat = false; repeatDelay = 0; delete state.autoClears[clearKey()];
     }
     slow = seal = 0; activeBoss = null;
     state.stageKills = 0; player.hp = player.maxHp; player.mp = player.maxMp;
     populateField(); showToast(message); saveGame(true);
+    if (trial && !document.querySelector(".modal-backdrop:not(.hidden)")) {
+      openJobModal(trial);
+      $("jobModalTitle").textContent = "전직 시험 재도전";
+      $("jobModalDesc").textContent = message + " 스탯과 스킬을 정비한 뒤 다시 도전해 보세요.";
+      $("btnJobAction").textContent = "다시 도전";
+    }
   }
   function phaseGuard(mob) {
     const b = activeBoss;
@@ -1066,20 +1107,29 @@
     showToast(`⚠️ 보스 출현: Lv.${boss.lv} ${boss.name}!`);
   }
 
+  // The portrait dialogue and the encounter share the same trial values.
+  function trialInfo(job) {
+    const map = DATA.STAGES[{ 2: 2, 3: 5, 4: 7 }[job.tier]];
+    return {
+      hp: Math.floor(map.baseHp * 11 * job.trialHpMult),
+      trialLv: map.boss.lv,
+      // The shadow double slows attacks instead of splitting into a field monster.
+      pattern: job.tier === 3 ? 3 : map.id, seconds: 45
+    };
+  }
+
   function spawnTrialBoss(job) {
     mobs = [];
-    const st = DATA.STAGES[clamp(job.tier === 2 ? 2 : job.tier === 3 ? 5 : 7, 0, DATA.STAGES.length - 1)];
-    const hp = Math.floor(st.baseHp * 11 * job.trialHpMult);
-    const trialLv = job.tier === 2 ? 35 : job.tier === 3 ? 78 : 105;
+    const { hp, trialLv, pattern, seconds } = trialInfo(job);
     const boss = createMobEntity(
       { id: job.trialMobId, name: job.trialName, lv: trialLv },
       true,
       { isTrial: true, trialJobTier: job.tier, customHp: hp, customName: job.trialName, customLv: trialLv }
     );
     mobs.push(boss);
-    activeBoss = { uid: boss.uid, name: boss.name, lv: boss.lv, hp: boss.hp, maxHp: boss.maxHp, timer: 45, maxTimer: 45, isTrial: true, trialJobTier: job.tier };
+    activeBoss = { uid: boss.uid, name: boss.name, lv: boss.lv, hp: boss.hp, maxHp: boss.maxHp, timer: seconds, maxTimer: seconds, isTrial: true, trialJobTier: job.tier };
     repeatDelay = 0;
-    beginPattern(st.id);
+    beginPattern(pattern);
     updateBossHud();
     syncBgm();
     showToast(`⚔ 전직 시험 시작: ${job.trialName}!`);
@@ -1234,6 +1284,8 @@
       // The source strip has the raised claw at frame 2 and extension at frame 1.
       // Launch on extension, stagger each projectile, then resolve the hit on contact.
       const scale = computeMapViewport().worldScale;
+      // Secondary lanes from an area attack stay on their own targets.
+      const relay = skill.targets === 1 && baseHits > 1;
       const gap = Math.min(.082, player.swingDuration * .60 / Math.max(1,baseHits-1));
       for (const mob of targets) {
         const life = clamp(Math.abs(mob.x - player.x) / 1900, .10, .235);
@@ -1245,13 +1297,20 @@
               starId: activeStar, mob, x1: from, y1: groundY - (27 + i*2)*scale,
               age: -(player.swingDuration * .30 + i*gap + copy*.038), life,
               isShadow: shadow, isDrain: skill.elem === "drain",
+              redirect: relay && mob === primary && i > 0
+                ? previous => R.followupTarget(previous, alive, targets) : null,
               launch() {
                 if (skill.id !== "0000000" && !i && !copy && mob === primary) addVfx(skill.id,"effect",from,groundY-12,.7);
               },
               impact() {
                 if (mob === primary && !shadow) tickSound(i);
-                if (mob.dying) return;
-                strike(mob, i + copy*baseHits, shadow);
+                const victim = this.mob;
+                if (victim.dying) return;
+                const moved = victim !== mob;
+                strike(victim, (moved ? 0 : i) + copy*baseHits, shadow, moved);
+                if (moved && victim.dying && !victim.isBoss && !victim.add && !victim.isTrial) {
+                  Q.credit(state.quests, "relay");
+                }
               }
             });
           }
@@ -1261,7 +1320,7 @@
     }
     for (const mob of targets) if (!mob.dying && mobs.includes(mob)) strike(mob, 0, false);
 
-    function strike(mob, index, shadow) {
+    function strike(mob, index, shadow, redirected = false) {
       if (Math.random() < freeze) mob.snared = Math.max(1.4, mob.snared);
       if (skill.elem === "star" || skill.elem === "drain") {
         addVfx(skill.id, "hit", mob.x, groundY - 18, mob.isBoss ? 1.12 : 0.9);
@@ -1269,7 +1328,7 @@
       if (skill.snare > 0) mob.snared = Math.max(mob.snared, skill.snare);
       mob.hitFlash = 0.14;
       const guard = mob.isBoss && activeBoss?.pattern === 2 && mob.hp < mob.maxHp/2;
-      const bossMult = mob.isBoss ? st.bossBonus * (guard ? .65 : 1) : (chain && mob !== primary ? .65 : 1);
+      const bossMult = mob.isBoss ? st.bossBonus * (guard ? .65 : 1) : (chain && !redirected && mob !== primary ? .65 : 1);
       const startHp = mob.hp;
 
       let totalHitIdx = index;
@@ -1337,6 +1396,7 @@
     if (mob.add) return;
     if (mob.isBoss && activeBoss?.floor) { finishFloor(); return; }
     if (!mob.isTrial) {
+      Q.credit(state.quests, mob.isBoss ? "boss" : "hunt");
       const idx = bestiary.indexOf(mob.isBoss ? getStage().boss : getStage().mobs.find(m=>m.id === mob.id));
       if (idx >= 0) {
         state.cards[idx] = (state.cards[idx] || 0) + 1;
@@ -1395,8 +1455,8 @@
     } else if (!activeBoss) {
       state.stageKills = Math.min(10, state.stageKills + 1);
       if (state.stageKills >= 10) {
-        if (state.autoBoss && $("bossModal").classList.contains("hidden")) spawnFieldBoss(state.stageIndex);
-        else if (!bossReadyToasted) {
+        if (state.autoBoss && allowAutoBoss()) spawnFieldBoss(state.stageIndex);
+        else if (!bossReadyToasted && allowAutoBoss()) {
           bossReadyToasted = true;
           showToast("⚔ 보스 입장 준비 완료! 왼쪽 위 [보스 도전]을 눌러주세요!");
         }
@@ -1416,6 +1476,7 @@
       state.sp += state.jobTier === 0 ? 1 : (state.jobTier === 1 ? 2 : 3);
       leveled = true;
     }
+    if (leveled) Q.observe(state);
     if (leveled && !quiet) {
       const st = getComputedStats();
       player.maxHp = st.maxHp; player.maxMp = st.maxMp; player.hp = st.maxHp; player.mp = st.maxMp;
@@ -1434,6 +1495,7 @@
     const job = DATA.JOBS[tier];
     if (!job || state.jobTier >= tier) return;
     state.jobTier = tier;
+    Q.observe(state);
     state.sp += job.spReward;
     if (tier === 1) {
       if (!state.ownedWeapons.includes("1472000")) state.ownedWeapons.push("1472000");
@@ -1441,22 +1503,20 @@
       if (!state.ownedStars["2070000"]) state.ownedStars["2070000"] = 1;
       if (!state.equippedStar) state.equippedStar = "2070000";
       wearStrongest();
-      state.skills["4001344"] = Math.max(1, state.skills["4001344"] || 0);
       player.x = clamp(76, 48, Math.max(90, viewW * 0.25));
       player.anim = "stand1";
       getStarBullet(state.equippedStar);
     }
-    const sig = { 1: "4001344", 2: "4100001", 3: "4111002", 4: "4121007" }[tier];
-    if (sig && !state.skills[sig]) state.skills[sig] = 1;
-    if (tier === 3 && !state.skills["4111005"]) state.skills["4111005"] = 1;
-    if (tier === 4 && !state.skills["4121003"]) state.skills["4121003"] = 1;
+    for (const id of jobSkills[tier]) state.skills[id] = Math.max(1, skillLv(id));
     getCharSheet(job.key, "stand1");
     getCharSheet(job.key, "swingO1");
     prewarmSfx();
     jobUpEff = { t: 0, dur: 1.3 };
     screenFlash = 0.4;
     SFX.jobUp();
-    showToast(tier === 1 ? "🎊 로그 전직 성공! 가니어·수비 표창 지급, 럭키 세븐 습득!" : `🎊 ${job.name} 전직 성공! 새로운 스킬을 배울 수 있습니다!`);
+    logLine(job.name + " 전직 성공! SP +" + job.spReward);
+    if (!document.querySelector(".modal-backdrop:not(.hidden)")) openJobModal(tier, true);
+    else showToast(job.name + " 전직 성공!");
     renderQuickslots();
     updateNotifDots();
     renderBottomTab();
@@ -1485,9 +1545,10 @@
     const nextRebirth = state.rebirthCount + 1;
     const nextCrystals = state.rebirthCrystals + pv.crystals;
     // Keep farmed throwing star collection permanently across rebirths!
-    const { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar } = state;
+    const { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar, quests } = state;
     state = freshRunState({ ...state.blessings }, nextRebirth, nextCrystals, prevKeep, nextRebirthBonus, state.ownedStars);
-    Object.assign(state, { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar });
+    Object.assign(state, { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar, quests });
+    Q.observe(state);
     resetBattle();
     state.activeTab = "rebirth";
     resetScrollConfirmId = null;
@@ -1637,6 +1698,28 @@
     ctx.restore();
   }
 
+  function projectilePoint(sh, scale) {
+    const p = clamp(sh.age / sh.life, 0, 1);
+    const toY = groundY - (sh.mob.isBoss ? 37 : 19) * scale;
+    return {
+      x: sh.x1 + (sh.mob.x - sh.x1) * p,
+      y: sh.y1 + (toY - sh.y1) * p - Math.sin(p * Math.PI) * 4
+    };
+  }
+
+  function redirectProjectile(sh) {
+    const next = sh.redirect(sh.mob);
+    if (!next || !mobs.includes(next)) { sh.redirect = null; return; }
+    // Preserve the exact point already reached in flight. Allow extra travel time
+    // for distant targets, keeping the normal double-hit rhythm at close range.
+    const point = projectilePoint(sh, computeMapViewport().worldScale);
+    sh.x1 = point.x;
+    sh.y1 = point.y;
+    sh.life = Math.max(sh.life - Math.max(sh.age, 0), clamp(Math.abs(next.x - point.x) / 2100, .05, .22));
+    sh.age = Math.min(0, sh.age);
+    sh.mob = next;
+  }
+
   function renderFrame() {
     if (!ctx) return;
     if (canvasWrap && canvasWrap.clientWidth > 40 && Math.abs(canvasWrap.clientWidth - viewW) > 4) resizeCanvas();
@@ -1772,8 +1855,7 @@
     for (const sh of starShots) {
       if (sh.age < 0) continue;
       const p = clamp(sh.age / sh.life, 0, 1);
-      const sx = sh.x1 + (sh.mob.x - sh.x1) * p;
-      const sy = sh.y1 + (groundY - (sh.mob.isBoss ? 37 : 19)*worldScale - sh.y1) * p - Math.sin(p*Math.PI)*4;
+      const { x: sx, y: sy } = projectilePoint(sh, worldScale);
       const bSheet = getStarBullet(sh.starId);
       ctx.save();
       if (sh.isShadow) ctx.filter = "brightness(0.35) sepia(1) hue-rotate(240deg) saturate(4)";
@@ -1900,10 +1982,10 @@
       }
 
       boost = Math.max(0, boost - dt); slow = Math.max(0, slow - dt); seal = Math.max(0, seal - dt);
-      if (!activeBoss && canRepeat() && repeatDelay <= 0 && $("bossModal").classList.contains("hidden")) repeatDelay = .85;
+      if (!activeBoss && canRepeat() && repeatDelay <= 0 && allowAutoBoss()) repeatDelay = .85;
       if (!activeBoss && repeatDelay > 0) {
         repeatDelay = Math.max(0, repeatDelay - dt);
-        if (!repeatDelay && canRepeat() && $("bossModal").classList.contains("hidden")) spawnFieldBoss();
+        if (!repeatDelay && canRepeat() && allowAutoBoss()) spawnFieldBoss();
       }
       autoMaintainBuffs();
       player.attackTimer -= dt * (boost > 0 ? 1.3 : 1) * (slow > 0 ? .35 : 1);
@@ -1962,6 +2044,7 @@
 
       starShots = starShots.filter(sh => {
         if (!mobs.includes(sh.mob)) return false;
+        if (sh.mob.dying && sh.redirect) redirectProjectile(sh);
         if (sh.age < 0 && sh.age + dt >= 0) sh.launch();
         sh.age += dt;
         if (sh.age < sh.life) return true;
@@ -1991,16 +2074,7 @@
       if (hudTick > 0.12) {
         hudTick = 0;
         updateHud();
-        if (state.activeTab === "stats") {
-          for (const u of DATA.STAT_UPGRADES) {
-            const b = document.querySelector(`[data-up="${u.key}"]`);
-            if (!b) continue;
-            const bulk = calcBulkUpgrade(u, state.buyQty);
-            b.disabled = !bulk.count || state.meso < bulk.total;
-            const label = bulk.count ? `+${bulk.count} (${fmt(bulk.total)})` : "MASTER";
-            if (b.textContent.trim() !== label) b.textContent = label;
-          }
-        }
+        if (state.activeTab === "stats") refreshLevelButtons();
         if (!$("damageWindow").classList.contains("hidden")) updateDamageWindow();
       }
       if (now - lastSavedAt > 10000) saveGame(true);
@@ -2071,7 +2145,7 @@
     $("dotStars")?.classList.toggle("hidden", !state.newStarAlert);
     $("dotJob").classList.toggle("hidden", !jobReady);
     $("jobReadyBanner").classList.toggle("hidden", !jobReady || !!activeBoss);
-    if (jobReady) $("jobReadyBanner").textContent = `${nextJob.name} 전직 가능!`;
+    if (jobReady) $("jobReadyBanner").textContent = `${nextJob.name} 전직 의뢰`;
     $("dotRebirth").classList.toggle("hidden", !(state.level >= R.requiredLevel(state.runStart)));
     const st = getComputedStats();
     const affordableEquip = DATA.WEAPONS.some(w =>
@@ -2085,6 +2159,7 @@
 
   function updateHud() {
     updateDiary();
+    refreshQuestTracker();
     const st = getStage();
     $("stageName").textContent = st.name;
     const recEl = $("stageRecLv");
@@ -2238,16 +2313,30 @@
     else if (state.activeTab === "rebirth") renderRebirthTab(body);
   }
 
+  function refreshLevelButtons() {
+    for (const u of DATA.STAT_UPGRADES) {
+      const button = $("tabBody").querySelector(`[data-up="${u.key}"]`);
+      if (!button) continue;
+      const { count, total } = calcBulkUpgrade(u, state.buyQty);
+      button.disabled = !count || state.meso < total;
+      if (button.dataset.count === String(count) && button.dataset.total === String(total)) continue;
+      button.dataset.count = count;
+      button.dataset.total = total;
+      button.setAttribute("aria-label", count
+        ? `${u.name} ${count}레벨 올리기 · ${total} 메소` : u.name + " 최고 레벨");
+      button.innerHTML = count
+        ? `<b><i aria-hidden="true"></i>레벨업 +${count}</b><small>${fmt(total)}</small>`
+        : "<b>MASTER</b>";
+    }
+  }
+
   function renderStatsTab(container) {
     const cs = getComputedStats();
-    const qtyBtns = [{ v: 1, label: "x1" }, { v: 10, label: "x10" }, { v: "max", label: "MAX" }]
+    const qtyBtns = [{ v: 1, label: "×1" }, { v: 10, label: "×10" }, { v: "max", label: "MAX" }]
       .map(q => `<button data-qty="${q.v}" class="qty-btn ${String(state.buyQty) === String(q.v) ? "active" : ""}">${q.label}</button>`).join("");
 
     const rows = DATA.STAT_UPGRADES.map(u => {
       const lv = state.upgrades[u.key] || 0;
-      const bulk = calcBulkUpgrade(u, state.buyQty);
-      const isMax = lv >= u.maxLv;
-      const canBuy = !isMax && bulk.count > 0 && state.meso >= bulk.total;
       const icon = getSkillIcon(u.icon) || getItemSrc(u.icon);
       return `<div class="item-card">
         <div class="card-left">
@@ -2260,20 +2349,19 @@
             <div class="card-sub truncate">${u.perLvLabel}</div>
           </div>
         </div>
-        <button data-up="${u.key}" ${!canBuy ? "disabled" : ""} class="btn-amber tabular" style="min-width:86px;text-align:center;">
-          ${isMax ? "MASTER" : `+${bulk.count} (${fmt(bulk.total)})`}
-        </button>
+        <button data-up="${u.key}" class="level-button tabular"></button>
       </div>`;
     }).join("");
 
     container.innerHTML = `<div class="stack">
-      <div class="row-between" style="padding:0 2px;">
-        <div class="tabular" style="font-size:12px;color:#334155;">피해량 <strong style="color:#0f294a;">${fmt(cs.statAttackMin)}~${fmt(cs.statAttackMax)}</strong> · 공격력 <strong style="color:#0369a1;">${fmt(cs.totalATT)}</strong></div>
+      <div class="row-between stat-strip">
+        <div class="tabular">피해량 <strong>${fmt(cs.statAttackMin)}~${fmt(cs.statAttackMax)}</strong> · 공격력 <strong>${fmt(cs.totalATT)}</strong></div>
         <div class="qty-group">${qtyBtns}</div>
       </div>
       <div class="card-grid">${rows}</div>
     </div>`;
 
+    refreshLevelButtons();
     container.querySelectorAll("[data-qty]").forEach(b => b.addEventListener("click", () => {
       const raw = b.getAttribute("data-qty");
       state.buyQty = raw === "max" ? "max" : Number(raw);
@@ -2290,6 +2378,8 @@
         SFX.click();
         updateHud();
         renderStatsTab(container);
+        const row = container.querySelector(`[data-up="${key}"]`).closest(".item-card");
+        row.classList.add("raised");
         saveGame(true);
       }
     }));
@@ -2320,9 +2410,9 @@
               ${lv && s.type !== "passive" ? `<button class="mini ${disabled.includes(s.id)?"":"on"}" data-auto="${s.id}">${disabled.includes(s.id)?"수동":"자동"}</button>` : ""}
             </div>
           </div>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            ${canUp && state.sp >= 5 ? `<button data-sk5="${s.id}" class="btn-blue">+5</button>` : ""}
-            <button data-sk="${s.id}" ${!canUp ? "disabled" : ""} class="btn-amber" style="padding:7px 9px;min-width:40px;">${lv >= s.maxLv ? "M" : "+1"}</button>
+          <div class="skill-ups">
+            ${canUp && state.sp >= 5 ? `<button data-sk5="${s.id}" class="btn-blue" aria-label="${s.name} 5레벨 올리기">+5</button>` : ""}
+            <button data-sk="${s.id}" ${!canUp ? "disabled" : ""} class="btn-amber" aria-label="${s.name} 레벨업">${lv >= s.maxLv ? "M" : "+1"}</button>
           </div>
         </div>`;
       }).join("");
@@ -2730,46 +2820,214 @@
     openModal("bossModal");
   }
 
-  function openJobModal(tier) {
+  // ---------- Quest journal ----------
+  let questPage = "story", lastQuestView = "", lastNote = "";
+  function refreshQuestTracker() {
+    const q = state.quests, c = Q.story(state), job = Q.jobs[q.active];
+    const finished = job && q.progress >= job.target;
+    const ready = Number(!!c?.ready) + Number(!!finished);
+    const title = ready ? "보상 받기" + (ready > 1 ? " ×2" : "")
+      : job ? `${job.title}  ${q.progress}/${job.target}`
+      : c ? `${c.title}  ${c.progress}/${c.target}` : "반복 의뢰";
+    const button = $("questButton");
+    if ($("questHint").textContent !== title) $("questHint").textContent = title;
+    button.classList.toggle("payday", ready > 0);
+    const note = c ? `${c.goal} · ${c.progress}/${c.target}` : "모든 이야기 완료";
+    const task = job ? `${job.title} · ${q.progress}/${job.target}` : "반복 의뢰 고르기";
+    if (lastNote !== note + task) {
+      $("diaryStory").textContent = note;
+      $("diaryJob").textContent = task;
+      lastNote = note + task;
+    }
+    if ($("questModal").classList.contains("hidden")) return;
+    const key = [questPage, q.chapter, c?.progress, q.active, q.progress, q.completed, state.jobTier].join("|");
+    if (key !== lastQuestView) {
+      lastQuestView = key;
+      renderQuests(c, job);
+    }
+  }
+
+  function openQuests(page) {
+    questPage = page;
+    lastQuestView = "";
+    openModal("questModal");
+    refreshQuestTracker();
+    $("questBody").scrollTop = 0;
+  }
+
+  function rewardText(c) {
+    return [c.meso && c.meso.toLocaleString("ko-KR") + " 메소", c.sp && "SP +" + c.sp,
+      c.crystals && "환생의 결정 +" + c.crystals].filter(Boolean).join("  ·  ");
+  }
+  function objective(goal, progress, target) {
+    return `<div class="objective">
+      <div><strong>${goal}</strong><b>${progress} / ${target}</b></div>
+      <progress value="${progress}" max="${target}" aria-label="${goal}"></progress></div>`;
+  }
+  function renderQuests(c, current) {
+    const q = state.quests;
+    const body = $("questBody");
+    const ready = current && q.progress >= current.target;
+    $("questStory").textContent = "모험 " + q.chapter + "/" + Q.chapters.length + (c?.ready ? " !" : "");
+    $("questRepeat").textContent = "반복 의뢰" + (ready ? " !" : "");
+    $("questHistory").textContent = "완료 기록";
+    for (const b of document.querySelectorAll("[data-page]")) {
+      b.setAttribute("aria-pressed",String(b.dataset.page === questPage));
+    }
+    if (questPage === "history") {
+      body.innerHTML = `<h3>모험 퀘스트 ${q.chapter}개 · 반복 의뢰 ${q.completed}회 완료</h3>
+        ${Q.chapters.slice(0, q.chapter).reverse().map(ch => `<div class="history-row"><b>✓ ${ch.title}</b>${rewardText(ch)}</div>`).join("")
+          || "<p>모험 보상을 받으면 여기에 기록됩니다.</p>"}`;
+    } else if (questPage === "story") {
+      if (!c) {
+        body.innerHTML = `<h3>모든 모험을 마쳤어요!</h3><p>반복 의뢰는 계속 받을 수 있습니다.</p>`;
+        return;
+      }
+      const npc = DATA.JOBS[c.mentor];
+      const next = Q.chapters[q.chapter + 1];
+      body.innerHTML = `<div class="chapter-heading"><span>제${q.chapter + 1}장</span><h3>${c.title}</h3>
+        <b class="seal ${c.ready ? "done" : ""}">${c.ready ? "완료!" : "진행 중"}</b></div>
+        <div class="conversation">
+          <figure class="mentor"><img class="pixelated" alt="" src="${getNpcSrc(npc.npcId)}"><figcaption>${npc.npcName}</figcaption></figure>
+          <div class="speech">${c.text}</div>
+        </div>
+        ${objective(c.goal, c.progress, c.target)}
+        <div class="prize"><span>보상</span><strong>${rewardText(c)}</strong>
+          <button class="btn-amber" data-claim-story="${q.chapter}" ${c.ready ? "" : "disabled"}>${c.ready ? "보상 받기" : "진행 중"}</button></div>
+        ${next ? `<small>다음 이야기　${next.title}</small>` : ""}`;
+    } else if (current) {
+      body.innerHTML = `<div class="chapter-heading"><span>반복 의뢰</span><h3>${current.title}</h3></div>
+        <p>${q.active === "relay" ? "첫 표창으로 적을 쓰러뜨리면 다음 표창은 근처의 다른 적을 노립니다. 약한 몬스터가 있는 사냥터에서 럭키 세븐을 사용해 보세요. 이 의뢰는 화면을 열고 플레이할 때만 진행됩니다."
+          : "사냥터를 옮겨도 진행됩니다. 오프라인 사냥도 포함하며, 전직 시험과 무릉도장은 제외합니다."}</p>
+        ${objective(current.goal, q.progress, current.target)}
+        <div class="prize"><span>보상</span><strong>경험치 +${current.exp}%</strong>
+          ${ready ? `<button class="btn-amber" data-claim-job="${q.active}">보상 받기</button>`
+            : `<button class="btn-muted" data-give-up="${q.active}">의뢰 포기</button>`}</div>
+        <small>보상을 받을 때 다음 레벨에 필요한 경험치를 기준으로 계산합니다.</small>`;
+    } else {
+      body.innerHTML = `<h3>오늘은 어떤 일을 맡으시겠어요?</h3>
+        <small>한 번에 하나씩 수락할 수 있어요. 완료하면 같은 의뢰도 다시 받을 수 있습니다.</small>
+        ${Object.entries(Q.jobs).map(([id, job]) => {
+          const locked = id === "relay" && !state.jobTier;
+          return `<div class="contract"><img src="${getItemSrc(job.icon)}" class="pixelated" alt="">
+            <div><strong>${job.title}</strong> <b>EXP +${job.exp}%</b><div>${job.goal}</div></div>
+            <button class="btn-amber" data-accept="${id}" ${locked ? "disabled" : ""}>${locked ? "로그부터" : "수락"}</button></div>`;
+        }).join("")}`;
+    }
+  }
+  function questAction(event) {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const d = button.dataset, q = state.quests;
+    let message;
+    if (d.claimStory != null) {
+      const reward = Q.claimStory(state, Number(d.claimStory));
+      if (!reward) return;
+      message = reward.title + " 완료 · " + rewardText(reward);
+      renderBottomTab();
+    } else if (d.accept) {
+      if (!Q.accept(state, d.accept)) return;
+      message = Q.jobs[q.active].title + " 의뢰를 받았습니다.";
+    } else if (d.giveUp && d.giveUp === q.active) {
+      if (!window.confirm("이 의뢰를 포기하면 진행 횟수가 사라집니다. 포기할까요?")) return;
+      q.active = null;
+      q.progress = 0;
+      message = "의뢰를 포기했습니다.";
+    } else if (d.claimJob) {
+      const reward = Q.claimJob(q, d.claimJob);
+      if (!reward) return;
+      const xp = Math.max(1, Math.floor(expForLevel(state.level) * reward.exp / 100));
+      gainExp(xp);
+      message = reward.title + " 완료 · 경험치 +" + fmt(xp);
+    } else return;
+    if (d.claimStory != null || d.claimJob) SFX.scrollOk();
+    else SFX.click();
+    showToast(message);
+    updateHud();
+    saveGame(true);
+  }
+  function bindQuests() {
+    $("questButton").onclick = () => {
+      const story = Q.story(state), q = state.quests;
+      openQuests(story && (story.ready || !q.active) ? "story" : "repeat");
+    };
+    $("diaryStory").onclick = () => openQuests("story");
+    $("diaryJob").onclick = () => openQuests("repeat");
+    $("closeQuests").onclick = () => closeModal("questModal");
+    document.querySelectorAll("[data-page]").forEach(button => {
+      button.onclick = () => openQuests(button.dataset.page);
+    });
+    $("questBody").onclick = questAction;
+  }
+
+  const jobSkills = [null, ["4001344"], ["4100001"], ["4111002", "4111005"], ["4121007", "4121003"]];
+  const jobNotes = ["", "처음 받은 표창은 잊지 말게. 럭키 세븐을 익히면 두 마리도 단숨에 쓰러뜨릴 수 있지.",
+    "이제 자네는 어쌔신일세. 크리티컬 스로우로 날카로운 한 방을 노려 보게.",
+    "당신의 그림자도 이제 든든한 동료예요. 쉐도우 파트너와 함께 설원을 누벼 보세요.",
+    "그림자의 주인이 된 걸 축하하네. 세 발의 표창으로 자네의 길을 개척하게!"];
+
+  function openJobModal(tier, complete = false) {
     const job = DATA.JOBS[tier];
     if (!job) return;
-    pendingJobTier = tier;
-    $("jobModalTitle").textContent = `${tier}차 전직 — ${job.name}`;
+    pendingJobTier = complete ? null : tier;
+    $("jobModal").classList.toggle("success", complete);
+    $("jobModalTitle").textContent = complete ? "전직 완료" : "전직 의뢰";
+    $("jobRank").textContent = tier + "차";
+    $("jobName").textContent = job.name;
     $("jobModalNpcName").textContent = job.npcName;
     $("jobModalLocation").textContent = job.location;
     $("jobModalNpcImg").src = getNpcSrc(job.npcId);
-    $("jobModalDesc").textContent = job.dialogue;
-    $("jobModalReqBox").innerHTML = job.trialName
-      ? `요구 레벨: <strong>Lv.${job.reqLv}</strong> (현재 Lv.${state.level})<br>시험 보스: <strong style="color:#fcd34d;">${job.trialName}</strong><br>보상: 공격력 +${job.bonusATT}, SP +${job.spReward}, ${tier}차 스킬 습득 가능`
-      : `요구 레벨: <strong>Lv.${job.reqLv}</strong> (현재 Lv.${state.level})<br>보상: 공격력 +${job.bonusATT}, SP +${job.spReward}, 가니어·수비 표창 지급, 럭키 세븐 습득!`;
-    $("btnJobAction").textContent = job.trialName ? "전직 시험 도전!" : "즉시 전직하기!";
-    $("btnJobAction").disabled = state.level < job.reqLv || state.jobTier >= tier;
+    $("jobModalDesc").textContent = complete ? jobNotes[tier] : job.dialogue;
+    const trial = job.trialName && trialInfo(job);
+    $("jobModalReqBox").innerHTML = complete
+      ? `<b>전직 성공!</b> 이제 ${job.name}의 스킬을 배울 수 있습니다.`
+      : trial
+        ? `<b>전직 시험</b> ${job.trialName}<br>HP ${trial.hp.toLocaleString("ko-KR")} · ${trial.seconds}초 이내 처치<br>${R.patterns[trial.pattern]}`
+        : `<b>전직 조건</b> Lv.${job.reqLv} 이상 · 시험 없이 바로 전직`;
+    const gain = job.bonusATT - DATA.JOBS[tier - 1].bonusATT;
+    const skills = jobSkills[tier].map(id => {
+      const skill = DATA.SKILLS.find(s => s.id === id);
+      return `<span><img alt="" class="pixelated" src="${getSkillIcon(id)}">${skill.name}</span>`;
+    });
+    if (tier === 1) {
+      skills.push(`<span><img class="pixelated" alt="" src="${getItemSrc("1472000")}">가니어</span>`);
+      skills.push(`<span><img class="pixelated" alt="" src="${getItemSrc("2070000")}">수비 표창</span>`);
+    }
+    $("jobGift").innerHTML = `<header><strong>${complete ? "받은 보상" : "전직 보상"}</strong>공격력 +${gain}　SP +${job.spReward}</header>
+      <div>${skills.join("")}</div>`;
+    $("btnJobCancel").textContent = complete ? "확인" : "나중에";
+    $("btnJobAction").textContent = complete ? "스킬 보기" : job.trialName ? "시험에 도전" : "전직하기";
+    $("btnJobAction").disabled = !complete && (state.level < job.reqLv || tier !== state.jobTier + 1);
     openModal("jobModal");
+    $("jobModalDesc").closest(".modal-body").scrollTop = 0;
   }
 
   function renderJobTab(container) {
-    const jobColors = { 1: "#1d4ed8", 2: "#0369a1", 3: "#0e7490", 4: "#7e22ce" };
     const cards = DATA.JOBS.slice(1).map(j => {
       const done = state.jobTier >= j.tier;
-      const ready = state.jobTier === j.tier - 1 && state.level >= j.reqLv;
-      const npcImg = getNpcSrc(j.npcId);
-      return `<div class="item-card ${ready ? "ready" : ""}">
-        <div class="card-left">
-          <div class="npc-box">${npcImg ? `<img src="${npcImg}" class="pixelated" alt="${j.npcName}"/>` : ""}</div>
-          <div class="card-text">
-            <div style="font-weight:800;font-size:13px;color:${jobColors[j.tier] || "#1d4ed8"};">${j.tier}차 · ${j.name}</div>
-            <div class="card-sub">${j.npcName} · Lv.${j.reqLv}+ 필요</div>
-            <div class="card-sub">${j.trialName || "다크로드 입문 시험 (즉시 전직)"}</div>
-          </div>
+      const next = state.jobTier === j.tier - 1;
+      const ready = next && state.level >= j.reqLv;
+      const skill = DATA.SKILLS.find(s => s.id === jobSkills[j.tier][0]);
+      return `<div class="item-card career ${done ? "finished" : ready ? "ready" : ""}">
+        <div class="npc-box"><img src="${getNpcSrc(j.npcId)}" class="pixelated" alt="${j.npcName}"/></div>
+        <div class="card-text">
+          <div class="career-name"><b>${j.tier}차</b> ${j.name} <small>Lv.${j.reqLv}</small></div>
+          <div class="card-sub">${j.npcName} · ${j.trialName ? "전직 시험" : "즉시 전직"}</div>
+          <div class="career-skill"><img src="${getSkillIcon(skill.id)}" class="pixelated" alt="">${skill.name}</div>
         </div>
-        <button data-job="${j.tier}" ${!ready ? "disabled" : ""} class="${ready ? "btn-amber" : "btn-muted"}" style="${done ? "background:#047857;color:#d1fae5;" : ""}">
-          ${done ? "완료" : ready ? "전직하기" : `Lv.${j.reqLv}`}
+        <button data-job="${j.tier}" ${!ready ? "disabled" : ""} class="${ready ? "btn-amber" : "btn-muted"}">
+          ${done ? "✓ 완료" : ready ? "전직하기" : next ? "Lv." + j.reqLv : (j.tier - 1) + "차 이후"}
         </button>
       </div>`;
     }).join("");
-    container.innerHTML = `<div class="stack-sm">${cards}</div>`;
-    container.querySelectorAll("[data-job]").forEach(b => b.addEventListener("click", () => { unlockAudio(); openJobModal(Number(b.getAttribute("data-job"))); }));
+    container.innerHTML = `<div class="stack">
+      <div class="career-banner"><strong>도적의 길</strong><span>${DATA.JOBS[state.jobTier].name} · Lv.${state.level}</span></div>
+      <div class="card-grid">${cards}</div></div>`;
+    container.querySelectorAll("[data-job]").forEach(b => b.addEventListener("click", () => {
+      unlockAudio(); openJobModal(Number(b.dataset.job));
+    }));
   }
+
 
   function renderRebirthTab(container) {
     const pv = calcRebirthPreview();
@@ -2946,7 +3204,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3097,6 +3355,7 @@
       img.src = getSkillIcon(icons[i]) || getItemSrc(icons[i]) || getItemSrc(i ? "2000006":"1302000");
       b.prepend(img);
     });
+    bindQuests();
     $("btnSaveModal").addEventListener("click", () => { openSettings(); });
     $("btnCloseSaveModal").addEventListener("click", () => closeModal("saveModal"));
     $("btnDownloadSave")?.addEventListener("click", downloadSaveFile);
@@ -3149,9 +3408,15 @@
     $("btnCloseJobModal").addEventListener("click", () => closeModal("jobModal"));
     $("btnJobCancel").addEventListener("click", () => closeModal("jobModal"));
     $("btnJobAction").addEventListener("click", () => {
+      if ($("jobModal").classList.contains("success")) {
+        closeModal("jobModal");
+        document.querySelector('[data-tab="skills"]').click();
+        return;
+      }
       if (!pendingJobTier) return;
+      if (activeBoss) { showToast("진행 중인 보스전을 먼저 마쳐 주세요."); return; }
       const job = DATA.JOBS[pendingJobTier];
-      if (!job || state.level < job.reqLv) return;
+      if (!job || state.level < job.reqLv || job.tier !== state.jobTier + 1) return;
       closeModal("jobModal");
       if (!job.trialName) completeJobAdvancement(job.tier);
       else spawnTrialBoss(job);
@@ -3168,6 +3433,7 @@
 
   function init() {
     loadGame();
+    prepareMentor();
     resetBattle();
     settleAway(state.savedAt);
     resetBattle();

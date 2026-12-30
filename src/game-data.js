@@ -27,7 +27,7 @@ window.MAPLE_DATA = (() => {
       npcId: "1052001",
       npcName: "다크로드",
       location: "커닝시티 · 도적의 아지트",
-      dialogue: "좋아, 레벨 10이 되었군!\n검은 내려놓고 가니어와 수비 표창으로 럭키 세븐을 날려보게!\n보스를 잡다 보면 더 강한 표창도 손에 넣을 수 있을 걸세.",
+      dialogue: "좋아, 도적이 될 준비가 됐군!\n검은 내려놓고 가니어와 수비 표창으로 럭키 세븐을 날려보게!\n보스를 잡다 보면 더 강한 표창도 손에 넣을 수 있을 걸세.",
       trialName: null,
       trialMobId: null,
       trialHpMult: 0,
@@ -44,7 +44,7 @@ window.MAPLE_DATA = (() => {
       npcId: "1052001",
       npcName: "다크로드",
       location: "커닝시티 · 도적의 아지트",
-      dialogue: "드디어 30레벨이 되었군.\n진정한 표도의 길, 어쌔신이 되려면\n검은 구슬을 품은 시험의 수호자를 쓰러뜨리고 돌아오게!",
+      dialogue: "이제 실력을 증명할 차례군.\n진정한 표도의 길, 어쌔신이 되려면\n검은 구슬을 품은 시험의 수호자를 쓰러뜨리고 돌아오게!",
       trialName: "검은 구슬 수호자 (Lv.35 스텀피)",
       trialMobId: "3220000",
       trialHpMult: 2.0,
@@ -105,7 +105,7 @@ window.MAPLE_DATA = (() => {
     {
       id: "4001344", jobTier: 1, name: "럭키 세븐", type: "active", elem: "star",
       maxLv: 20, basePow: 0.72, perLvPow: 0.042, hits: 2, targets: 1, cd: 0, snare: 0, mpCost: 10, priority: 20,
-      desc: "표창 두 발을 빠르게 던집니다. 각 표창이 적에게 닿을 때 피해를 줍니다.",
+      desc: "첫 표창으로 적을 쓰러뜨리면 두 번째 표창은 가까운 다른 적을 노립니다.",
     },
     {
       id: "4000000", jobTier: 1, name: "님블 바디", type: "passive", elem: "none",

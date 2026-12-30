@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#54738b">
-  <title>MapleClassicIdle v0.2 — 2007 나이트로드 (표도)</title>
+  <title>MapleClassicIdle v0.3 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <style>
 /* A fixed, light game palette. The system's high-contrast accessibility mode stays available. */
@@ -192,11 +192,9 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .modal-body .item-card.locked{opacity:.76}
 .stage-item-card:not(.locked){cursor:pointer}
 .modal-actions button{min-height:34px}
-.save-textarea,.modal-req,.rb-summary,.rb-col-red,.rb-col-green,.npc-dialog,#awayText{border-radius:5px;padding:10px;background:#1d2e42;border:1px solid #5b748d;font-size:12px;line-height:1.6}
+.save-textarea,.rb-summary,.rb-col-red,.rb-col-green,#awayText{border-radius:5px;padding:10px;background:#1d2e42;border:1px solid #5b748d;font-size:12px;line-height:1.6}
 .save-textarea{resize:vertical;color:#e0ebfb;user-select:text}
 .save-textarea::placeholder{color:#bbccdc}
-.npc-dialog{display:flex;align-items:center;gap:10px}
-.npc-dialog-img img{width:65px;max-height:95px;object-fit:contain}
 .rb-summary{text-align:center}.rb-gain{font-size:24px;color:#fadb74;font-weight:900}
 .rb-col-red{background:#502f39}.rb-col-green{background:#194b49}
 #awayText{white-space:pre-line;line-height:2}
@@ -293,6 +291,192 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 }
 @media(max-width:355px){.stage-sub span:last-child{display:none}.weak-tag{font-size:9px}.title-bar b,.title-bar:before{display:none}#nextGoal{margin-left:0;margin-right:auto}.top-right{flex-wrap:wrap}.pill{padding:0 3px}.ms-topbar button{padding:0 4px}.stage-name{font-size:11px}.gauge-label{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#petDot i{animation:none}}
+
+/* Autumn window trim, enamel controls and a paper quest journal. */
+:root {
+  --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath fill='%23f55920' stroke='%23713a21' stroke-linejoin='round' d='M11 1l3 6 3-3-1 6 5-1-2 4 2 1-8 3-1 4h-2l1-4-8-1 2-2-4-5 6 1-1-6 3 3z'/%3E%3Cpath fill='%23ffae32' d='M11 3v12L7 6l3 3zm1 12 3-5 3-4-2 6 3-1zM4 10l7 6-4-1z'/%3E%3Cpath stroke='%23ffe389' d='M11 5v11l-4-5m4 5 5-5'/%3E%3C/svg%3E");
+  --blue: linear-gradient(#75d8ee,#3baddb 42%,#1675b2 46%,#328dc3 85%,#236693);
+  --orange: linear-gradient(#fff4a1,#ffcc4c 40%,#ff9b16 46%,#ffbd36 85%,#e77a0c);
+  --copper: linear-gradient(#f7cf90,#ce884e 47%,#b16939 53%,#db9452);
+}
+.diary h2:before,.title-bar:before,.win-title:before,.career-banner:before{
+  content:"";display:inline-block;flex:none;width:21px;height:21px;background:var(--leaf) center/contain no-repeat;
+  filter:drop-shadow(0 1px #fff9);transform:rotate(-12deg);border:0;box-shadow:none;vertical-align:middle
+}
+.win-title:before{margin-right:5px}
+.win-title em{font:italic 900 14px Tahoma,sans-serif;letter-spacing:.6px;color:#ffef96;margin-right:4px}
+.title-bar,.diary h2,.win-head{border-top:1px solid #d5fcff;box-shadow:inset 0 0 0 1px #cbf6ff60,0 1px white;text-shadow:1px 1px #124a75,0 -1px #28769e}
+.ms-topbar{background:linear-gradient(#929fad,#677583 47%,#435364 49%,#607488);box-shadow:inset 0 1px #eef7ff,inset 0 -1px #92a8b7}
+.stage-select-btn{background:linear-gradient(#213344,#36495a);box-shadow:inset 1px 2px #152c39,0 1px #ddeaff}
+.stage-name:before{content:"";display:inline-block;width:7px;height:7px;background:#8fff75;box-shadow:inset 1px 1px #e3ffaf,0 0 0 1px #285923;margin:0 5px 1px 0;border-radius:1px}
+.ms2007-lv-plate{background:linear-gradient(#613117,#853d15 48%,#5b2714 50%,#88451b);border-color:#582a10;box-shadow:inset 0 0 0 1px #d28530,0 1px #fff}
+.ms-statusbar{background:linear-gradient(#fff,#e7edf0 10%,#a2b1bb 47%,#95a4af 50%,#d2dfe8 95%,#eef8ff)}
+.bottom-pane{background:linear-gradient(135deg,#6a8b99,#35485c)}
+.inventory,.diary{background:linear-gradient(#cddfea,#9cbbd0);box-shadow:inset 0 0 0 2px #e0f1fd,0 2px 2px #18263761}
+.tab-body{background-color:#f3f7f6;background-image:repeating-linear-gradient(135deg,#99b2b61a 0 1px,transparent 1px 5px);border-color:#627e96}
+.tab-btn{background:linear-gradient(#fff,#e3eef3 43%,#cedde8 46%,#bacfdd);box-shadow:inset 1px 1px #fff,0 1px #67879d}
+.tab-btn.active{border-color:#955018;box-shadow:inset 0 0 0 1px #fff6bc,0 1px #855021;color:#6f2904}
+.tab-btn.active img{filter:drop-shadow(0 1px 1px #fff5b3)}
+.tab-body .item-card{box-shadow:inset 0 0 0 1px white,0 1px 0 #91a3ac8f}
+.stat-strip,.career-banner{
+  display:flex;align-items:center;gap:5px;background:linear-gradient(#e7f6ff,#c2e2f5);border:1px solid #88abbd;
+  box-shadow:inset 0 0 0 1px #fffb;border-radius:5px;color:#285675;padding:4px 7px;font-size:12px
+}
+.stat-strip strong{color:#152c4f}
+.stat-strip .qty-group{margin-left:auto}
+.stat-strip .qty-btn{min-height:27px;font:bold 12px Tahoma,sans-serif}
+.tab-body[data-tab=stats] .item-card{border-color:#aeaea1;background:linear-gradient(#fff,#fffefa 47%,#fff6de);padding:6px 8px}
+.tab-body[data-tab=stats] .icon-box{background:linear-gradient(140deg,#d5eef6,#94aabe 56%,#cde8f5);box-shadow:inset 0 0 0 2px #e7f6fa,0 1px #fff}
+.tab-body[data-tab=stats] .lv-accent{font:bold 11px Tahoma;color:#bb4d10}
+.item-card .level-button{
+  padding:0;min-width:97px;min-height:42px;border-radius:6px;overflow:hidden;flex:none;
+  border:1px solid #92430a;box-shadow:0 2px #9b4e16,0 3px #ffe59f;background:#ffc541;
+}
+.level-button b,.level-button small{display:flex;justify-content:center;align-items:center;gap:4px}
+.level-button b{
+  color:#682500;background:var(--orange);text-shadow:0 1px #fffcb8;border-radius:5px 5px 0 0;
+  padding:2px 6px;height:22px;font:bold 12px/1 Tahoma,"돋움",sans-serif;box-shadow:inset 0 1px #fffff2,inset 1px 0 #fff9,inset -1px 0 #fff9
+}
+.level-button b:only-child{height:40px}
+.level-button i{width:11px;height:12px;background:linear-gradient(90deg,#fff 50%,#fdffad 50%);clip-path:polygon(50% 0,100% 52%,73% 52%,73% 100%,27% 100%,27% 52%,0 52%)}
+.level-button small{background:#673417;box-shadow:inset 0 1px #4e2509;color:#ffed88;font:bold 11px/1 Tahoma,sans-serif;height:17px;margin:0 2px 2px;border-radius:3px}
+.level-button small:before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(120deg,#fff8a4 20%,#faba12 35% 58%,#ffe365 61%);border:1px solid #9c5816;box-shadow:inset 0 0 0 1px #fff17b}
+.item-card .level-button:disabled{filter:none;background:#c2cad1;border-color:#77818a;box-shadow:0 2px #8e989d}
+.level-button:disabled b{background:var(--metal);text-shadow:0 1px white;color:#55616e}
+.level-button:disabled small{background:#485464;box-shadow:inset 0 1px #303946;color:#fff4d4}
+.skill-ups{display:flex;align-items:center;gap:5px;flex:none}
+.skill-ups button{min-width:34px;border-radius:6px;box-shadow:inset 0 0 0 1px #fffd,0 2px #6d7884;font:bold 13px Tahoma}
+.skill-ups button:enabled{border-color:#985113;box-shadow:inset 0 0 0 1px #fff8aa,0 2px #9e4c0d}
+.skill-ups .btn-blue:enabled{border-color:#225280;box-shadow:inset 0 0 0 1px #e6ffff,0 2px #184c77}
+@media(prefers-reduced-motion:no-preference){
+ .item-card.raised{animation:upshine .52s ease-out}
+ .item-card.raised .lv-accent{animation:nudge .5s ease-out}
+ .journal{animation:appear .15s ease-out}
+ .payday .scroll-icon:after,.job-banner:before{animation:nudge .9s infinite alternate ease-out}
+}
+@keyframes upshine{0%,25%{background:#ffe080;box-shadow:inset 0 0 0 2px #fff9c6,0 0 6px #fd9632}}
+@keyframes nudge{50%{transform:translateY(-3px) scale(1.08)}}
+@keyframes appear{from{opacity:.4;transform:translateY(6px) scale(.98)}}
+
+/* The quest shortcut stays clear of the attack area and the boss timer. */
+#questButton{position:absolute;bottom:5px;right:6px;display:flex;align-items:center;gap:6px;max-width:69%;min-height:32px;padding:3px 7px;background:linear-gradient(#fff3bb,#f6c365);border:1px solid #6d4117;color:#643711;font-size:12px;box-shadow:0 2px #583416, inset 0 0 0 1px #fff6d6}
+#questHint{font-size:11px;color:#fff9cf;background:#644124;padding:3px 5px;border-radius:3px;overflow:hidden;text-overflow:ellipsis}
+#questButton.payday{background:var(--orange);border-color:#93461d}
+#questButton.payday #questHint{background:#b22e19;color:white}
+.scroll-icon{display:block;position:relative;flex:none;width:14px;height:17px;transform:rotate(8deg);background:linear-gradient(#ffd16c,#fffddb,#ffdc7a);border:1px solid #a05620;box-shadow:0 1px #fff}
+.scroll-icon:before{content:"";position:absolute;inset:-2px -3px;border-block:3px solid #ab5a24;border-radius:2px}
+.scroll-icon:after{content:"!";position:absolute;inset:-2px 0 0;font:bold 15px Tahoma;color:#d73616}
+.job-banner:before{content:"!";display:inline-block;border:1px solid #862213;background:#e93b12;border-radius:50%;width:15px;height:15px;line-height:14px;font-weight:900;color:#fff9ae;text-shadow:1px 1px #a0250d;margin-right:4px}
+.career-banner{font-size:13px;background:linear-gradient(#f9f4cf,#ffdb9e);color:#703b19;border-color:#c6915a}
+.career-banner span{margin-left:auto;font-weight:bold;font-size:12px}
+.career-name{font-weight:800;font-size:14px;color:#373b49}
+.career-name b,.chapter-heading>span,.prize>span{background:linear-gradient(#498acc,#215d9a);border-radius:4px;color:white;font:bold 11px Tahoma,sans-serif;padding:3px 6px}
+.career-name small{font:11px Tahoma;color:#9d4713}
+.career-skill{display:flex;gap:4px;align-items:center;margin-top:4px;color:#2b6396;font-size:11px}
+.career-skill img{width:19px;height:19px}
+.career .npc-box{width:60px;height:70px;background:linear-gradient(#90cff6,#f5fffe 81%,#b0d762 82%,#6f9d4e)}
+.career .npc-box img{max-width:55px;max-height:65px}
+.career.finished button{background:#def0d6;color:#276735;border-color:#86b694;filter:none}
+.career.ready{background:linear-gradient(#fffde4,#ffe29b);border-color:#cf862f}
+
+
+/* Shared NPC dialogue and journal pages. */
+.journal{
+  width:min(480px,calc(100vw - 18px));border-color:#60432b;background:var(--copper);
+  box-shadow:0 5px 18px #12202c66,0 0 0 1px #ffefc2,inset 0 0 0 2px #ffe9ad;
+  color:#503518;border-radius:10px
+}
+.journal .win-head{border-bottom:1px solid #254765;flex:none}
+.journal-index{display:flex;align-items:end;padding:6px 9px 0;gap:3px}
+.journal-index button{flex:1;padding:7px 4px;border-radius:6px 6px 0 0;background:linear-gradient(#f9d6a5,#e4b67c);font-size:12px;border-color:#955629;color:#764218}
+.journal-index button[aria-pressed=true]{background:#fff7d9;color:#993c0d;border-bottom-color:#fff7d9;box-shadow:inset 0 2px #fff}
+.journal .parchment{
+  margin:6px;gap:12px;padding:14px;border:1px solid #86562d;border-radius:6px;
+  background:radial-gradient(ellipse at center,#fffdf4,#fff8df 72%,#ffedbc);
+  box-shadow:inset 0 0 0 2px #fff9ed,inset 0 0 0 3px #e8c681;font-size:13px;line-height:1.55;
+  scrollbar-width:thin;scrollbar-color:#aa7547 #ffefbd;overscroll-behavior:contain
+}
+.journal #questBody{margin-top:0;min-height:min(235px,48vh)}
+.parchment h3{margin:0;font-size:16px;color:#603a1d;letter-spacing:-.4px}
+.parchment p{margin:0;font-size:13px}
+.parchment small{font-size:11px;color:#795736}
+.chapter-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-bottom:1px dashed #bf9a65;padding-bottom:7px}
+.chapter-heading small,.seal{margin-left:auto}
+.seal{color:#32668c;font-size:12px}
+.seal.done{border:2px solid #d55927;color:#bf3612;padding:0 6px;border-radius:5px;transform:rotate(-6deg)}
+.conversation{display:flex;align-items:center;gap:15px}
+.mentor{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:78px;flex:none;position:relative}
+.mentor:before{content:"";position:absolute;bottom:17px;background:radial-gradient(ellipse,#85623577 20%,transparent 70%);width:100%;height:16px}
+.mentor img{position:relative;max-width:86px;height:91px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 -1px #fff)}
+.mentor figcaption{min-width:70px;text-align:center;background:#62503c;color:#fff28f;padding:1px 6px;border:1px solid #4b3927;box-shadow:inset 0 0 0 1px #9b8166,0 1px #fff;border-radius:4px;font-size:12px;font-weight:bold}
+.speech{
+  position:relative;background:#fff;border:1px solid #928579;box-shadow:0 2px #d9c8a6;flex:1;
+  border-radius:10px;padding:12px 13px;color:#2d333e;white-space:pre-line;line-height:1.7;overflow-wrap:anywhere
+}
+.speech:before{content:"";position:absolute;top:42%;left:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fff;border:solid #928579;border-width:0 0 1px 1px}
+#jobModalReqBox{background:#f4e5be;color:#553d22;padding:7px 9px;border-radius:4px;font-size:12px}
+#jobModalReqBox b{color:#864013;margin-right:4px}
+.success #jobModalReqBox{background:#e1f1cf;color:#216433}
+.success #jobModalReqBox b{color:#177947}
+.gift{display:flex;flex-direction:column;gap:7px}
+.gift header{display:flex;justify-content:space-between;font-weight:bold;color:#1c5f96;font-size:12px}
+.gift header strong{color:#71411b}
+.gift>div,.gift span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gift span{background:#fffdfa;border:1px solid #d2b893;padding:4px 7px 4px 4px;border-radius:5px;color:#654327;font-size:12px}
+.gift img{width:24px;height:24px;object-fit:contain}
+.job-actions{display:flex;justify-content:end;gap:6px;padding:0 8px 8px}
+.job-actions button{min-height:34px;min-width:92px}
+.job-actions .btn-amber:after{content:" ▶";font-size:10px}
+.objective>div,.prize,.history-row,.contract{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.objective b{color:#20628d;flex:none}
+.objective progress{
+  display:block;width:100%;height:12px;border-radius:4px;appearance:none;border:1px solid #685a48;
+  background:#675a4a;margin-top:5px;overflow:hidden
+}
+.objective progress::-webkit-progress-bar{background:#675a4a}
+.objective progress::-webkit-progress-value{background:linear-gradient(#ecfc98,#b5de35 44%,#75aa18 50%,#afdb43);border:1px solid #fff8}
+.objective progress::-moz-progress-bar{background:#88c73e}
+.prize,.contract{background:#fffefa;border:1px solid #d7b78c;border-radius:6px;padding:8px;box-shadow:0 1px #dfc793}
+.prize strong,.contract>div{flex:1;min-width:0;font-size:12px}
+.prize>span{background:#a9521d;flex:none}
+.prize button,.contract button{min-height:34px;font-size:12px;padding:5px 9px}
+.contract img{width:34px;height:34px;object-fit:contain}
+.contract strong{font-size:14px}
+.contract b{font:bold 11px Tahoma;color:#15717b}
+.history-row{padding-bottom:6px;border-bottom:1px dashed #bea375;color:#8b531e;font-size:12px}
+.history-row b{color:#306245}
+@media(max-width:480px){
+  .journal .parchment{padding:11px;gap:10px}
+  .conversation{gap:11px}
+  .speech{padding:9px;font-size:12px;line-height:1.6}
+  .mentor{min-width:65px}
+  .mentor img{max-width:68px;height:79px}
+  .mentor figcaption{min-width:60px}
+  .item-card .level-button{min-width:86px}
+  .stat-strip{font-size:11px;padding:4px}
+  .stat-strip .qty-btn{font-size:11px}
+  .skill-ups{gap:3px}
+  .skill-ups button{padding:3px 5px;min-width:29px}
+  #questButton{font-size:11px;gap:5px;max-width:66%;min-height:28px}
+  #questHint{font-size:10px}
+  .chapter-heading h3{font-size:15px}
+  .career .npc-box{width:50px}
+  .career-name{font-size:13px}
+}
+@media(max-width:355px){
+  .title-bar:before{display:none}
+  .stat-strip{gap:3px;font-size:10px}
+  .stat-strip .qty-btn{padding-inline:4px}
+  .tab-body[data-tab=stats] .item-card{padding:5px}
+  .prize,.contract{gap:5px;padding:5px}
+  .contract img{width:28px;height:28px}
+  .journal-index button{font-size:11px}
+  #questButton{padding-inline:4px;max-width:63%}
+  #boostTag{font-size:10px;padding-inline:4px;left:4px}
+}
+.diary-link{display:block;width:100%;text-align:left;border:1px solid #c69d60;background:linear-gradient(#fffefa,#ffe5b4);box-shadow:inset 0 0 0 1px #fffbf1;color:#73401d;padding:6px 5px;font-size:11px;margin-top:4px;white-space:normal}
+.diary-link:before{content:"!";display:inline-block;min-width:14px;text-align:center;background:#db6b21;color:#fff;border-radius:50%;margin-right:4px}
+#diaryJob:before{content:"↻";background:#347d9d}
 </style>
 </head>
 <body>
@@ -337,6 +521,9 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
         <canvas id="gameCanvas" aria-label="자동 사냥터 · 터치하면 3초간 공격속도가 30% 증가합니다"></canvas>
         <div id="petDot" class="hidden" aria-hidden="true"><i></i></div>
         <span id="boostTag"></span>
+        <button id="questButton" aria-haspopup="dialog" aria-controls="questModal">
+          <i class="scroll-icon" aria-hidden="true"></i>퀘스트<span id="questHint"></span>
+        </button>
 
         <div id="bossBarWrap" class="boss-bar-wrap hidden">
           <div class="boss-bar-head">
@@ -454,6 +641,9 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
           <div class="profile"><div class="frame"><div id="portrait"></div></div>
             <div><strong id="heroTitle"></strong><div id="starLabel"></div><div id="playerSheet"></div></div>
           </div>
+          <h3>퀘스트 알림이</h3>
+          <button id="diaryStory" class="diary-link"></button>
+          <button id="diaryJob" class="diary-link"></button>
           <h3>전투 기록</h3><ol id="fieldLog"></ol>
         </div>
       </aside>
@@ -506,29 +696,44 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
     </div>
   </div>
 
-  <!-- ==================== MODAL: JOB ADVANCEMENT ==================== -->
-  <div id="jobModal" class="modal-backdrop hidden">
-    <div class="ms-window modal-card">
+  <div id="questModal" class="modal-backdrop hidden">
+    <section class="ms-window modal-card journal" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
       <div class="win-head">
-        <span id="jobModalTitle" class="win-title">전직 의뢰</span>
+        <span class="win-title" id="journalTitle"><em>QUEST</em> 퀘스트 수첩</span>
+        <button id="closeQuests" class="win-close" aria-label="닫기">×</button>
+      </div>
+      <nav class="journal-index">
+        <button data-page="story" id="questStory">모험</button>
+        <button data-page="repeat" id="questRepeat">반복 의뢰</button>
+        <button data-page="history" id="questHistory">완료 기록</button>
+      </nav>
+      <div id="questBody" class="modal-body parchment"></div>
+    </section>
+  </div>
+
+  <div id="jobModal" class="modal-backdrop hidden">
+    <section class="ms-window modal-card journal" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle">
+      <div class="win-head">
+        <span class="win-title"><em>JOB</em> <span id="jobModalTitle">전직 의뢰</span></span>
         <button id="btnCloseJobModal" class="win-close" aria-label="닫기">×</button>
       </div>
-      <div class="modal-body">
-        <div class="npc-dialog">
-          <div class="npc-dialog-img"><img id="jobModalNpcImg" class="pixelated" alt="전직관 NPC" /></div>
-          <div style="min-width:0;">
-            <div id="jobModalNpcName" style="font-weight:800;color:#fcd34d;font-size:14px;">하인즈</div>
-            <div id="jobModalLocation" style="font-size:11px;color:#bae6fd;margin-bottom:4px;">엘리니아 · 마법도서관</div>
-            <div id="jobModalDesc" style="font-size:12px;color:#f1f5f9;line-height:1.45;white-space:pre-line;"></div>
-          </div>
+      <div class="modal-body parchment">
+        <div class="chapter-heading"><span id="jobRank"></span><h3 id="jobName"></h3><small id="jobModalLocation"></small></div>
+        <div class="conversation">
+          <figure class="mentor">
+            <img id="jobModalNpcImg" class="pixelated" alt="전직관">
+            <figcaption id="jobModalNpcName"></figcaption>
+          </figure>
+          <div class="speech" id="jobModalDesc"></div>
         </div>
-        <div id="jobModalReqBox" class="modal-req"></div>
-        <div class="modal-actions">
-          <button id="btnJobCancel" class="btn-muted" style="padding:10px;">나중에</button>
-          <button id="btnJobAction" class="btn-amber" style="padding:10px;">전직 시험 도전!</button>
-        </div>
+        <div id="jobModalReqBox"></div>
+        <div class="gift" id="jobGift"></div>
       </div>
-    </div>
+      <footer class="job-actions">
+        <button id="btnJobCancel" class="btn-muted">나중에</button>
+        <button id="btnJobAction" class="btn-amber">전직하기</button>
+      </footer>
+    </section>
   </div>
 
   <!-- ==================== MODAL: REBIRTH CONFIRM ==================== -->
@@ -564,7 +769,7 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.2</span>
+        <span class="win-title">환경설정 · v0.3</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
@@ -645,7 +850,7 @@ window.MAPLE_DATA = (() => {
       npcId: "1052001",
       npcName: "다크로드",
       location: "커닝시티 · 도적의 아지트",
-      dialogue: "좋아, 레벨 10이 되었군!\n검은 내려놓고 가니어와 수비 표창으로 럭키 세븐을 날려보게!\n보스를 잡다 보면 더 강한 표창도 손에 넣을 수 있을 걸세.",
+      dialogue: "좋아, 도적이 될 준비가 됐군!\n검은 내려놓고 가니어와 수비 표창으로 럭키 세븐을 날려보게!\n보스를 잡다 보면 더 강한 표창도 손에 넣을 수 있을 걸세.",
       trialName: null,
       trialMobId: null,
       trialHpMult: 0,
@@ -662,7 +867,7 @@ window.MAPLE_DATA = (() => {
       npcId: "1052001",
       npcName: "다크로드",
       location: "커닝시티 · 도적의 아지트",
-      dialogue: "드디어 30레벨이 되었군.\n진정한 표도의 길, 어쌔신이 되려면\n검은 구슬을 품은 시험의 수호자를 쓰러뜨리고 돌아오게!",
+      dialogue: "이제 실력을 증명할 차례군.\n진정한 표도의 길, 어쌔신이 되려면\n검은 구슬을 품은 시험의 수호자를 쓰러뜨리고 돌아오게!",
       trialName: "검은 구슬 수호자 (Lv.35 스텀피)",
       trialMobId: "3220000",
       trialHpMult: 2.0,
@@ -723,7 +928,7 @@ window.MAPLE_DATA = (() => {
     {
       id: "4001344", jobTier: 1, name: "럭키 세븐", type: "active", elem: "star",
       maxLv: 20, basePow: 0.72, perLvPow: 0.042, hits: 2, targets: 1, cd: 0, snare: 0, mpCost: 10, priority: 20,
-      desc: "표창 두 발을 빠르게 던집니다. 각 표창이 적에게 닿을 때 피해를 줍니다.",
+      desc: "첫 표창으로 적을 쓰러뜨리면 두 번째 표창은 가까운 다른 적을 노립니다.",
     },
     {
       id: "4000000", jobTier: 1, name: "님블 바디", type: "passive", elem: "none",
@@ -1060,17 +1265,119 @@ window.MAPLE_RULES = (() => {
     const rate = rebirths >= 1 ? .75 : .70;
     return { time, mobs, bosses, rate, gearRate: .50 };
   }
-  return { star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
+  // Only consider survivors from this cast. Never follow a replacement spawn or
+  // stack multiple damage lanes from a chain/area attack onto a single target.
+  function followupTarget(target, candidates, reserved) {
+    if (!target.dying) return target;
+    let nearest = null;
+    for (const candidate of candidates) {
+      if (candidate.dying || candidate.hp <= 0 || reserved.includes(candidate)) continue;
+      if (!nearest || Math.abs(candidate.x - target.x) < Math.abs(nearest.x - target.x)) nearest = candidate;
+    }
+    return nearest;
+  }
+  return { followupTarget, star, patterns, orders, choose, requiredLevel, grades, modifiers, rollGrade, trials, away };
 })();
 
 </script>
   <script>
-/* MapleClassicIdle (v0.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* Persistent story milestones and one optional field contract at a time. */
+window.MAPLE_QUESTS = (() => {
+  "use strict";
+
+  const chapters = [
+    ["첫 번째 심부름", "몬스터 10마리 처치", "kills", 10, 120, 0, 1,
+      "마을 밖이 요즘 소란스럽다더군. 먼저 사냥터의 몬스터를 좀 줄여 주겠나?"],
+    ["도적의 길", "Lv.10 달성", "level", 10, 250, 1, 1,
+      "몸놀림이 제법 날렵하군. 레벨 10이 되면 커닝시티에서 나를 찾아오게."],
+    ["첫 표창", "로그로 전직", "job", 1, 400, 2, 1,
+      "검을 내려놓고 아대를 껴 보게. 이제부터 자네의 무기는 표창이야."],
+    ["사냥터의 주인", "보스 1마리 처치", "bosses", 1, 600, 1, 1,
+      "바로 보스에게 도전해도 좋아. 럭키 세븐으로 약점을 노려 보게."],
+    ["가방 속의 비밀", "표창 3종 수집", "stars", 3, 1500, 2, 1,
+      "표창마다 힘이 다르지. 여러 사냥터의 보스를 찾아가 보게."],
+    ["검은 구슬의 시험", "어쌔신으로 전직", "job", 2, 3500, 3, 2,
+      "검은 구슬을 지키는 수호자를 넘어서야 어쌔신의 길이 열린다네."],
+    ["믿음직한 해결사", "보스 누적 30마리 처치", "bosses", 30, 10000, 3, 2,
+      "다시 나타나는 보스가 골칫거리라더군. 반복 도전으로 마을을 지켜 주게."],
+    ["설원의 그림자", "허밋으로 전직", "job", 3, 50000, 5, 3,
+      "설원에서 당신의 분신을 마주할 준비가 됐나요? 허밋의 시험이 기다립니다."],
+    ["여덟 빛깔의 표창", "표창 8종 수집", "stars", 8, 120000, 5, 3,
+      "희귀한 표창을 모아 보세요. 표창 도감에서 아직 만나지 못한 보스를 찾을 수 있어요."],
+    ["그림자의 주인", "나이트로드로 전직", "job", 4, 350000, 8, 4,
+      "이제 남은 건 마뇽의 시험뿐이네. 세 발의 표창을 다룰 준비가 되었는가?"],
+    ["새로운 발걸음", "첫 환생 달성", "rebirths", 1, 0, 0, 4,
+      "초심으로 돌아가도 자네가 모은 표창과 모험의 흔적은 사라지지 않아.", 5],
+    ["마지막 한 통", "표창 11종 모두 수집", "stars", 11, 0, 0, 4,
+      "마지막 빈칸을 채워 보게. 자쿰의 손에 아주 드문 표창이 두 종류나 있다더군.", 15],
+  ].map(([title, goal, key, target, meso, sp, mentor, text, crystals = 0]) =>
+    ({ title, goal, key, target, meso, sp, mentor, text, crystals }));
+
+  const jobs = {
+    hunt: { title: "길목 청소", goal: "일반 몬스터 60마리 처치", target: 60, exp: 8, icon: "1302000" },
+    boss: { title: "현상 수배", goal: "필드 보스 5마리 처치", target: 5, exp: 15, icon: "1002357" },
+    relay: { title: "일타쌍피", goal: "다른 적에게 향한 후속 표창으로 8마리 처치", target: 8, exp: 18, icon: "2070003" },
+  };
+  const count = n => Number.isSafeInteger(n) && n > 0 ? n : 0;
+
+  function journal(raw) {
+    const active = Object.hasOwn(jobs, raw?.active) ? raw.active : null;
+    return {
+      chapter: Math.min(chapters.length, count(raw?.chapter)),
+      level: count(raw?.level), job: Math.min(4, count(raw?.job)),
+      completed: count(raw?.completed), active,
+      progress: active ? Math.min(jobs[active].target, count(raw.progress)) : 0,
+    };
+  }
+  function observe(s) {
+    s.quests.level = Math.max(s.quests.level, s.level);
+    s.quests.job = Math.max(s.quests.job, s.jobTier);
+  }
+  function story(s) {
+    const q = s.quests;
+    const chapter = chapters[q.chapter];
+    if (!chapter) return null;
+    const value = { level: q.level, job: q.job, kills: s.totalKills, bosses: s.bossKills,
+      stars: Object.keys(s.ownedStars).length, rebirths: s.rebirthCount }[chapter.key];
+    return { ...chapter, progress: Math.min(value, chapter.target), ready: value >= chapter.target };
+  }
+  function accept(s, id) {
+    if (s.quests.active || !Object.hasOwn(jobs, id) || (id === "relay" && !s.jobTier)) return false;
+    s.quests.active = id;
+    s.quests.progress = 0;
+    return true;
+  }
+  function credit(q, event, amount = 1) {
+    if (q.active === event) q.progress = Math.min(jobs[event].target, q.progress + count(amount));
+  }
+  function claimStory(s, chapter) {
+    const current = story(s);
+    if (!current?.ready || s.quests.chapter !== chapter) return null;
+    s.quests.chapter++;
+    s.meso += current.meso;
+    s.sp += current.sp;
+    s.rebirthCrystals += current.crystals;
+    return current;
+  }
+  function claimJob(q, id) {
+    if (!q.active || q.active !== id || q.progress < jobs[id].target) return null;
+    q.active = null;
+    q.progress = 0;
+    q.completed++;
+    return jobs[id];
+  }
+  return { chapters, jobs, journal, observe, story, accept, credit, claimStory, claimJob };
+})();
+
+</script>
+  <script>
+/* MapleClassicIdle (v0.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
   const DATA = window.MAPLE_DATA;
   const R = window.MAPLE_RULES;
+  const Q = window.MAPLE_QUESTS;
   const RAW_ASSETS = window.__MAPLE_ASSETS__ || {};
   const SAVE_KEY = "maple_classic_idle_nl_v1";
 
@@ -1201,7 +1508,33 @@ window.MAPLE_RULES = (() => {
   }
 
   function getMapImg(mapId) { return getMapEntry(mapId)?.img || null; }
-  function getNpcSrc(id) { return RAW_ASSETS.npcs?.[id] || ""; }
+  // The bundled first mentor uses an opaque red color key around the sprite.
+  // Convert once for display, leaving the original asset pack untouched.
+  const portraits = {};
+  function getNpcSrc(id) { return portraits[id] || RAW_ASSETS.npcs?.[id] || ""; }
+  function prepareMentor() {
+    const id = "1052001", raw = getNpcSrc(id);
+    if (!raw) return;
+    const img = new Image();
+    img.onload = () => {
+      const surface = document.createElement("canvas");
+      surface.width = img.naturalWidth;
+      surface.height = img.naturalHeight;
+      const g = surface.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const pixels = g.getImageData(0, 0, surface.width, surface.height);
+      const rgba = pixels.data;
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (rgba[i] === 255 && rgba[i + 1] === 0 && rgba[i + 2] === 0) rgba[i + 3] = 0;
+      }
+      g.putImageData(pixels, 0, 0);
+      portraits[id] = surface.toDataURL();
+      document.querySelectorAll(".mentor img, .npc-box img").forEach(el => {
+        if (el.src === raw) el.src = portraits[id];
+      });
+    };
+    img.src = raw;
+  }
   function getItemSrc(id) { return RAW_ASSETS.items?.[id] || ""; }
   const _itemImgs = {};
   function getItemImg(id) {
@@ -1617,7 +1950,7 @@ window.MAPLE_RULES = (() => {
   let pausedAt = null, eventLog = [], lastPortrait = "", lastGoal = "", pendingReport = "";
   function extraState() {
     return {
-      savedAt: Date.now(), runStart: 1, autoRepeat: false, lockMap: false, autoSell: true,
+      quests: Q.journal(), savedAt: Date.now(), runStart: 1, autoRepeat: false, lockMap: false, autoSell: true,
       preset: "hunt", disabled: { hunt: [], boss: [], farm: [] }, pinStar: false,
       clears: {}, autoClears: {}, quality: {}, surplus: 0, surplusMeso: 0, lootCount: 0,
       cards: {}, medals: [], bestFloor: 0, petExp: 0, pet: true, lastLoot: "",
@@ -1657,6 +1990,8 @@ window.MAPLE_RULES = (() => {
     state.runStart = Math.max(1, Math.floor(+state.runStart || 1));
     state.autoRepeat = !!state.autoRepeat && state.autoBoss;
     if (!["skills","stars","equip","job","rebirth","stats","book"].includes(state.activeTab)) state.activeTab = "stats";
+    state.quests = Q.journal(state.quests);
+    Q.observe(state);
     if (!state.pinStar) wearStrongest();
   }
   function wearStrongest() {
@@ -1729,6 +2064,9 @@ window.MAPLE_RULES = (() => {
   }
   function cardBonus() { return state.rebirthCount >= 5 ? Object.keys(state.cards).length * .005 : 0; }
   function clearKey() { return (state.chaosMode ? "c" : "n") + state.stageIndex; }
+  function allowAutoBoss() {
+    return $("bossModal").classList.contains("hidden") && $("jobModal").classList.contains("hidden");
+  }
   function canRepeat() { return state.autoBoss && state.autoRepeat && state.clears[clearKey()]; }
 
   // Estimate at the current map, ignoring tap buffs, casting cooldown skills and advancement.
@@ -1754,6 +2092,8 @@ window.MAPLE_RULES = (() => {
     const exp = Math.floor((normal + bosses * 10) * map.baseExp * st.expMult * rate);
     state.meso += Math.floor((normal + bosses * 12) * map.baseMeso * st.mesoMult * rate);
     state.totalKills += normal + bosses;
+    Q.credit(state.quests, "hunt", normal);
+    Q.credit(state.quests, "boss", bosses);
     state.bossKills += bosses;
     state.runBossKills += bosses;
     if (petLevel() && state.pet) state.petExp += normal + bosses;
@@ -1809,12 +2149,19 @@ window.MAPLE_RULES = (() => {
     if (activeBoss) activeBoss.assisted = true;
   }
   function failFight(message) {
+    const trial = activeBoss?.trialJobTier;
     if (activeBoss && !activeBoss.isTrial) {
       state.autoRepeat = false; repeatDelay = 0; delete state.autoClears[clearKey()];
     }
     slow = seal = 0; activeBoss = null;
     state.stageKills = 0; player.hp = player.maxHp; player.mp = player.maxMp;
     populateField(); showToast(message); saveGame(true);
+    if (trial && !document.querySelector(".modal-backdrop:not(.hidden)")) {
+      openJobModal(trial);
+      $("jobModalTitle").textContent = "전직 시험 재도전";
+      $("jobModalDesc").textContent = message + " 스탯과 스킬을 정비한 뒤 다시 도전해 보세요.";
+      $("btnJobAction").textContent = "다시 도전";
+    }
   }
   function phaseGuard(mob) {
     const b = activeBoss;
@@ -2133,20 +2480,29 @@ window.MAPLE_RULES = (() => {
     showToast(`⚠️ 보스 출현: Lv.${boss.lv} ${boss.name}!`);
   }
 
+  // The portrait dialogue and the encounter share the same trial values.
+  function trialInfo(job) {
+    const map = DATA.STAGES[{ 2: 2, 3: 5, 4: 7 }[job.tier]];
+    return {
+      hp: Math.floor(map.baseHp * 11 * job.trialHpMult),
+      trialLv: map.boss.lv,
+      // The shadow double slows attacks instead of splitting into a field monster.
+      pattern: job.tier === 3 ? 3 : map.id, seconds: 45
+    };
+  }
+
   function spawnTrialBoss(job) {
     mobs = [];
-    const st = DATA.STAGES[clamp(job.tier === 2 ? 2 : job.tier === 3 ? 5 : 7, 0, DATA.STAGES.length - 1)];
-    const hp = Math.floor(st.baseHp * 11 * job.trialHpMult);
-    const trialLv = job.tier === 2 ? 35 : job.tier === 3 ? 78 : 105;
+    const { hp, trialLv, pattern, seconds } = trialInfo(job);
     const boss = createMobEntity(
       { id: job.trialMobId, name: job.trialName, lv: trialLv },
       true,
       { isTrial: true, trialJobTier: job.tier, customHp: hp, customName: job.trialName, customLv: trialLv }
     );
     mobs.push(boss);
-    activeBoss = { uid: boss.uid, name: boss.name, lv: boss.lv, hp: boss.hp, maxHp: boss.maxHp, timer: 45, maxTimer: 45, isTrial: true, trialJobTier: job.tier };
+    activeBoss = { uid: boss.uid, name: boss.name, lv: boss.lv, hp: boss.hp, maxHp: boss.maxHp, timer: seconds, maxTimer: seconds, isTrial: true, trialJobTier: job.tier };
     repeatDelay = 0;
-    beginPattern(st.id);
+    beginPattern(pattern);
     updateBossHud();
     syncBgm();
     showToast(`⚔ 전직 시험 시작: ${job.trialName}!`);
@@ -2301,6 +2657,8 @@ window.MAPLE_RULES = (() => {
       // The source strip has the raised claw at frame 2 and extension at frame 1.
       // Launch on extension, stagger each projectile, then resolve the hit on contact.
       const scale = computeMapViewport().worldScale;
+      // Secondary lanes from an area attack stay on their own targets.
+      const relay = skill.targets === 1 && baseHits > 1;
       const gap = Math.min(.082, player.swingDuration * .60 / Math.max(1,baseHits-1));
       for (const mob of targets) {
         const life = clamp(Math.abs(mob.x - player.x) / 1900, .10, .235);
@@ -2312,13 +2670,20 @@ window.MAPLE_RULES = (() => {
               starId: activeStar, mob, x1: from, y1: groundY - (27 + i*2)*scale,
               age: -(player.swingDuration * .30 + i*gap + copy*.038), life,
               isShadow: shadow, isDrain: skill.elem === "drain",
+              redirect: relay && mob === primary && i > 0
+                ? previous => R.followupTarget(previous, alive, targets) : null,
               launch() {
                 if (skill.id !== "0000000" && !i && !copy && mob === primary) addVfx(skill.id,"effect",from,groundY-12,.7);
               },
               impact() {
                 if (mob === primary && !shadow) tickSound(i);
-                if (mob.dying) return;
-                strike(mob, i + copy*baseHits, shadow);
+                const victim = this.mob;
+                if (victim.dying) return;
+                const moved = victim !== mob;
+                strike(victim, (moved ? 0 : i) + copy*baseHits, shadow, moved);
+                if (moved && victim.dying && !victim.isBoss && !victim.add && !victim.isTrial) {
+                  Q.credit(state.quests, "relay");
+                }
               }
             });
           }
@@ -2328,7 +2693,7 @@ window.MAPLE_RULES = (() => {
     }
     for (const mob of targets) if (!mob.dying && mobs.includes(mob)) strike(mob, 0, false);
 
-    function strike(mob, index, shadow) {
+    function strike(mob, index, shadow, redirected = false) {
       if (Math.random() < freeze) mob.snared = Math.max(1.4, mob.snared);
       if (skill.elem === "star" || skill.elem === "drain") {
         addVfx(skill.id, "hit", mob.x, groundY - 18, mob.isBoss ? 1.12 : 0.9);
@@ -2336,7 +2701,7 @@ window.MAPLE_RULES = (() => {
       if (skill.snare > 0) mob.snared = Math.max(mob.snared, skill.snare);
       mob.hitFlash = 0.14;
       const guard = mob.isBoss && activeBoss?.pattern === 2 && mob.hp < mob.maxHp/2;
-      const bossMult = mob.isBoss ? st.bossBonus * (guard ? .65 : 1) : (chain && mob !== primary ? .65 : 1);
+      const bossMult = mob.isBoss ? st.bossBonus * (guard ? .65 : 1) : (chain && !redirected && mob !== primary ? .65 : 1);
       const startHp = mob.hp;
 
       let totalHitIdx = index;
@@ -2404,6 +2769,7 @@ window.MAPLE_RULES = (() => {
     if (mob.add) return;
     if (mob.isBoss && activeBoss?.floor) { finishFloor(); return; }
     if (!mob.isTrial) {
+      Q.credit(state.quests, mob.isBoss ? "boss" : "hunt");
       const idx = bestiary.indexOf(mob.isBoss ? getStage().boss : getStage().mobs.find(m=>m.id === mob.id));
       if (idx >= 0) {
         state.cards[idx] = (state.cards[idx] || 0) + 1;
@@ -2462,8 +2828,8 @@ window.MAPLE_RULES = (() => {
     } else if (!activeBoss) {
       state.stageKills = Math.min(10, state.stageKills + 1);
       if (state.stageKills >= 10) {
-        if (state.autoBoss && $("bossModal").classList.contains("hidden")) spawnFieldBoss(state.stageIndex);
-        else if (!bossReadyToasted) {
+        if (state.autoBoss && allowAutoBoss()) spawnFieldBoss(state.stageIndex);
+        else if (!bossReadyToasted && allowAutoBoss()) {
           bossReadyToasted = true;
           showToast("⚔ 보스 입장 준비 완료! 왼쪽 위 [보스 도전]을 눌러주세요!");
         }
@@ -2483,6 +2849,7 @@ window.MAPLE_RULES = (() => {
       state.sp += state.jobTier === 0 ? 1 : (state.jobTier === 1 ? 2 : 3);
       leveled = true;
     }
+    if (leveled) Q.observe(state);
     if (leveled && !quiet) {
       const st = getComputedStats();
       player.maxHp = st.maxHp; player.maxMp = st.maxMp; player.hp = st.maxHp; player.mp = st.maxMp;
@@ -2501,6 +2868,7 @@ window.MAPLE_RULES = (() => {
     const job = DATA.JOBS[tier];
     if (!job || state.jobTier >= tier) return;
     state.jobTier = tier;
+    Q.observe(state);
     state.sp += job.spReward;
     if (tier === 1) {
       if (!state.ownedWeapons.includes("1472000")) state.ownedWeapons.push("1472000");
@@ -2508,22 +2876,20 @@ window.MAPLE_RULES = (() => {
       if (!state.ownedStars["2070000"]) state.ownedStars["2070000"] = 1;
       if (!state.equippedStar) state.equippedStar = "2070000";
       wearStrongest();
-      state.skills["4001344"] = Math.max(1, state.skills["4001344"] || 0);
       player.x = clamp(76, 48, Math.max(90, viewW * 0.25));
       player.anim = "stand1";
       getStarBullet(state.equippedStar);
     }
-    const sig = { 1: "4001344", 2: "4100001", 3: "4111002", 4: "4121007" }[tier];
-    if (sig && !state.skills[sig]) state.skills[sig] = 1;
-    if (tier === 3 && !state.skills["4111005"]) state.skills["4111005"] = 1;
-    if (tier === 4 && !state.skills["4121003"]) state.skills["4121003"] = 1;
+    for (const id of jobSkills[tier]) state.skills[id] = Math.max(1, skillLv(id));
     getCharSheet(job.key, "stand1");
     getCharSheet(job.key, "swingO1");
     prewarmSfx();
     jobUpEff = { t: 0, dur: 1.3 };
     screenFlash = 0.4;
     SFX.jobUp();
-    showToast(tier === 1 ? "🎊 로그 전직 성공! 가니어·수비 표창 지급, 럭키 세븐 습득!" : `🎊 ${job.name} 전직 성공! 새로운 스킬을 배울 수 있습니다!`);
+    logLine(job.name + " 전직 성공! SP +" + job.spReward);
+    if (!document.querySelector(".modal-backdrop:not(.hidden)")) openJobModal(tier, true);
+    else showToast(job.name + " 전직 성공!");
     renderQuickslots();
     updateNotifDots();
     renderBottomTab();
@@ -2552,9 +2918,10 @@ window.MAPLE_RULES = (() => {
     const nextRebirth = state.rebirthCount + 1;
     const nextCrystals = state.rebirthCrystals + pv.crystals;
     // Keep farmed throwing star collection permanently across rebirths!
-    const { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar } = state;
+    const { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar, quests } = state;
     state = freshRunState({ ...state.blessings }, nextRebirth, nextCrystals, prevKeep, nextRebirthBonus, state.ownedStars);
-    Object.assign(state, { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar });
+    Object.assign(state, { cards, medals, bestFloor, petExp, pet, autoSell, disabled, preset, pinStar, quests });
+    Q.observe(state);
     resetBattle();
     state.activeTab = "rebirth";
     resetScrollConfirmId = null;
@@ -2704,6 +3071,28 @@ window.MAPLE_RULES = (() => {
     ctx.restore();
   }
 
+  function projectilePoint(sh, scale) {
+    const p = clamp(sh.age / sh.life, 0, 1);
+    const toY = groundY - (sh.mob.isBoss ? 37 : 19) * scale;
+    return {
+      x: sh.x1 + (sh.mob.x - sh.x1) * p,
+      y: sh.y1 + (toY - sh.y1) * p - Math.sin(p * Math.PI) * 4
+    };
+  }
+
+  function redirectProjectile(sh) {
+    const next = sh.redirect(sh.mob);
+    if (!next || !mobs.includes(next)) { sh.redirect = null; return; }
+    // Preserve the exact point already reached in flight. Allow extra travel time
+    // for distant targets, keeping the normal double-hit rhythm at close range.
+    const point = projectilePoint(sh, computeMapViewport().worldScale);
+    sh.x1 = point.x;
+    sh.y1 = point.y;
+    sh.life = Math.max(sh.life - Math.max(sh.age, 0), clamp(Math.abs(next.x - point.x) / 2100, .05, .22));
+    sh.age = Math.min(0, sh.age);
+    sh.mob = next;
+  }
+
   function renderFrame() {
     if (!ctx) return;
     if (canvasWrap && canvasWrap.clientWidth > 40 && Math.abs(canvasWrap.clientWidth - viewW) > 4) resizeCanvas();
@@ -2839,8 +3228,7 @@ window.MAPLE_RULES = (() => {
     for (const sh of starShots) {
       if (sh.age < 0) continue;
       const p = clamp(sh.age / sh.life, 0, 1);
-      const sx = sh.x1 + (sh.mob.x - sh.x1) * p;
-      const sy = sh.y1 + (groundY - (sh.mob.isBoss ? 37 : 19)*worldScale - sh.y1) * p - Math.sin(p*Math.PI)*4;
+      const { x: sx, y: sy } = projectilePoint(sh, worldScale);
       const bSheet = getStarBullet(sh.starId);
       ctx.save();
       if (sh.isShadow) ctx.filter = "brightness(0.35) sepia(1) hue-rotate(240deg) saturate(4)";
@@ -2967,10 +3355,10 @@ window.MAPLE_RULES = (() => {
       }
 
       boost = Math.max(0, boost - dt); slow = Math.max(0, slow - dt); seal = Math.max(0, seal - dt);
-      if (!activeBoss && canRepeat() && repeatDelay <= 0 && $("bossModal").classList.contains("hidden")) repeatDelay = .85;
+      if (!activeBoss && canRepeat() && repeatDelay <= 0 && allowAutoBoss()) repeatDelay = .85;
       if (!activeBoss && repeatDelay > 0) {
         repeatDelay = Math.max(0, repeatDelay - dt);
-        if (!repeatDelay && canRepeat() && $("bossModal").classList.contains("hidden")) spawnFieldBoss();
+        if (!repeatDelay && canRepeat() && allowAutoBoss()) spawnFieldBoss();
       }
       autoMaintainBuffs();
       player.attackTimer -= dt * (boost > 0 ? 1.3 : 1) * (slow > 0 ? .35 : 1);
@@ -3029,6 +3417,7 @@ window.MAPLE_RULES = (() => {
 
       starShots = starShots.filter(sh => {
         if (!mobs.includes(sh.mob)) return false;
+        if (sh.mob.dying && sh.redirect) redirectProjectile(sh);
         if (sh.age < 0 && sh.age + dt >= 0) sh.launch();
         sh.age += dt;
         if (sh.age < sh.life) return true;
@@ -3058,16 +3447,7 @@ window.MAPLE_RULES = (() => {
       if (hudTick > 0.12) {
         hudTick = 0;
         updateHud();
-        if (state.activeTab === "stats") {
-          for (const u of DATA.STAT_UPGRADES) {
-            const b = document.querySelector(`[data-up="${u.key}"]`);
-            if (!b) continue;
-            const bulk = calcBulkUpgrade(u, state.buyQty);
-            b.disabled = !bulk.count || state.meso < bulk.total;
-            const label = bulk.count ? `+${bulk.count} (${fmt(bulk.total)})` : "MASTER";
-            if (b.textContent.trim() !== label) b.textContent = label;
-          }
-        }
+        if (state.activeTab === "stats") refreshLevelButtons();
         if (!$("damageWindow").classList.contains("hidden")) updateDamageWindow();
       }
       if (now - lastSavedAt > 10000) saveGame(true);
@@ -3138,7 +3518,7 @@ window.MAPLE_RULES = (() => {
     $("dotStars")?.classList.toggle("hidden", !state.newStarAlert);
     $("dotJob").classList.toggle("hidden", !jobReady);
     $("jobReadyBanner").classList.toggle("hidden", !jobReady || !!activeBoss);
-    if (jobReady) $("jobReadyBanner").textContent = `${nextJob.name} 전직 가능!`;
+    if (jobReady) $("jobReadyBanner").textContent = `${nextJob.name} 전직 의뢰`;
     $("dotRebirth").classList.toggle("hidden", !(state.level >= R.requiredLevel(state.runStart)));
     const st = getComputedStats();
     const affordableEquip = DATA.WEAPONS.some(w =>
@@ -3152,6 +3532,7 @@ window.MAPLE_RULES = (() => {
 
   function updateHud() {
     updateDiary();
+    refreshQuestTracker();
     const st = getStage();
     $("stageName").textContent = st.name;
     const recEl = $("stageRecLv");
@@ -3305,16 +3686,30 @@ window.MAPLE_RULES = (() => {
     else if (state.activeTab === "rebirth") renderRebirthTab(body);
   }
 
+  function refreshLevelButtons() {
+    for (const u of DATA.STAT_UPGRADES) {
+      const button = $("tabBody").querySelector(`[data-up="${u.key}"]`);
+      if (!button) continue;
+      const { count, total } = calcBulkUpgrade(u, state.buyQty);
+      button.disabled = !count || state.meso < total;
+      if (button.dataset.count === String(count) && button.dataset.total === String(total)) continue;
+      button.dataset.count = count;
+      button.dataset.total = total;
+      button.setAttribute("aria-label", count
+        ? `${u.name} ${count}레벨 올리기 · ${total} 메소` : u.name + " 최고 레벨");
+      button.innerHTML = count
+        ? `<b><i aria-hidden="true"><\/i>레벨업 +${count}<\/b><small>${fmt(total)}<\/small>`
+        : "<b>MASTER<\/b>";
+    }
+  }
+
   function renderStatsTab(container) {
     const cs = getComputedStats();
-    const qtyBtns = [{ v: 1, label: "x1" }, { v: 10, label: "x10" }, { v: "max", label: "MAX" }]
+    const qtyBtns = [{ v: 1, label: "×1" }, { v: 10, label: "×10" }, { v: "max", label: "MAX" }]
       .map(q => `<button data-qty="${q.v}" class="qty-btn ${String(state.buyQty) === String(q.v) ? "active" : ""}">${q.label}<\/button>`).join("");
 
     const rows = DATA.STAT_UPGRADES.map(u => {
       const lv = state.upgrades[u.key] || 0;
-      const bulk = calcBulkUpgrade(u, state.buyQty);
-      const isMax = lv >= u.maxLv;
-      const canBuy = !isMax && bulk.count > 0 && state.meso >= bulk.total;
       const icon = getSkillIcon(u.icon) || getItemSrc(u.icon);
       return `<div class="item-card">
         <div class="card-left">
@@ -3327,20 +3722,19 @@ window.MAPLE_RULES = (() => {
             <div class="card-sub truncate">${u.perLvLabel}<\/div>
           <\/div>
         <\/div>
-        <button data-up="${u.key}" ${!canBuy ? "disabled" : ""} class="btn-amber tabular" style="min-width:86px;text-align:center;">
-          ${isMax ? "MASTER" : `+${bulk.count} (${fmt(bulk.total)})`}
-        <\/button>
+        <button data-up="${u.key}" class="level-button tabular"><\/button>
       <\/div>`;
     }).join("");
 
     container.innerHTML = `<div class="stack">
-      <div class="row-between" style="padding:0 2px;">
-        <div class="tabular" style="font-size:12px;color:#334155;">피해량 <strong style="color:#0f294a;">${fmt(cs.statAttackMin)}~${fmt(cs.statAttackMax)}<\/strong> · 공격력 <strong style="color:#0369a1;">${fmt(cs.totalATT)}<\/strong><\/div>
+      <div class="row-between stat-strip">
+        <div class="tabular">피해량 <strong>${fmt(cs.statAttackMin)}~${fmt(cs.statAttackMax)}<\/strong> · 공격력 <strong>${fmt(cs.totalATT)}<\/strong><\/div>
         <div class="qty-group">${qtyBtns}<\/div>
       <\/div>
       <div class="card-grid">${rows}<\/div>
     <\/div>`;
 
+    refreshLevelButtons();
     container.querySelectorAll("[data-qty]").forEach(b => b.addEventListener("click", () => {
       const raw = b.getAttribute("data-qty");
       state.buyQty = raw === "max" ? "max" : Number(raw);
@@ -3357,6 +3751,8 @@ window.MAPLE_RULES = (() => {
         SFX.click();
         updateHud();
         renderStatsTab(container);
+        const row = container.querySelector(`[data-up="${key}"]`).closest(".item-card");
+        row.classList.add("raised");
         saveGame(true);
       }
     }));
@@ -3387,9 +3783,9 @@ window.MAPLE_RULES = (() => {
               ${lv && s.type !== "passive" ? `<button class="mini ${disabled.includes(s.id)?"":"on"}" data-auto="${s.id}">${disabled.includes(s.id)?"수동":"자동"}<\/button>` : ""}
             <\/div>
           <\/div>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            ${canUp && state.sp >= 5 ? `<button data-sk5="${s.id}" class="btn-blue">+5<\/button>` : ""}
-            <button data-sk="${s.id}" ${!canUp ? "disabled" : ""} class="btn-amber" style="padding:7px 9px;min-width:40px;">${lv >= s.maxLv ? "M" : "+1"}<\/button>
+          <div class="skill-ups">
+            ${canUp && state.sp >= 5 ? `<button data-sk5="${s.id}" class="btn-blue" aria-label="${s.name} 5레벨 올리기">+5<\/button>` : ""}
+            <button data-sk="${s.id}" ${!canUp ? "disabled" : ""} class="btn-amber" aria-label="${s.name} 레벨업">${lv >= s.maxLv ? "M" : "+1"}<\/button>
           <\/div>
         <\/div>`;
       }).join("");
@@ -3797,46 +4193,214 @@ window.MAPLE_RULES = (() => {
     openModal("bossModal");
   }
 
-  function openJobModal(tier) {
+  // ---------- Quest journal ----------
+  let questPage = "story", lastQuestView = "", lastNote = "";
+  function refreshQuestTracker() {
+    const q = state.quests, c = Q.story(state), job = Q.jobs[q.active];
+    const finished = job && q.progress >= job.target;
+    const ready = Number(!!c?.ready) + Number(!!finished);
+    const title = ready ? "보상 받기" + (ready > 1 ? " ×2" : "")
+      : job ? `${job.title}  ${q.progress}/${job.target}`
+      : c ? `${c.title}  ${c.progress}/${c.target}` : "반복 의뢰";
+    const button = $("questButton");
+    if ($("questHint").textContent !== title) $("questHint").textContent = title;
+    button.classList.toggle("payday", ready > 0);
+    const note = c ? `${c.goal} · ${c.progress}/${c.target}` : "모든 이야기 완료";
+    const task = job ? `${job.title} · ${q.progress}/${job.target}` : "반복 의뢰 고르기";
+    if (lastNote !== note + task) {
+      $("diaryStory").textContent = note;
+      $("diaryJob").textContent = task;
+      lastNote = note + task;
+    }
+    if ($("questModal").classList.contains("hidden")) return;
+    const key = [questPage, q.chapter, c?.progress, q.active, q.progress, q.completed, state.jobTier].join("|");
+    if (key !== lastQuestView) {
+      lastQuestView = key;
+      renderQuests(c, job);
+    }
+  }
+
+  function openQuests(page) {
+    questPage = page;
+    lastQuestView = "";
+    openModal("questModal");
+    refreshQuestTracker();
+    $("questBody").scrollTop = 0;
+  }
+
+  function rewardText(c) {
+    return [c.meso && c.meso.toLocaleString("ko-KR") + " 메소", c.sp && "SP +" + c.sp,
+      c.crystals && "환생의 결정 +" + c.crystals].filter(Boolean).join("  ·  ");
+  }
+  function objective(goal, progress, target) {
+    return `<div class="objective">
+      <div><strong>${goal}<\/strong><b>${progress} / ${target}<\/b><\/div>
+      <progress value="${progress}" max="${target}" aria-label="${goal}"><\/progress><\/div>`;
+  }
+  function renderQuests(c, current) {
+    const q = state.quests;
+    const body = $("questBody");
+    const ready = current && q.progress >= current.target;
+    $("questStory").textContent = "모험 " + q.chapter + "/" + Q.chapters.length + (c?.ready ? " !" : "");
+    $("questRepeat").textContent = "반복 의뢰" + (ready ? " !" : "");
+    $("questHistory").textContent = "완료 기록";
+    for (const b of document.querySelectorAll("[data-page]")) {
+      b.setAttribute("aria-pressed",String(b.dataset.page === questPage));
+    }
+    if (questPage === "history") {
+      body.innerHTML = `<h3>모험 퀘스트 ${q.chapter}개 · 반복 의뢰 ${q.completed}회 완료<\/h3>
+        ${Q.chapters.slice(0, q.chapter).reverse().map(ch => `<div class="history-row"><b>✓ ${ch.title}<\/b>${rewardText(ch)}<\/div>`).join("")
+          || "<p>모험 보상을 받으면 여기에 기록됩니다.<\/p>"}`;
+    } else if (questPage === "story") {
+      if (!c) {
+        body.innerHTML = `<h3>모든 모험을 마쳤어요!<\/h3><p>반복 의뢰는 계속 받을 수 있습니다.<\/p>`;
+        return;
+      }
+      const npc = DATA.JOBS[c.mentor];
+      const next = Q.chapters[q.chapter + 1];
+      body.innerHTML = `<div class="chapter-heading"><span>제${q.chapter + 1}장<\/span><h3>${c.title}<\/h3>
+        <b class="seal ${c.ready ? "done" : ""}">${c.ready ? "완료!" : "진행 중"}<\/b><\/div>
+        <div class="conversation">
+          <figure class="mentor"><img class="pixelated" alt="" src="${getNpcSrc(npc.npcId)}"><figcaption>${npc.npcName}<\/figcaption><\/figure>
+          <div class="speech">${c.text}<\/div>
+        <\/div>
+        ${objective(c.goal, c.progress, c.target)}
+        <div class="prize"><span>보상<\/span><strong>${rewardText(c)}<\/strong>
+          <button class="btn-amber" data-claim-story="${q.chapter}" ${c.ready ? "" : "disabled"}>${c.ready ? "보상 받기" : "진행 중"}<\/button><\/div>
+        ${next ? `<small>다음 이야기　${next.title}<\/small>` : ""}`;
+    } else if (current) {
+      body.innerHTML = `<div class="chapter-heading"><span>반복 의뢰<\/span><h3>${current.title}<\/h3><\/div>
+        <p>${q.active === "relay" ? "첫 표창으로 적을 쓰러뜨리면 다음 표창은 근처의 다른 적을 노립니다. 약한 몬스터가 있는 사냥터에서 럭키 세븐을 사용해 보세요. 이 의뢰는 화면을 열고 플레이할 때만 진행됩니다."
+          : "사냥터를 옮겨도 진행됩니다. 오프라인 사냥도 포함하며, 전직 시험과 무릉도장은 제외합니다."}<\/p>
+        ${objective(current.goal, q.progress, current.target)}
+        <div class="prize"><span>보상<\/span><strong>경험치 +${current.exp}%<\/strong>
+          ${ready ? `<button class="btn-amber" data-claim-job="${q.active}">보상 받기<\/button>`
+            : `<button class="btn-muted" data-give-up="${q.active}">의뢰 포기<\/button>`}<\/div>
+        <small>보상을 받을 때 다음 레벨에 필요한 경험치를 기준으로 계산합니다.<\/small>`;
+    } else {
+      body.innerHTML = `<h3>오늘은 어떤 일을 맡으시겠어요?<\/h3>
+        <small>한 번에 하나씩 수락할 수 있어요. 완료하면 같은 의뢰도 다시 받을 수 있습니다.<\/small>
+        ${Object.entries(Q.jobs).map(([id, job]) => {
+          const locked = id === "relay" && !state.jobTier;
+          return `<div class="contract"><img src="${getItemSrc(job.icon)}" class="pixelated" alt="">
+            <div><strong>${job.title}<\/strong> <b>EXP +${job.exp}%<\/b><div>${job.goal}<\/div><\/div>
+            <button class="btn-amber" data-accept="${id}" ${locked ? "disabled" : ""}>${locked ? "로그부터" : "수락"}<\/button><\/div>`;
+        }).join("")}`;
+    }
+  }
+  function questAction(event) {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const d = button.dataset, q = state.quests;
+    let message;
+    if (d.claimStory != null) {
+      const reward = Q.claimStory(state, Number(d.claimStory));
+      if (!reward) return;
+      message = reward.title + " 완료 · " + rewardText(reward);
+      renderBottomTab();
+    } else if (d.accept) {
+      if (!Q.accept(state, d.accept)) return;
+      message = Q.jobs[q.active].title + " 의뢰를 받았습니다.";
+    } else if (d.giveUp && d.giveUp === q.active) {
+      if (!window.confirm("이 의뢰를 포기하면 진행 횟수가 사라집니다. 포기할까요?")) return;
+      q.active = null;
+      q.progress = 0;
+      message = "의뢰를 포기했습니다.";
+    } else if (d.claimJob) {
+      const reward = Q.claimJob(q, d.claimJob);
+      if (!reward) return;
+      const xp = Math.max(1, Math.floor(expForLevel(state.level) * reward.exp / 100));
+      gainExp(xp);
+      message = reward.title + " 완료 · 경험치 +" + fmt(xp);
+    } else return;
+    if (d.claimStory != null || d.claimJob) SFX.scrollOk();
+    else SFX.click();
+    showToast(message);
+    updateHud();
+    saveGame(true);
+  }
+  function bindQuests() {
+    $("questButton").onclick = () => {
+      const story = Q.story(state), q = state.quests;
+      openQuests(story && (story.ready || !q.active) ? "story" : "repeat");
+    };
+    $("diaryStory").onclick = () => openQuests("story");
+    $("diaryJob").onclick = () => openQuests("repeat");
+    $("closeQuests").onclick = () => closeModal("questModal");
+    document.querySelectorAll("[data-page]").forEach(button => {
+      button.onclick = () => openQuests(button.dataset.page);
+    });
+    $("questBody").onclick = questAction;
+  }
+
+  const jobSkills = [null, ["4001344"], ["4100001"], ["4111002", "4111005"], ["4121007", "4121003"]];
+  const jobNotes = ["", "처음 받은 표창은 잊지 말게. 럭키 세븐을 익히면 두 마리도 단숨에 쓰러뜨릴 수 있지.",
+    "이제 자네는 어쌔신일세. 크리티컬 스로우로 날카로운 한 방을 노려 보게.",
+    "당신의 그림자도 이제 든든한 동료예요. 쉐도우 파트너와 함께 설원을 누벼 보세요.",
+    "그림자의 주인이 된 걸 축하하네. 세 발의 표창으로 자네의 길을 개척하게!"];
+
+  function openJobModal(tier, complete = false) {
     const job = DATA.JOBS[tier];
     if (!job) return;
-    pendingJobTier = tier;
-    $("jobModalTitle").textContent = `${tier}차 전직 — ${job.name}`;
+    pendingJobTier = complete ? null : tier;
+    $("jobModal").classList.toggle("success", complete);
+    $("jobModalTitle").textContent = complete ? "전직 완료" : "전직 의뢰";
+    $("jobRank").textContent = tier + "차";
+    $("jobName").textContent = job.name;
     $("jobModalNpcName").textContent = job.npcName;
     $("jobModalLocation").textContent = job.location;
     $("jobModalNpcImg").src = getNpcSrc(job.npcId);
-    $("jobModalDesc").textContent = job.dialogue;
-    $("jobModalReqBox").innerHTML = job.trialName
-      ? `요구 레벨: <strong>Lv.${job.reqLv}<\/strong> (현재 Lv.${state.level})<br>시험 보스: <strong style="color:#fcd34d;">${job.trialName}<\/strong><br>보상: 공격력 +${job.bonusATT}, SP +${job.spReward}, ${tier}차 스킬 습득 가능`
-      : `요구 레벨: <strong>Lv.${job.reqLv}<\/strong> (현재 Lv.${state.level})<br>보상: 공격력 +${job.bonusATT}, SP +${job.spReward}, 가니어·수비 표창 지급, 럭키 세븐 습득!`;
-    $("btnJobAction").textContent = job.trialName ? "전직 시험 도전!" : "즉시 전직하기!";
-    $("btnJobAction").disabled = state.level < job.reqLv || state.jobTier >= tier;
+    $("jobModalDesc").textContent = complete ? jobNotes[tier] : job.dialogue;
+    const trial = job.trialName && trialInfo(job);
+    $("jobModalReqBox").innerHTML = complete
+      ? `<b>전직 성공!<\/b> 이제 ${job.name}의 스킬을 배울 수 있습니다.`
+      : trial
+        ? `<b>전직 시험<\/b> ${job.trialName}<br>HP ${trial.hp.toLocaleString("ko-KR")} · ${trial.seconds}초 이내 처치<br>${R.patterns[trial.pattern]}`
+        : `<b>전직 조건<\/b> Lv.${job.reqLv} 이상 · 시험 없이 바로 전직`;
+    const gain = job.bonusATT - DATA.JOBS[tier - 1].bonusATT;
+    const skills = jobSkills[tier].map(id => {
+      const skill = DATA.SKILLS.find(s => s.id === id);
+      return `<span><img alt="" class="pixelated" src="${getSkillIcon(id)}">${skill.name}<\/span>`;
+    });
+    if (tier === 1) {
+      skills.push(`<span><img class="pixelated" alt="" src="${getItemSrc("1472000")}">가니어<\/span>`);
+      skills.push(`<span><img class="pixelated" alt="" src="${getItemSrc("2070000")}">수비 표창<\/span>`);
+    }
+    $("jobGift").innerHTML = `<header><strong>${complete ? "받은 보상" : "전직 보상"}<\/strong>공격력 +${gain}　SP +${job.spReward}<\/header>
+      <div>${skills.join("")}<\/div>`;
+    $("btnJobCancel").textContent = complete ? "확인" : "나중에";
+    $("btnJobAction").textContent = complete ? "스킬 보기" : job.trialName ? "시험에 도전" : "전직하기";
+    $("btnJobAction").disabled = !complete && (state.level < job.reqLv || tier !== state.jobTier + 1);
     openModal("jobModal");
+    $("jobModalDesc").closest(".modal-body").scrollTop = 0;
   }
 
   function renderJobTab(container) {
-    const jobColors = { 1: "#1d4ed8", 2: "#0369a1", 3: "#0e7490", 4: "#7e22ce" };
     const cards = DATA.JOBS.slice(1).map(j => {
       const done = state.jobTier >= j.tier;
-      const ready = state.jobTier === j.tier - 1 && state.level >= j.reqLv;
-      const npcImg = getNpcSrc(j.npcId);
-      return `<div class="item-card ${ready ? "ready" : ""}">
-        <div class="card-left">
-          <div class="npc-box">${npcImg ? `<img src="${npcImg}" class="pixelated" alt="${j.npcName}"/>` : ""}<\/div>
-          <div class="card-text">
-            <div style="font-weight:800;font-size:13px;color:${jobColors[j.tier] || "#1d4ed8"};">${j.tier}차 · ${j.name}<\/div>
-            <div class="card-sub">${j.npcName} · Lv.${j.reqLv}+ 필요<\/div>
-            <div class="card-sub">${j.trialName || "다크로드 입문 시험 (즉시 전직)"}<\/div>
-          <\/div>
+      const next = state.jobTier === j.tier - 1;
+      const ready = next && state.level >= j.reqLv;
+      const skill = DATA.SKILLS.find(s => s.id === jobSkills[j.tier][0]);
+      return `<div class="item-card career ${done ? "finished" : ready ? "ready" : ""}">
+        <div class="npc-box"><img src="${getNpcSrc(j.npcId)}" class="pixelated" alt="${j.npcName}"/><\/div>
+        <div class="card-text">
+          <div class="career-name"><b>${j.tier}차<\/b> ${j.name} <small>Lv.${j.reqLv}<\/small><\/div>
+          <div class="card-sub">${j.npcName} · ${j.trialName ? "전직 시험" : "즉시 전직"}<\/div>
+          <div class="career-skill"><img src="${getSkillIcon(skill.id)}" class="pixelated" alt="">${skill.name}<\/div>
         <\/div>
-        <button data-job="${j.tier}" ${!ready ? "disabled" : ""} class="${ready ? "btn-amber" : "btn-muted"}" style="${done ? "background:#047857;color:#d1fae5;" : ""}">
-          ${done ? "완료" : ready ? "전직하기" : `Lv.${j.reqLv}`}
+        <button data-job="${j.tier}" ${!ready ? "disabled" : ""} class="${ready ? "btn-amber" : "btn-muted"}">
+          ${done ? "✓ 완료" : ready ? "전직하기" : next ? "Lv." + j.reqLv : (j.tier - 1) + "차 이후"}
         <\/button>
       <\/div>`;
     }).join("");
-    container.innerHTML = `<div class="stack-sm">${cards}<\/div>`;
-    container.querySelectorAll("[data-job]").forEach(b => b.addEventListener("click", () => { unlockAudio(); openJobModal(Number(b.getAttribute("data-job"))); }));
+    container.innerHTML = `<div class="stack">
+      <div class="career-banner"><strong>도적의 길<\/strong><span>${DATA.JOBS[state.jobTier].name} · Lv.${state.level}<\/span><\/div>
+      <div class="card-grid">${cards}<\/div><\/div>`;
+    container.querySelectorAll("[data-job]").forEach(b => b.addEventListener("click", () => {
+      unlockAudio(); openJobModal(Number(b.dataset.job));
+    }));
   }
+
 
   function renderRebirthTab(container) {
     const pv = calcRebirthPreview();
@@ -4013,7 +4577,7 @@ window.MAPLE_RULES = (() => {
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -4164,6 +4728,7 @@ window.MAPLE_RULES = (() => {
       img.src = getSkillIcon(icons[i]) || getItemSrc(icons[i]) || getItemSrc(i ? "2000006":"1302000");
       b.prepend(img);
     });
+    bindQuests();
     $("btnSaveModal").addEventListener("click", () => { openSettings(); });
     $("btnCloseSaveModal").addEventListener("click", () => closeModal("saveModal"));
     $("btnDownloadSave")?.addEventListener("click", downloadSaveFile);
@@ -4216,9 +4781,15 @@ window.MAPLE_RULES = (() => {
     $("btnCloseJobModal").addEventListener("click", () => closeModal("jobModal"));
     $("btnJobCancel").addEventListener("click", () => closeModal("jobModal"));
     $("btnJobAction").addEventListener("click", () => {
+      if ($("jobModal").classList.contains("success")) {
+        closeModal("jobModal");
+        document.querySelector('[data-tab="skills"]').click();
+        return;
+      }
       if (!pendingJobTier) return;
+      if (activeBoss) { showToast("진행 중인 보스전을 먼저 마쳐 주세요."); return; }
       const job = DATA.JOBS[pendingJobTier];
-      if (!job || state.level < job.reqLv) return;
+      if (!job || state.level < job.reqLv || job.tier !== state.jobTier + 1) return;
       closeModal("jobModal");
       if (!job.trialName) completeJobAdvancement(job.tier);
       else spawnTrialBoss(job);
@@ -4235,6 +4806,7 @@ window.MAPLE_RULES = (() => {
 
   function init() {
     loadGame();
+    prepareMentor();
     resetBattle();
     settleAway(state.savedAt);
     resetBattle();

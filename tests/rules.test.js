@@ -62,3 +62,71 @@ test("기록이 없거나 제한 시간을 초과하면 일반 몬스터만 사�
   assert.equal(idle({repeat:false}).bosses,20);
   assert.equal(idle({repeat:false}).mobs,200);
 });
+
+require("../src/quests.js");
+const Q = window.MAPLE_QUESTS;
+const adventurer = () => ({ quests: Q.journal(), level: 55, jobTier: 2, totalKills: 10,
+  bossKills: 2, ownedStars: {}, meso: 0, sp: 0, rebirthCount: 0, rebirthCrystals: 0 });
+
+test("적이 살아 있으면 집중 공격하고 처치하면 가까운 생존자만 고른다", () => {
+  const first = {x: 100, hp: 1}, near = {x: 81, hp: 1}, far = {x: 240, hp: 200};
+  const group = [first, far, near, {x: 105, hp: 0, dying: true}];
+  assert.equal(R.followupTarget(first, group, [first]), first);
+  first.dying = true;
+  assert.equal(R.followupTarget(first, group, [first]), near);
+  assert.equal(R.followupTarget(first, group, [first, near]), far);
+  assert.equal(R.followupTarget(first, group, [first, near, far]), null);
+});
+test("이전 세이브의 성장 기록을 인정하고 한 장의 보상은 한 번만 지급한다", () => {
+  const s = adventurer();
+  Q.observe(s);
+  assert.equal(Q.claimStory(s, 2), null);
+  assert.equal(Q.claimStory(s, 0).meso, 120);
+  assert.equal(Q.claimStory(s, 0), null);
+  assert.equal(s.meso, 120);
+  s.level = 1; s.jobTier = 0;
+  Q.observe(s);
+  assert.ok(Q.claimStory(s, 1));
+  assert.ok(Q.claimStory(s, 2));
+  assert.ok(Q.claimStory(s, 3));
+  assert.equal(Q.claimStory(s, 4), null);
+  assert.equal(s.quests.chapter, 4);
+});
+test("반복 의뢰는 수락한 목표만 진행하고 완료 후 다시 받을 수 있다", () => {
+  const s = adventurer();
+  const q = s.quests;
+  assert.ok(Q.accept(s,"hunt"));
+  assert.equal(Q.accept(s,"boss"),false);
+  Q.credit(q,"boss",80);
+  assert.equal(q.progress,0);
+  Q.credit(q,"hunt",59);
+  assert.equal(Q.claimJob(q,"hunt"),null);
+  Q.credit(q,"hunt",1000);
+  assert.equal(q.progress,60);
+  assert.equal(Q.claimJob(q,"hunt").exp,8);
+  assert.equal(Q.claimJob(q,"hunt"),null);
+  assert.ok(Q.accept(s,"hunt"));
+  assert.equal(q.completed,1);
+  assert.equal(q.progress,0);
+});
+test("일타쌍피는 전직 후 수락, 일반 처치와 별도 집계", () => {
+  const s = adventurer();
+  s.jobTier = 0;
+  assert.equal(Q.accept(s,"relay"),false);
+  s.jobTier = 1;
+  assert.ok(Q.accept(s,"relay"));
+  Q.credit(s.quests,"hunt",99);
+  Q.credit(s.quests,"relay",3);
+  assert.equal(Q.journal(s.quests).progress,3);
+  assert.deepEqual(Q.journal({active:"unknown",progress:55,chapter:-1}), Q.journal());
+});
+test("마지막 모험까지 순서대로 정산하고 환생 보상은 중복 지급하지 않는다", () => {
+  const s = adventurer();
+  Object.assign(s, {level:120,jobTier:4,bossKills:100,rebirthCount:1,
+    ownedStars:Object.fromEntries(data.THROWING_STARS.map(({id})=>[id,1]))});
+  Q.observe(s);
+  for (let i=0; i<Q.chapters.length; i++) assert.ok(Q.claimStory(s,i));
+  assert.equal(Q.story(s),null);
+  assert.equal(Q.claimStory(s,Q.chapters.length),null);
+  assert.equal(s.rebirthCrystals,20);
+});

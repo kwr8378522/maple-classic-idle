@@ -10,7 +10,7 @@ ORIGIN = "https://idle.test/"
 ERRORS = []
 
 
-def launch(browser, save):
+def launch(browser, save, stepped=False):
     page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark")
     page.set_default_timeout(5000)
     page.on("pageerror", lambda e: ERRORS.append(str(e)))
@@ -29,6 +29,20 @@ def launch(browser, save):
         return original.apply(this,args);
       };
     }""")
+    if stepped:
+        # Advance only the game's animation loop so individual casts are testable.
+        page.add_init_script("""{
+          const raf = window.requestAnimationFrame.bind(window);
+          let frame, now;
+          window.requestAnimationFrame = cb => {
+            if (cb.name !== 'step') return raf(cb);
+            frame = cb;
+            if (now === undefined) now = performance.now();
+          };
+          window.advanceCombat = seconds => {
+            for (let i=0; i<Math.round(seconds*50); i++) frame(now += 20);
+          };
+        }""")
     page.goto(ORIGIN)
     page.wait_for_selector("#tabBody .item-card")
     return page
@@ -79,6 +93,8 @@ def progress(browser):
     page.click('[data-job="1"]')
     page.click("#btnJobAction")
     assert read(page)["equippedStar"] == "2070001"
+    assert page.inner_text("#jobModalTitle") == "전직 완료"
+    page.click("#btnJobCancel")
     page.evaluate("ticks.length = 0")
     page.wait_for_function("ticks.length >= 2")
     results = page.evaluate("ticks")
@@ -152,11 +168,120 @@ def saves(browser):
     print("Legacy star, save code, v0.1 JSON import and failed backup protection OK", flush=True)
 
 
+def tick(page, seconds):
+    page.evaluate("time => window.advanceCombat(time)", seconds)
+
+
+def quest_and_relay(browser):
+    page = launch(browser, {"level": 35, "jobTier": 1, "meso": 500, "bgm": False, "sound": False,
+                            "totalKills": 10}, stepped=True)
+    page.click("#questButton")
+    assert page.is_visible('[data-claim-story="0"]:enabled')
+    page.click('[data-claim-story="0"]')
+    assert read(page)["meso"] == 620 and read(page)["quests"]["chapter"] == 1
+    page.click("#questRepeat")
+    page.click('[data-accept="relay"]')
+    tick(page, 1)
+    assert page.locator("#questBody progress").get_attribute("value") == "1"
+    page.click("#closeQuests")
+    page.click("#btnSaveModal")
+    page.click("#btnManualSave")
+    assert read(page)["totalKills"] == 12  # One cast, two unique enemies.
+    page.reload()
+    assert read(page)["quests"]["progress"] == 1
+    tick(page, 8)
+    page.click("#questButton")
+    page.click("#questRepeat")
+    assert page.locator("#questBody progress").get_attribute("value") == "8"
+    page.click('[data-claim-job="relay"]')
+    reward = read(page)
+    assert reward["quests"]["completed"] == 1 and not reward["quests"]["active"]
+    assert reward["exp"] > 18 * 24
+    page.click('[data-accept="boss"]')
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click('[data-give-up="boss"]')
+    assert not read(page)["quests"]["active"]
+    page.click("#questHistory")
+    assert "첫 번째 심부름" in page.inner_text("#questBody")
+    page.click("#closeQuests")
+    page.click('[data-qty="10"]')
+    assert "+10" in page.inner_text('[data-up="luk"]')
+    page.click('[data-qty="1"]')
+    before = reward["meso"]
+    page.click('[data-up="luk"]')
+    assert read(page)["upgrades"]["luk"] == 1 and read(page)["meso"] == before - 35
+    page.close()
+    print("Two enemies per Lucky Seven, quest progress, save, claiming and stat buttons OK", flush=True)
+
+
+def attack_edges(browser):
+    default = {"level": 35, "jobTier": 1, "sound": False, "bgm": False,
+               "quests": {"active": "relay"}}
+    page = launch(browser, {**default, "stageIndex": 2, "maxStageUnlocked": 2}, stepped=True)
+    tick(page, 1)
+    page.click("#btnToggleDmgWin")
+    hits = page.locator("#dwHitLog .dw-row .truncate").all_inner_texts()
+    assert len(hits) == 2 and hits[0] == hits[1] and page.inner_text("#dwKills") == "0"
+    page.close()
+
+    page = launch(browser, default, stepped=True)
+    tick(page, .46)  # Enter the boss arena with both stars still in flight.
+    page.click("#btnChallengeBoss")
+    tick(page, .6)
+    page.click("#btnToggleDmgWin")
+    assert page.locator("#dwHitLog .dw-row").count() == 0
+    assert page.inner_text("#bossHpText") == "364 / 364"
+    page.close()
+
+    page = launch(browser, {**default, "jobTier": 4, "level": 120,
+                            "skills": {"4121007": 1}}, stepped=True)
+    tick(page, 1)
+    page.click("#btnSaveModal")
+    page.click("#btnManualSave")
+    assert read(page)["totalKills"] == 3 and read(page)["quests"]["progress"] == 2
+    page.close()
+    print("Focus fire, no shots across arena changes, triple throw OK", flush=True)
+
+
+
+def trial(browser):
+    for tier, level in ((2, 30), (3, 70), (4, 120)):
+        page = launch(browser, {"level": level, "jobTier": tier-1, "bgm": False, "sound": False,
+                                "upgrades": {"att": 450, "luk": 450, "haste": 30},
+                                "blessings": {"shadowBook": 12, "starSeeker": 10} if tier == 4 else {},
+                                "skills": {"4001344": 20},
+                                "activeTab": "job"}, stepped=True)
+        page.set_viewport_size({"width": 320, "height": 580})
+        page.click(f'[data-job="{tier}"]')
+        assert "45초" in page.inner_text("#jobModalReqBox")
+        assert page.evaluate("jobModal.querySelector('.modal-body').scrollWidth <= jobModal.querySelector('.modal-body').clientWidth")
+        page.click("#btnJobAction")
+        assert page.is_visible("#btnRetreatBoss")
+        tick(page, 6)
+        assert read(page)["jobTier"] == tier, (tier, page.inner_text("#bossHpText"))
+        assert page.inner_text("#jobModalTitle") == "전직 완료"
+        page.click("#btnJobAction")
+        assert page.locator('[data-tab="skills"][role="tab"]').get_attribute("aria-selected") == "true"
+        page.close()
+    page = launch(browser, {"level": 120, "jobTier": 3, "sound": False, "bgm": False,
+                            "activeTab": "job", "quests": {"active": "boss"}}, stepped=True)
+    page.click('[data-job="4"]')
+    page.click("#btnJobAction")
+    tick(page, 21)
+    assert read(page)["jobTier"] == 3 and read(page)["quests"]["progress"] == 0
+    assert "재도전" in page.inner_text("#jobModalTitle")
+    page.click("#btnJobAction")
+    assert page.is_visible("#btnRetreatBoss")
+    page.close()
+    print("Advancement trials, reward windows at 320px, loss and retry OK", flush=True)
+
+
+
 def away(browser):
     page = launch(browser, {"level": 125, "jobTier": 4, "rebirthCount": 10, "bgm": False,
                             "sound": False, "skills": {"4121007": 20, "4111002": 5},
                             "autoBoss": True, "autoRepeat": True, "clears": {"n0": True},
-                            "autoClears": {"n0": 8}, "savedAt": 1})
+                            "autoClears": {"n0": 8}, "quests": {"active": "boss", "chapter": 2}, "savedAt": 1})
     assert "12시간 0분" in page.inner_text("#awayText")
     data = read(page)
     assert data["bossKills"] == 5400 and data["ownedStars"]["2070001"] == 20
@@ -169,6 +294,7 @@ def away(browser):
     page.click("#btnRbConfirm")
     result = read(page)
     assert result["rebirthCount"] == 11 and result["ownedStars"]["2070001"] == 20
+    assert result["quests"]["chapter"] == 2 and result["quests"]["progress"] == 5
     assert result["petExp"] >= 5400 and not result["autoClears"]
     tab(page, "book")
     page.click("#dojo")
@@ -184,6 +310,9 @@ if __name__ == "__main__":
             display(chromium)
             progress(chromium)
             saves(chromium)
+            quest_and_relay(chromium)
+            attack_edges(chromium)
+            trial(chromium)
             away(chromium)
         finally:
             chromium.close()
