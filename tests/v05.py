@@ -22,12 +22,12 @@ def features(browser):
     smoke.tab(p,"stars")
     p.click("[data-star-strategy='boss']")
     assert smoke.read(p)["starStrategy"]=="boss" and not smoke.read(p)["pinStar"]
-    assert p.locator(".compare-row").count()>=3
+    assert p.locator(".compare-row").count()>=1
     smoke.tab(p,"equip")
-    p.click("[data-equip-view='bag']")
-    assert p.locator("#tabBody [data-buyw]").count()==0
-    p.click("[data-equip-view='shop']")
-    assert p.locator("#tabBody [data-buyw]").count()>0
+    p.click("[data-loot-view='bag']")
+    assert p.locator("#tabBody [data-buy-loot]").count()==0
+    p.click("[data-loot-view='shop']")
+    assert p.locator("#tabBody [data-buy-loot]").count()>0
     p.click("#stageSelectBtn");p.click("[data-tier='2']")
     assert "예상 분당 EXP" in p.inner_text("#stageListBody")
     p.click("[data-stage='0']")

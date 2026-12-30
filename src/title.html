@@ -31,10 +31,12 @@
             <div class="signPost" aria-hidden="true"></div>
             <div class="plank">
               <div class="characterSlot">
+                <label for="nicknameInput">닉네임</label><input id="nicknameInput" type="text" maxlength="12" placeholder="닉네임 입력" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nicknameHint">
+                <small id="nicknameHint" role="status">한글·영문·숫자·_ 2~12자</small>
                 <span>캐릭터</span><strong id="savePreview"></strong>
                 <span>사냥터</span><strong id="mapPreview"></strong>
               </div>
-              <button id="startGame" aria-describedby="savePreview mapPreview">게임 시작</button>
+              <button id="startGame" aria-describedby="savePreview mapPreview nicknameHint">게임 시작</button>
             </div>
             <div class="plank signMenu">
               <button id="replayIntro">인트로 다시 보기</button>
@@ -43,7 +45,7 @@
           </div>
         </div>
         <div class="titleCredit">MapleClassicIdle &nbsp; · &nbsp; 비공식 팬 게임</div>
-        <div class="ver">Ver. 0.5.0</div>
+        <div class="ver">Ver. 0.6.0</div>
         <svg aria-hidden="true" class="pressedLeaf" viewBox="0 0 104 112">
           <defs>
             <linearGradient id="mapleAutumn" x2=".36" y2="1">

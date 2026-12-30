@@ -363,6 +363,19 @@ window.MAPLE_DATA = (() => {
     { slot: "cape", id: "1102084", name: "핑크 가이아 망토", reqLv: 65, att: 8, luk: 6, cost: 420000 },
   ];
 
+  const FIELD_GEAR = [
+    {id:"field_0",name:"숲의 냄비뚜껑",slot:"hat",reqLv:5,att:1,luk:2,cost:300,icon:"1002109"},
+    {id:"field_1",name:"광부의 작업 장갑",slot:"glove",reqLv:15,att:5,luk:3,cost:900,icon:"1082149"},
+    {id:"field_2",name:"스텀피의 나뭇잎 망토",slot:"cape",reqLv:22,att:3,luk:5,cost:2200,icon:"1102041"},
+    {id:"field_3",name:"시간의 장갑",slot:"glove",reqLv:35,att:9,luk:7,cost:9500,icon:"1082149"},
+    {id:"field_4",name:"머쉬맘의 독구름 가운",slot:"robe",reqLv:50,att:5,luk:13,cost:28000,icon:"1050018"},
+    {id:"field_5",name:"설원의 가죽 망토",slot:"cape",reqLv:58,att:8,luk:10,cost:88000,icon:"1102084"},
+    {id:"field_6",name:"발록의 검은 아대",reqJob:1,weaponType:"claw",reqLv:78,att:44,luk:10,cost:400000,icon:"1472031"},
+    {id:"field_7",name:"그리프의 날개 망토",slot:"cape",reqLv:92,att:12,luk:15,cost:900000,icon:"1102084"},
+    {id:"field_8",name:"자쿰의 영혼 투구",slot:"hat",reqLv:105,att:10,luk:27,cost:2400000,icon:"1002357"}
+  ].map((x,i)=>({...x,dropOnly:true,sourceStage:i}));
+  for(const item of FIELD_GEAR) (item.slot?ARMORS:WEAPONS).push(item);
+
   // Permanent Rebirth Blessings (환생의 제단)
   const REBIRTH_BLESSINGS = [
     { key: "shadowBook", name: "그림자 비급", icon: "4121007", baseCost: 1, growth: 1.55, maxLv: 50, desc: "최종 데미지 +35% / Lv" },
@@ -373,5 +386,5 @@ window.MAPLE_DATA = (() => {
     { key: "memory", name: "나이트로드의 기억", icon: "4111002", baseCost: 2, growth: 1.75, maxLv: 25, desc: "장비 가격 -4% & 시작 메소↑ / Lv" },
   ];
 
-  return { JOBS, SKILLS, THROWING_STARS, STAGES, STAT_UPGRADES, WEAPONS, ARMORS, REBIRTH_BLESSINGS };
+  return { JOBS, SKILLS, THROWING_STARS, STAGES, STAT_UPGRADES, WEAPONS, ARMORS, FIELD_GEAR, REBIRTH_BLESSINGS };
 })();

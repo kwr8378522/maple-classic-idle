@@ -3,6 +3,14 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   const $ = id => document.getElementById(id);
   const screen = $("titleScreen");
   const start = $("startGame");
+  const nick = $("nicknameInput"), nickHint = $("nicknameHint");
+  const validNickname = value => window.MAPLE_CHAT?.normalizeNickname(value) || "";
+  const defaultHint = "한글·영문·숫자·_ 2~12자";
+  function nicknameNotice(error=false) {
+    nick.setAttribute("aria-invalid",String(error));
+    nickHint.textContent = error ? "닉네임을 2~12자로 입력하세요." : nick.readOnly ? "저장된 닉네임" : defaultHint;
+    nickHint.classList.toggle("nickname-error",error);
+  }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const wzTime = 2400, nxTime = 1950;
   screen.style.setProperty("--wz-time", wzTime + "ms");
@@ -96,6 +104,10 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       : "Lv.1 · 초보자";
     $("mapPreview").textContent = (data.STAGES[saved?.stageIndex] || data.STAGES[0]).name;
     start.textContent = saved ? "이어하기" : "게임 시작";
+    const savedName = validNickname(saved?.nickname);
+    if(savedName)nick.value=savedName;
+    nick.readOnly=!!savedName;
+    nicknameNotice();
   }
 
   function showBook() {
@@ -127,11 +139,13 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function enter(event) {
     event.stopPropagation();
     if (screen.dataset.scene !== "book") return;
+    const nickname = validNickname(readSave()?.nickname) || validNickname(nick.value);
+    if(!nickname){nicknameNotice(true);nick.focus({preventScroll:true});return;}
     screen.dataset.scene = "opening";
     window.removeEventListener("storage", preview);
     document.removeEventListener("keydown", shortcuts);
     if (audio && audio.state !== "closed") audio.close().catch(() => {});
-    enterGame();
+    enterGame(nickname);
     const finish = () => {
       screen.remove();
       $("appShell").inert = false;
@@ -147,6 +161,10 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     if (event.key === "Escape" && scene !== "book") {
       event.preventDefault();
       showBook();
+      return;
+    }
+    if (event.target instanceof HTMLInputElement) {
+      if (event.key === "Enter" && scene === "book") { event.preventDefault(); enter(event); }
       return;
     }
     if (!["Enter", " "].includes(event.key)) return;
@@ -170,7 +188,8 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   });
   $("replayIntro").addEventListener("click", play);
   $("introSound").addEventListener("click", () => { sound = !sound; updateSound(); });
-  start.addEventListener("click", enter, {once:true});
+  nick.addEventListener("input",()=>nicknameNotice());
+  start.addEventListener("click", enter);
   if (reduced.matches) showBook();
   else if (!sound) play();
 };

@@ -92,3 +92,14 @@ body:has(#titleScreen){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #titleScreen,#titleScreen *{animation:none!important}
 }
+
+/* Nickname row follows the same wooden character slot visual language. */
+.characterSlot label{white-space:nowrap}
+#nicknameInput{font:inherit;line-height:1.1;color:#fff8d7;background:#63320c;border:1px solid #472109;border-radius:3px;
+  box-shadow:inset 1px 2px 3px #4b1e0891,0 1px #e49b62;min-width:0;width:100%;padding:.44em .4em;text-align:left}
+#nicknameInput::placeholder{color:#f8dba3}
+#nicknameInput:focus{outline:2px solid #ffd963;outline-offset:1px}
+#nicknameInput[readonly]{opacity:.9}
+#nicknameHint{grid-column:1 / -1;font-size:.72em;color:#ffe9b2;min-width:0;line-height:1.1;text-align:left}
+#nicknameHint.nickname-error{color:#ffcfc3;font-weight:900}
+@media(max-height:490px) and (orientation:landscape){#nicknameInput{padding:.32em .36em}#nicknameHint{font-size:.65em}}

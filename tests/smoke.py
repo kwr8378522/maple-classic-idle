@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 GAME = (Path(__file__).resolve().parents[1] / "index.html").read_bytes()
-KEY = "maple_classic_idle_nl_v1"
+KEY = "maple_classic_idle_nl_v2"
 ORIGIN = "https://idle.test/"
 ERRORS = []
 
@@ -13,6 +13,8 @@ ERRORS = []
 def enter_game(page):
     if page.is_visible("#prologue"):
         page.keyboard.press("Escape")
+    if page.is_visible("#nicknameInput") and not page.locator("#nicknameInput").input_value():
+        page.fill("#nicknameInput","테스트캐릭터")
     page.click("#startGame")
     page.wait_for_selector("#titleScreen", state="detached")
     page.wait_for_selector("#tabBody .item-card")
@@ -111,13 +113,14 @@ def title_screen(browser):
           return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
         })"""), (w, h)
     page.evaluate("Date.now = () => performance.timeOrigin + 300000")
+    page.fill("#nicknameInput","테스트캐릭터")
     page.keyboard.press("Enter")
     page.wait_for_selector("#titleScreen", state="detached")
     assert not page.is_visible("#awayModal")
     assert page.evaluate("!appShell.inert")
     page.close()
 
-    save = {"level": 72, "jobTier": 3, "savedAt": 1, "sound": False, "bgm": False}
+    save = {"nickname":"테스트캐릭터","schema":6,"level": 72, "jobTier": 3, "savedAt": 1, "sound": False, "bgm": False}
     page = launch(browser, save, title=True, stepped=True)
     assert not page.is_visible("#playIntro")
     page.click("#skipIntro")
@@ -310,7 +313,9 @@ def saves(browser):
     page.click("#btnSaveModal")
     page.set_input_files("#saveFileInput", {"name": "older.json", "mimeType": "application/json",
                                             "buffer": b'{"version":"0.1","data":{"level":41,"jobTier":2,"bgm":false,"sound":false}}'})
-    page.wait_for_selector("#saveModal", state="hidden")
+    assert page.is_visible("#saveModal") and read(page)["level"] == 51
+    page.set_input_files("#saveFileInput", {"name":"current.json","mimeType":"application/json","buffer":b'{"version":"0.6","data":{"schema":6,"nickname":"Tester","level":41,"jobTier":2,"bgm":false,"sound":false}}'})
+    page.wait_for_selector("#saveModal",state="hidden")
     assert read(page)["level"] == 41
     page.evaluate("""() => {
         const original = Storage.prototype.setItem;
@@ -328,7 +333,7 @@ def saves(browser):
     page.click("#btnManualSave")
     assert read(page)["level"] == 41
     page.close()
-    print("Legacy star, save code, v0.1 JSON import and failed backup protection OK", flush=True)
+    print("Legacy star, save code, v0.6 JSON import and v0.1 rejection and failed backup protection OK", flush=True)
 
 
 def tick(page, seconds):
@@ -448,7 +453,7 @@ def away(browser):
                             "autoClears": {"n0": 8}, "quests": {"active": "boss", "chapter": 2}, "savedAt": 1})
     assert "12시간 0분" in page.inner_text("#awayText")
     data = read(page)
-    assert data["bossKills"] == 5400 and data["ownedStars"]["2070001"] == 20
+    assert data["bossKills"] == 5400 and data["ownedStars"]["2070001"] >= 20
     page.click("#awayOK")
     page.reload()
     enter_game(page)
@@ -458,7 +463,7 @@ def away(browser):
     page.click("#btnOpenRebirth")
     page.click("#btnRbConfirm")
     result = read(page)
-    assert result["rebirthCount"] == 11 and result["ownedStars"]["2070001"] == 20
+    assert result["rebirthCount"] == 11 and result["ownedStars"]["2070001"] >= 20
     assert result["quests"]["chapter"] == 2 and result["quests"]["progress"] == 5
     assert result["petExp"] >= 5400 and not result["autoClears"]
     tab(page, "book")

@@ -1,0 +1,30 @@
+/* Classic metallic chat rail, with a drawer that overlays the field only when open. */
+#worldChatMount{position:relative;flex:none;min-width:0;z-index:7;color:#1c3145;font:11px/1.5 Tahoma,"돋움",sans-serif;background:#e5edf7;border-top:1px solid #334a63}
+.wc-bar{display:flex;align-items:center;gap:4px;min-height:26px;padding:2px 5px;background:linear-gradient(#d9e7f4,#b1c4da);box-shadow:inset 0 1px #fff}
+.wc-title{font-size:10px;color:#264966;font-weight:900;white-space:nowrap;flex:none}
+.wc-tag{font-size:8px;background:#64788c;color:#fff;padding:0 4px;border-radius:4px;flex:none}
+.wc-preview{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#25384b}
+.wc-preview[data-kind=rare]{font-weight:900;color:#994700}
+#worldChatMount button{padding:1px 6px;height:22px;min-height:22px;line-height:1.1;font-size:10px}
+.wc-toggle{margin-left:auto}
+.wc-drawer{position:absolute;bottom:100%;left:4px;right:4px;display:none;padding:5px 5px 4px;border:2px solid #45637d;border-radius:7px 7px 0 0;background:linear-gradient(#dceaf8,#f4faff);box-shadow:0 -3px 12px #17334465}
+.wc-expanded .wc-drawer{display:block}
+.wc-hint{display:block;padding:1px 4px 4px;font-size:10px;color:#47627b}
+.wc-log{height:min(162px,28vh);overflow:auto;overscroll-behavior:contain;padding:3px 5px;border:1px solid #8ba3b8;border-radius:3px;background:#f9fcff;scrollbar-width:thin}
+.wc-line{display:flex;align-items:baseline;gap:5px;padding:2px 0;font-size:11px;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.wc-line:nth-child(even){background:#eaf3fc88}
+.wc-who{font-weight:800;color:#2e5576;flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wc-message{min-width:0;flex:1;white-space:pre-wrap}
+.wc-line.wc-me{color:#126638;background:#e1f3da}
+.wc-me .wc-who{color:#116137}
+.wc-line.wc-notice .wc-who,.wc-line.wc-upgrade .wc-who{color:#9b4604}
+.wc-line.wc-notice{color:#814c13}
+.wc-line.wc-upgrade{color:#19713d;background:#edf7e5}
+.wc-line.wc-rare{background:linear-gradient(90deg,#fff0b9,#f8dfed);color:#922d82;font-weight:900}
+.wc-rare .wc-who{color:#a43b01}
+.wc-form{display:flex;gap:4px;margin-top:5px}
+.wc-form .wc-input{min-width:0;flex:1;padding:5px 6px;font:inherit;color:#233a52;background:white;border-radius:4px;border:1px solid #7b9ab3}
+#worldChatMount .wc-send{height:28px;padding:0 9px;background:linear-gradient(#ffda8c,#ffa237);color:#603308}
+@media(max-width:365px){.wc-tag{display:none}.wc-bar{gap:3px}.wc-title{font-size:9px}.wc-preview{font-size:10px}.wc-drawer{left:1px;right:1px}.wc-log{height:min(135px,25vh)}}
+
+.wc-line.wc-npc-event{background:#e5e9f2;color:#536d90;font-weight:800}.wc-npc-event .wc-who{color:#3b5478}
