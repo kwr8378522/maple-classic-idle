@@ -10,3 +10,15 @@ test('large damage placement never overlaps across nearby enemies',()=>{
  assert(p.has(0));assert(p.size<18);const boxes=[...p.values()];
  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top);}
 });
+
+test('all three original damage palettes have matching embedded Korean units',()=>{
+ require('../src/damage-units.js');
+ const palettes=window.MAPLE_DAMAGE_UNITS;
+ for(const set of ['NoRed0','NoCri0','NoViolet0']){
+   const p=palettes[set];
+   for(const symbol of '만억조경해자양구간정재극'){
+     assert(p[symbol].src.startsWith('data:image/png;base64,'));
+     assert(p[symbol].w>=25 && p[symbol].h>=28);
+   }
+ }
+});

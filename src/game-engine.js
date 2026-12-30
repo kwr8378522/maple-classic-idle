@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.7.0) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.7.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -66,7 +66,7 @@
   }
 
   function getDamageSprite(setName, key) {
-    const raw = RAW_ASSETS.damage?.[setName]?.[key];
+    const raw = RAW_ASSETS.damage?.[setName]?.[key] || window.MAPLE_DAMAGE_UNITS?.[setName]?.[key];
     if (!raw) return null;
     const ck = `${setName}:${key}`;
     if (!_cache.damage[ck]) _cache.damage[ck] = { ...raw, img: makeImg(raw.src) };
@@ -191,6 +191,7 @@
       getDamageSprite("NoViolet0", String(i));
     }
     getDamageSprite("NoCri1", "effect");
+    for(const set of ["NoRed0","NoCri0","NoViolet0"])for(const key of Object.keys(window.MAPLE_DAMAGE_UNITS[set]))getDamageSprite(set,key);
   }
 
   // ===================== AUDIO: REAL 2007 BGM + REAL WZ WEB AUDIO SFX =====================
@@ -1949,82 +1950,70 @@
     return true;
   }
 
-  function drawMapleDamage(d,placement) {
-    if (d.age < 0) return;
-    const ratio = clamp(d.age / d.life, 0, 1);
-    const alpha = ratio > 0.68 ? 1 - (ratio - 0.68) / 0.32 : 1;
-    const popScale = d.age < 0.05
-      ? (0.88 + (d.age / 0.05) * 0.17)
-      : d.age < 0.11
-        ? (1.05 - ((d.age - 0.05) / 0.06) * 0.05)
-        : 1.0;
-    const easeUp = 1 - Math.pow(1 - ratio, 2);
-    const cx = d.x;
-    const cy = d.y - easeUp * 38;
-    const str = damageText(d.amount);
-    // Preserve classic sprites for up to four digits; large values use a clean,
-    // horizontally compressed Korean-unit label rather than overlapping digit sprites.
-    if(d.amount>=10000){
-      ctx.save();ctx.globalAlpha=alpha;ctx.textAlign="center";ctx.textBaseline="bottom";
-      ctx.font="bold "+Math.round((d.crit?23:20)*popScale)+"px 'Noto Sans KR',Arial,sans-serif";
-      if(!placement){ctx.restore();return;}
-      const maxW=placement.right-placement.left-4,x=placement.x,y=placement.y;
-      ctx.lineJoin="round";ctx.lineWidth=4;ctx.strokeStyle="#392618";ctx.strokeText(str,x,y,maxW);
-      ctx.lineWidth=2;ctx.strokeStyle="#fff3bf";ctx.strokeText(str,x,y,maxW);
-      ctx.fillStyle=d.crit?"#ff8c21":d.isViolet?"#ad7cfa":"#fff5cf";ctx.fillText(str,x,y,maxW);ctx.restore();return;
+  // Both digits and Hangul units share the original pixel-atlas style.
+  // Long values are uniformly scaled, never squashed into a plain-text label.
+  function damageLayout(d){
+    const ratio=clamp(d.age/d.life,0,1);
+    const popScale=d.age<.05?.88+(d.age/.05)*.17:d.age<.11?1.05-((d.age-.05)/.06)*.05:1;
+    const str=damageText(d.amount),large=d.amount>=10000;
+    const setName=d.crit?"NoCri0":d.isViolet?"NoViolet0":"NoRed0";
+    const sprites=[];let totalW=0,refH=0,ready=true;
+    for(let i=0;i<str.length;i++){
+      const ch=str[i],sp=getDamageSprite(setName,ch);
+      if(!sp){ready=false;break;}
+      if(!sp.img?.complete||!sp.img.naturalWidth)ready=false;
+      const unit=!/^\d$/.test(ch);
+      // Extra tracking on long strings keeps the outline and syllables distinct.
+      const adv=large?Math.round(sp.w*(unit?.99:.89)):Math.max(14,Math.round(sp.w*.78));
+      sprites.push({sp,adv,i,unit});refH=Math.max(refH,sp.h);
+      totalW+=i===str.length-1?sp.w:adv;
     }
-    const setName = d.crit ? "NoCri0" : (d.isViolet ? "NoViolet0" : "NoRed0");
-
-    const firstCheck = getDamageSprite(setName, str[0]);
-    if (!firstCheck || !firstCheck.img || !firstCheck.img.complete || firstCheck.img.naturalWidth === 0) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.font = `bold ${d.crit ? 22 : 18}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#000";
-      ctx.fillStyle = d.crit ? "#facc15" : (d.isViolet ? "#c084fc" : "#fb923c");
-      ctx.strokeText(str, cx, cy);
-      ctx.fillText(str, cx, cy);
-      ctx.restore();
-      return;
+    if(!refH)refH=d.crit?39:33;
+    if(!ready){ctx.font="bold "+refH+"px sans-serif";totalW=Math.max(totalW,ctx.measureText(str).width);}
+    const widthLimit=large?Math.max(112,viewW*(activeBoss?.60:.54)):activeBoss?viewW*.35:Math.max(51,viewW*.13);
+    const ds=clamp((d.worldScale||.9)*.95,.62,.95);
+    const scale=Math.min((d.crit?.90:.86)*popScale*ds,widthLimit/Math.max(1,totalW));
+    return {str,setName,sprites,ready,totalW,refH,scale,large,
+      y:d.y-(1-Math.pow(1-ratio,2))*38,
+      alpha:ratio>.68?1-(ratio-.68)/.32:1};
+  }
+  function drawMapleDamage(d,placement,layout) {
+    if(d.age<0)return;
+    const l=layout||damageLayout(d);
+    if(l.large&&!placement)return;
+    const margin=l.totalW*l.scale*.5+3;
+    const x=placement?placement.x:clamp(d.x,margin,viewW-margin),y=placement?placement.y:l.y;
+    ctx.save();ctx.globalAlpha=l.alpha;ctx.translate(Math.round(x),Math.round(y));ctx.scale(l.scale,l.scale);ctx.imageSmoothingEnabled=false;
+    if(!l.ready){
+      // During initial image decoding only, use matching gradient and outline.
+      ctx.font="bold "+l.refH+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";
+      const grad=ctx.createLinearGradient(0,-l.refH,0,0);
+      const colors=d.crit?["#dd0000","#ff55ee"]:d.isViolet?["#7733ee","#ee11cc"]:["#ff3322","#ffee11"];
+      grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);
+      ctx.lineWidth=5;ctx.strokeStyle="#0b0c0e";ctx.strokeText(l.str,0,0,l.totalW);
+      ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.strokeText(l.str,0,0,l.totalW);
+      ctx.fillStyle=grad;ctx.fillText(l.str,0,0,l.totalW);ctx.restore();return;
     }
-
-    const sprites = [];
-    let totalW = 0, refH = 0;
-    for (let i = 0; i < str.length; i++) {
-      const sp = getDamageSprite(setName, str[i]);
-      if (sp && sp.img && sp.img.complete && sp.img.naturalWidth > 0) {
-        const adv = Math.max(14, Math.round(sp.w * 0.78));
-        sprites.push({ sp, adv, i });
-        refH = Math.max(refH, sp.h);
-        totalW += i === str.length - 1 ? sp.w : adv;
+    let cursorX=-l.totalW/2;
+    if(d.crit){
+      const eff=getDamageSprite("NoCri1","effect");
+      if(eff?.img?.complete&&eff.img.naturalWidth){
+        if(l.large){
+          // Keep the existing critical flash inside the long label's own lane.
+          ctx.globalAlpha=l.alpha*.72;
+          ctx.drawImage(eff.img,cursorX,-l.refH,Math.min(eff.w*.76,l.refH*1.45),l.refH);
+          ctx.globalAlpha=l.alpha;
+        }else{
+          const ew=eff.w*.82,eh=eff.h*.82;
+          ctx.drawImage(eff.img,cursorX-ew*.42,-l.refH*.5-eh*.56,ew,eh);
+        }
       }
     }
-    if (!refH) refH = 33;
-    const dmgScale = clamp((d.worldScale || 0.9) * 0.95, 0.62, 0.95);
-    // Keep multi-target hits legible on narrow fields and avoid clipping a screen edge.
-    const widthLimit = activeBoss ? viewW * .35 : Math.max(51, viewW * .13);
-    const drawScale = Math.min((d.crit ? 0.90 : 0.86) * popScale * dmgScale, widthLimit / totalW);
-    const margin = totalW * drawScale * .5 + 3;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(Math.round(clamp(cx, margin, viewW - margin)), Math.round(cy));
-    ctx.scale(drawScale, drawScale);
-
-    let cursorX = -totalW / 2;
-    if (d.crit) {
-      const eff = getDamageSprite("NoCri1", "effect");
-      if (eff && eff.img && eff.img.complete && eff.img.naturalWidth > 0) {
-        const ew = eff.w * 0.82, eh = eff.h * 0.82;
-        ctx.drawImage(eff.img, cursorX - ew * 0.42, -refH * 0.5 - eh * 0.56, ew, eh);
-      }
-    }
-    for (const item of sprites) {
-      const waveY = Math.round(Math.sin(item.i * 1.9) * 1.2);
-      const baseTop = -refH + Math.round((refH - item.sp.h) * 0.5);
-      ctx.drawImage(item.sp.img, cursorX, baseTop + waveY);
-      cursorX += item.adv;
+    for(const item of l.sprites){
+      const waveY=l.large?0:Math.round(Math.sin(item.i*1.9)*1.2);
+      const baseTop=-l.refH+Math.round((l.refH-item.sp.h)*.5)+(item.unit?1:0);
+      ctx.drawImage(item.sp.img,Math.round(cursorX),baseTop+waveY);
+      cursorX+=item.adv;
     }
     ctx.restore();
   }
@@ -2266,20 +2255,17 @@
       if (s) drawSheet(s, player.x, groundY - 6, (jobUpEff.t / jobUpEff.dur) * s.frames, false, (s.natScale || 1) * worldScale * 0.85, 1);
     }
 
-    const large=[];
+    const large=[],layouts=new Map();
     ctx.save();
     for(const d of dmgPopups.slice().reverse()){
-      if(d.amount<10000||d.age<0)continue;
-      const ratio=clamp(d.age/d.life,0,1),popScale=d.age<.05?(.88+(d.age/.05)*.17):d.age<.11?(1.05-((d.age-.05)/.06)*.05):1;
-      ctx.font="bold "+Math.round((d.crit?23:20)*popScale)+"px 'Noto Sans KR',Arial,sans-serif";
-      large.push({key:d,x:d.x,y:d.y-(1-Math.pow(1-ratio,2))*38,width:Math.min(ctx.measureText(damageText(d.amount)).width+8,Math.max(110,viewW*(activeBoss?.45:.31))),height:Math.round((d.crit?23:20)*popScale)+6});
+      if(d.age<0)continue;
+      d.worldScale=worldScale;
+      const l=damageLayout(d);layouts.set(d,l);
+      if(l.large)large.push({key:d,x:d.x,y:l.y,width:l.totalW*l.scale+6,height:l.refH*l.scale+4});
     }
     ctx.restore();
-    const placed=window.MAPLE_DAMAGE.place(large,viewW,36,Math.max(36,groundY-36));
-    for (const d of dmgPopups) {
-      d.worldScale = worldScale;
-      drawMapleDamage(d,placed.get(d));
-    }
+    const placed=window.MAPLE_DAMAGE.place(large,viewW,34,Math.max(34,groundY-25));
+    for(const d of dmgPopups) drawMapleDamage(d,placed.get(d),layouts.get(d));
 
     if (screenFlash > 0) {
       ctx.fillStyle = `rgba(224,242,254,${screenFlash * 0.55})`;
@@ -3620,7 +3606,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.0", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

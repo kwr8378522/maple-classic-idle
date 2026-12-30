@@ -68,9 +68,16 @@ def exercise(browser):
     assert "미스틱 숲의 냄비뚜껑" in p.locator("#worldChatMount").text_content()
     p.locator("#lootBanner .btn-amber").click()
     # Large hits are actually rendered with a Korean-unit label.
-    p.evaluate("""() => {window.hitLabels=[];let original=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){if(/[만억조]/.test(t))hitLabels.push(t);return original.call(this,t,...a)}}""")
+    p.evaluate("""() => {
+      window.hitLabels=[];const maps=Object.values(window.MAPLE_DAMAGE_UNITS);
+      const unitSources=new Set(maps.flatMap(m=>Object.values(m).map(i=>i.src)));
+      const digitSources=new Set(Object.values(__MAPLE_ASSETS__.damage).flatMap(m=>Object.entries(m).filter(([k])=>/^[0-9]$/.test(k)).map(([,i])=>i.src)));
+      const original=CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage=function(im,...a){if(unitSources.has(im?.src))hitLabels.push('unit');if(digitSources.has(im?.src))hitLabels.push('digit');return original.call(this,im,...a)};
+      }""")
+    p.wait_for_timeout(500)
     smoke.tick(p,3)
-    assert p.evaluate("hitLabels.some(x=>/^[0-9]+[만억조]/.test(x))")
+    assert p.evaluate("hitLabels.includes('unit') && hitLabels.includes('digit')")
     smoke.tab(p,"book")
     assert "미스틱" in p.inner_text("#recentLootMount")
     p.click("[data-title-id=mystic]");assert smoke.read(p)["titleId"]=="mystic"
