@@ -148,19 +148,39 @@ def display(browser):
             assert page.evaluate("""() => [document.documentElement,tabBody].every(
                 e => e.scrollWidth <= e.clientWidth + 1)"""), (width, name)
             assert "해금됨" not in page.locator("#tabBody").inner_text()
+    assert page.evaluate("""() => [...document.querySelectorAll('.tab-btn img')]
+        .every(img => img.complete && img.naturalWidth > 0)""")
     page.click("#btnSaveModal")
     colors = []
     for mode in ("light", "dark"):
         page.emulate_media(color_scheme=mode)
         colors.append(page.evaluate("""() => [document.body, btnSaveModal, saveCodeBox,
-            resetGate, tabBody, document.querySelector('.modal-body')].map(el=>{
+            resetGate, tabBody, stageSelectBtn, damageWindow, document.querySelector('#saveModal .ms-window')].map(el=>{
               const s=getComputedStyle(el);
               return [s.color,s.backgroundColor,s.backgroundImage,s.colorScheme]
             })"""))
     assert colors[0] == colors[1]
     assert "only" in colors[0][0][-1] and "light" in colors[0][0][-1]
     page.close()
-    print("7 tabs × 5 widths, light/dark colors OK", flush=True)
+    # Compare rendered pixels too. Auto Dark can change paint without changing computed CSS.
+    page = launch(browser, {"level": 1, "sound": False, "bgm": False}, stepped=True)
+    for opener, container, close in [
+        ("#stageSelectBtn", "#stageListBody", "#btnCloseStageModal"),
+        ("#btnBossMenu", "#bossListBody", "#btnCloseBossModal"),
+    ]:
+        page.click(opener)
+        assert page.locator(container + " .item-card").evaluate_all(
+            "cards => cards.length > 0 && cards.every(c => c.scrollHeight <= c.clientHeight + 1)")
+        page.click(close)
+    page.emulate_media(color_scheme="light")
+    page.click("#btnSaveModal")
+    panel = page.locator("#saveModal .ms-window")
+    normal = panel.screenshot(animations="disabled")
+    page.emulate_media(color_scheme="dark")
+    page.context.new_cdp_session(page).send("Emulation.setAutoDarkModeOverride", {"enabled": True})
+    assert normal == panel.screenshot(animations="disabled")
+    page.close()
+    print("7 tabs × 5 widths, light/dark colors and auto-dark settings pixels OK", flush=True)
 
 
 def progress(browser):

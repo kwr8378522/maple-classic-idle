@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#54738b">
-  <title>MapleClassicIdle v0.3.2 — 2007 나이트로드 (표도)</title>
+  <meta name="supported-color-schemes" content="light">
+  <meta name="theme-color" content="#c8e9ff">
+  <title>MapleClassicIdle v0.3.3 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <style>
 /* A fixed, light game palette. The system's high-contrast accessibility mode stays available. */
@@ -19,7 +20,10 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:13px/1.4 Tahoma,"돋움",Dotum,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#87ceee;user-select:none}
-body,button,input,textarea{color-scheme:only light}
+body,button,input,textarea,select,canvas{color-scheme:only light}
+@media (prefers-color-scheme:dark){
+  :root,body,body *{color-scheme:only light!important}
+}
 .hidden,[hidden]{display:none!important}
 button{cursor:pointer;font:inherit;font-weight:bold;border:1px solid #455972;color:#273e56;padding:5px 9px;border-radius:5px;background:var(--metal);box-shadow:var(--ridge);white-space:nowrap;touch-action:manipulation}
 button:disabled{cursor:default;filter:saturate(.18);color:#525a63;background:linear-gradient(#ebeff4,#c3ced6);border-color:#94a1ac;box-shadow:inset 0 1px white}
@@ -45,12 +49,17 @@ img{display:block}
 .stage-ctrl,.stage-title-line,.stage-select-btn,.status-left,.ms2007-job-plate,.card-left,.card-text{flex:1;min-width:0}
 .ms-topbar button,.pill{font-size:12px;height:30px;padding:0 8px}
 .stage-select-btn,.pill,.ms2007-lv-plate,.ms2007-job-plate,.quickslot{background:linear-gradient(#243648,#394f62);border:1px solid #263b50;box-shadow:inset 0 1px 2px #172230,0 1px #ffffffad;color:white;border-radius:4px}
-.stage-name{color:#ffeb9c}
-.stage-lv-pill{font:11px Tahoma,sans-serif;color:#bfddf4}
-.stage-sub{color:#cceafd;flex:none;font-size:11px}
-.weak-tag{color:#ffdc76;padding:1px 5px;background:#172e44;border-radius:3px}
-.pill{font-weight:bold;color:#ffe567;justify-content:center}
-.pill-crystal{color:#f6ccff}
+.stage-name{color:#164b6d}
+.stage-lv-pill{font:11px Tahoma,sans-serif;color:#376589}
+.stage-sub{color:#1d526c;flex:none;font-size:11px}
+.weak-tag{color:#82400e;padding:1px 5px;background:#ffe7a2;border-radius:3px}
+.pill,.ms2007-job-plate{background:linear-gradient(#fff,#fff3cf);border-color:#9e815a;color:#73400e;box-shadow:inset 0 1px 2px #bb8d5055,0 1px white}
+.pill{font-weight:bold;justify-content:center}
+#huntMeter{width:52px;height:9px;border:1px solid #5887a0;border-radius:2px;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#fff 0 10%),
+    linear-gradient(#b1f457,#56ac19) left/ calc(var(--kills,0) * 10%) 100% no-repeat,#c1d9e7}
+@media(max-width:365px),(min-width:781px) and (max-width:1000px){#huntMeter{display:none}}
+.pill-crystal{color:#663a96;background:linear-gradient(#fff,#ecddff);border-color:#9779ad}
 .meso-icon{width:15px;height:15px}
 .btn-icon[aria-pressed=true],.btn-blue,.btn-toggle-auto.on,.mini.on,.btn-boss-menu.on{background:var(--blue);color:#fff;text-shadow:0 1px #154463;border-color:#20517b}
 .btn-dmg,.btn-amber:enabled,.qty-btn.active,#btnSaveModal,.btn-boss.ready{background:var(--orange);color:#532804;border-color:#a64e0b;text-shadow:0 1px #ffe291}
@@ -82,7 +91,7 @@ img{display:block}
 .ms2007-lv-plate,.ms2007-job-plate{height:34px;padding:0 7px;gap:4px;font-weight:bold}
 .ms2007-lv-tag,.lv-fallback,.sp-badge{font:bold 11px Tahoma,sans-serif;color:#ffdb52}
 .lv-digits{gap:0}.lv-digit{height:14px}
-.ms2007-job-plate{font-size:12px}.sp-badge{margin-left:auto}.rb-badge{font-size:10px;color:#edaafe}
+.ms2007-job-plate{font-size:12px}.sp-badge{margin-left:auto;color:#984009}.rb-badge{font-size:10px;color:#75309b}
 .ms2007-hpmp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:3px}
 .ms-gauge-bg{height:16px;position:relative;background:#212633;border:1px solid #262934;box-shadow:inset 0 0 0 1px #10141a,0 1px white;overflow:hidden;border-radius:4px}
 .ms-gauge-bg>div:first-child{height:100%;box-shadow:inset 0 0 0 1px #fffa}
@@ -105,7 +114,7 @@ img{display:block}
 .diary h2 em{font:normal 11px Tahoma,sans-serif;color:#dbf6ff}
 .diary h2:before,.title-bar:before,.win-title:before{content:"";width:8px;height:8px;background:var(--orange);border:1px solid #9e480d;box-shadow:inset 0 0 0 1px #fff7;transform:rotate(45deg);display:inline-block}
 .title-bar button{padding:2px 7px;font-size:11px;min-height:24px}
-#nextGoal{margin-left:auto;background:#1b506e;border-color:#163f5a;color:#fff197;box-shadow:0 1px #b2dcf4;max-width:58%;text-overflow:ellipsis;overflow:hidden}
+#nextGoal{margin-left:auto;background:#fff6c5;border-color:#92602a;color:#723606;box-shadow:0 1px #b2dcf4;max-width:58%;text-overflow:ellipsis;overflow:hidden}
 #nextGoal:before{content:"▶ ";font-size:9px;color:#ffbb49}
 #planLabel{color:#29465b}
 .paper,.tab-body{border:1px solid #8599a6;min-height:0;overflow:auto;scrollbar-color:#779cb5 #d5e0e9;scrollbar-width:thin;overscroll-behavior:contain;margin:5px;padding:8px;border-radius:5px;background:#f9fbf8;box-shadow:inset 1px 1px 2px #243c5422;flex:1}
@@ -165,9 +174,9 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .info-bar,.hint-box,.auto-boss-row,.sound-row{padding:6px 8px;border-radius:4px;background:#d5eaf8;border:1px solid #abc4d5;color:#254561;font-size:12px;flex-wrap:wrap}
 .hint-box{background:#fff9d9;border-color:#e7cc8b;color:#80481c;font-size:11px}
 .full-btn{width:100%;min-height:35px}
-.star-hero,.rb-hero{border:1px solid #274560;background:linear-gradient(125deg,#24394c,#385b75);color:#f9ffff;padding:10px;border-radius:6px}
-.rb-hero{background:linear-gradient(115deg,#423360,#674c86)}
-.rb-preview-box{background:#2b1d41;padding:7px;border-radius:4px}
+.star-hero,.rb-hero{border:1px solid #8aafc1;background:linear-gradient(125deg,#fffef3,#dcf4ff);color:#29435b;padding:10px;border-radius:6px}
+.rb-hero{background:linear-gradient(115deg,#fffbff,#e8dfff)}
+.rb-preview-box{background:#ffffffcf;padding:7px;border-radius:4px}
 .medals{flex-wrap:wrap}
 .folio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:5px}
 .folio{border:1px solid #a5b7bf;background:#dde5e9;color:#5e6982;text-align:center;border-radius:4px;padding:5px;font-size:11px}
@@ -179,35 +188,35 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 /* Floating panels */
 .modal-backdrop,.dmg-win{position:fixed;z-index:50}
 .modal-backdrop{inset:0;background:#0a1c308c;display:grid;place-items:center;padding:10px}
-.ms-window{background:#31455a;color:#f7fcff;box-shadow:0 6px 22px #0b1e3277,inset 0 0 0 2px #aac4d8;border:2px solid #314359}
+.ms-window{background:#fffdf3;color:var(--ink);box-shadow:0 6px 22px #0b1e3277,inset 0 0 0 2px #aac4d8;border:2px solid #314359}
 .modal-card{width:min(450px,95vw);max-height:90dvh}
 .win-head{min-height:37px}
 .win-title{font-weight:bold}.win-title:before{margin-right:8px}
 .win-close{font-size:19px;width:25px;height:25px;line-height:19px;padding:0}
 .modal-body{overflow:auto;padding:12px;gap:10px;font-size:12px;word-break:keep-all}
 .modal-body>*{flex:none}
-.modal-body .item-card{background:#1c3044;border-color:#617991;color:white}
-.modal-body .item-card.current{background:#455870;border-color:#ffc354}
-.modal-body .card-sub,.modal-body .card-title{color:#eff7ff}
-.modal-body .item-card.locked{opacity:.76}
+.modal-body .stack-sm>.item-card{flex:none}
+#bossListBody .icon-box{grid-template:100% / 100%}
+.modal-body .item-card.current{border-color:#df8a22}
+.modal-body .item-card.locked{background:#edf2f5}
 .stage-item-card:not(.locked){cursor:pointer}
 .modal-actions button{min-height:34px}
-.save-textarea,.rb-summary,.rb-col-red,.rb-col-green,#awayText{border-radius:5px;padding:10px;background:#1d2e42;border:1px solid #5b748d;font-size:12px;line-height:1.6}
-.save-textarea{resize:vertical;color:#e0ebfb;user-select:text}
-.save-textarea::placeholder{color:#bbccdc}
-.rb-summary{text-align:center}.rb-gain{font-size:24px;color:#fadb74;font-weight:900}
-.rb-col-red{background:#502f39}.rb-col-green{background:#194b49}
+.save-textarea,.rb-summary,.rb-col-red,.rb-col-green,#awayText{border-radius:5px;padding:10px;background:#fff;border:1px solid #91adc2;font-size:12px;line-height:1.6}
+.save-textarea{resize:vertical;color:#273e56;user-select:text}
+.save-textarea::placeholder{color:#526479}
+.rb-summary{text-align:center}.rb-gain{font-size:24px;color:#88430b;font-weight:900}
+.rb-col-red{background:#ffebe6}.rb-col-green{background:#e1f8e8}
 #awayText{white-space:pre-line;line-height:2}
-#awayText:first-line{font-weight:bold;color:#ffda77}
+#awayText:first-line{font-weight:bold;color:#904809}
 .dmg-win{top:65px;right:max(10px,calc(50vw - 505px));width:min(330px,94vw);max-height:75dvh;font-size:12px;z-index:40}
 .dw-stats,.dw-log-head,.dw-log{padding:9px 12px}
 .dw-stat-top,.dw-last{border-bottom:1px solid #7991a7;padding:3px 0}
 .dw-grid{margin:6px 0}
-.dw-log{overflow:auto;min-height:60px;max-height:26vh;background:#1e3041}
-.dw-log-head{background:#445d75}
+.dw-log{overflow:auto;min-height:60px;max-height:26vh;background:#fff}
+.dw-log-head{background:#d2ebfb}
 .dw-row{padding:2px}
 .dw-row img{flex:none}
-#btnClearLog{background:#304357}
+.dw-row:nth-child(even){background:#eff7fb}
 .toast{position:fixed;z-index:90;bottom:max(15px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;padding:8px 13px;border-radius:6px;border:1px solid #fff6ad;box-shadow:0 1px 5px #15213077;background:#172a3fe8;color:#fff7c5;text-align:center;font-size:12px;pointer-events:none;width:max-content;max-width:94vw;word-break:keep-all}
 @media(min-width:1050px) and (min-height:730px){
  .app-shell{margin:12px auto;height:min(1030px,calc(var(--screen) - 24px));border-radius:10px}
@@ -223,7 +232,8 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
  .ms-topbar{flex-wrap:wrap;gap:4px;padding:max(4px,env(safe-area-inset-top)) 4px 4px}
  .stage-ctrl,.top-right{flex:1 0 100%}
  .stage-lv-pill{display:inline}
- .pill-meso{margin-right:auto}
+ .pill-meso{flex:1;justify-content:start}
+ .ms-topbar button,.top-right .pill{min-height:31px}
  .ms-topbar button,.pill{padding:0 6px;font-size:11px;height:27px}
  .status-left{grid-template-columns:1fr;gap:4px}
  .ms2007-job-plate,.ms2007-lv-plate{height:23px}
@@ -306,12 +316,12 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .win-title:before{margin-right:5px}
 .win-title em{font:italic 900 14px Tahoma,sans-serif;letter-spacing:.6px;color:#ffef96;margin-right:4px}
 .title-bar,.diary h2,.win-head{border-top:1px solid #d5fcff;box-shadow:inset 0 0 0 1px #cbf6ff60,0 1px white;text-shadow:1px 1px #124a75,0 -1px #28769e}
-.ms-topbar{background:linear-gradient(#929fad,#677583 47%,#435364 49%,#607488);box-shadow:inset 0 1px #eef7ff,inset 0 -1px #92a8b7}
-.stage-select-btn{background:linear-gradient(#213344,#36495a);box-shadow:inset 1px 2px #152c39,0 1px #ddeaff}
+.ms-topbar{background:linear-gradient(#f5fdff,#d1e9f5 47%,#aed0e6 49%,#d1e6f5);box-shadow:inset 0 1px #eef7ff,inset 0 -1px #92a8b7}
+.stage-select-btn{background:linear-gradient(#fff,#e7f7ff);box-shadow:inset 1px 2px #bdd2de,0 1px #ddeaff}
 .stage-name:before{content:"";display:inline-block;width:7px;height:7px;background:#8fff75;box-shadow:inset 1px 1px #e3ffaf,0 0 0 1px #285923;margin:0 5px 1px 0;border-radius:1px}
 .ms2007-lv-plate{background:linear-gradient(#613117,#853d15 48%,#5b2714 50%,#88451b);border-color:#582a10;box-shadow:inset 0 0 0 1px #d28530,0 1px #fff}
 .ms-statusbar{background:linear-gradient(#fff,#e7edf0 10%,#a2b1bb 47%,#95a4af 50%,#d2dfe8 95%,#eef8ff)}
-.bottom-pane{background:linear-gradient(135deg,#6a8b99,#35485c)}
+.bottom-pane{background:linear-gradient(135deg,#c1eaff,#79aecb)}
 .inventory,.diary{background:linear-gradient(#cddfea,#9cbbd0);box-shadow:inset 0 0 0 2px #e0f1fd,0 2px 2px #18263761}
 .tab-body{background-color:#f3f7f6;background-image:repeating-linear-gradient(135deg,#99b2b61a 0 1px,transparent 1px 5px);border-color:#627e96}
 .tab-btn{background:linear-gradient(#fff,#e3eef3 43%,#cedde8 46%,#bacfdd);box-shadow:inset 1px 1px #fff,0 1px #67879d}
@@ -343,7 +353,7 @@ button.btn-reset-scroll{font-size:10px;min-height:24px}
 .level-button small:before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(120deg,#fff8a4 20%,#faba12 35% 58%,#ffe365 61%);border:1px solid #9c5816;box-shadow:inset 0 0 0 1px #fff17b}
 .item-card .level-button:disabled{filter:none;background:#c2cad1;border-color:#77818a;box-shadow:0 2px #8e989d}
 .level-button:disabled b{background:var(--metal);text-shadow:0 1px white;color:#55616e}
-.level-button:disabled small{background:#485464;box-shadow:inset 0 1px #303946;color:#fff4d4}
+.level-button:disabled small{background:#f6faff;box-shadow:inset 0 1px #91a6b6;color:#46576a}
 .skill-ups{display:flex;align-items:center;gap:5px;flex:none}
 .skill-ups button{min-width:34px;border-radius:6px;box-shadow:inset 0 0 0 1px #fffd,0 2px #6d7884;font:bold 13px Tahoma}
 .skill-ups button:enabled{border-color:#985113;box-shadow:inset 0 0 0 1px #fff8aa,0 2px #9e4c0d}
@@ -620,7 +630,7 @@ body:has(#titleScreen){overflow:hidden}
           </div>
         </div>
         <div class="titleCredit">MapleClassicIdle &nbsp; · &nbsp; 비공식 팬 게임</div>
-        <div class="ver">Ver. 0.3.2</div>
+        <div class="ver">Ver. 0.3.3</div>
         <svg aria-hidden="true" class="pressedLeaf" viewBox="0 0 104 112">
           <defs>
             <linearGradient id="mapleAutumn" x2=".36" y2="1">
@@ -648,9 +658,10 @@ body:has(#titleScreen){overflow:hidden}
               <span id="stageRecLv" class="stage-lv-pill tabular">Lv.1~15</span>
             </div>
             <div class="stage-sub tabular">
+              <i id="huntMeter" aria-hidden="true"></i>
               <span id="stageProgress">0/10</span>
               <span id="stageWeakness" class="weak-tag hidden"></span>
-              <span style="color:#93c5fd;font-size:9px;">MAP ▾</span>
+              <span style="color:#236184;font-size:9px;">MAP ▾</span>
             </div>
           </button>
           <button id="btnNextStage" class="nav-btn" title="다음 사냥터">▶</button>
@@ -718,29 +729,29 @@ body:has(#titleScreen){overflow:hidden}
           </div>
           <div class="dw-stats tabular">
             <div class="dw-stat-top">
-              <span style="color:#bae6fd;">스탯 공격력</span>
-              <span id="dwStatRange" style="color:#fde68a;">0 ~ 0</span>
+              <span style="color:#20597c;">스탯 공격력</span>
+              <span id="dwStatRange" style="color:#914209;">0 ~ 0</span>
             </div>
             <div class="dw-grid">
-              <div class="dw-kv"><span style="color:#cbd5e1;">실시간 DPS</span><span id="dwDps" style="color:#6ee7b7;font-weight:800;">0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">최고 타격</span><span id="dwMaxDmg" style="color:#fda4af;font-weight:800;">0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">공격력(ATT)</span><span id="dwATT" style="color:#bae6fd;font-weight:800;">0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">LUK / DEX</span><span id="dwLukDex" style="font-weight:800;">0/0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">크리</span><span id="dwCrit" style="color:#fde047;font-weight:800;">0%</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">총 처치</span><span id="dwKills" style="font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">실시간 DPS</span><span id="dwDps" style="color:#086344;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">최고 타격</span><span id="dwMaxDmg" style="color:#ad2342;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">공격력(ATT)</span><span id="dwATT" style="color:#20597c;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">LUK / DEX</span><span id="dwLukDex" style="font-weight:800;">0/0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">크리</span><span id="dwCrit" style="color:#a34308;font-weight:800;">0%</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">총 처치</span><span id="dwKills" style="font-weight:800;">0</span></div>
             </div>
             <div class="dw-last">
-              <span style="color:#cbd5e1;">장착 표창</span>
-              <span id="dwStar" class="truncate" style="color:#fcd34d;font-weight:800;max-width:135px;">-</span>
+              <span style="color:#42586b;">장착 표창</span>
+              <span id="dwStar" class="truncate" style="color:#88430b;font-weight:800;max-width:135px;">-</span>
             </div>
             <div class="dw-last">
-              <span style="color:#cbd5e1;">최근 스킬</span>
-              <span id="dwLastSkill" class="truncate" style="color:#a5f3fc;font-weight:800;max-width:135px;">-</span>
+              <span style="color:#42586b;">최근 스킬</span>
+              <span id="dwLastSkill" class="truncate" style="color:#086877;font-weight:800;max-width:135px;">-</span>
             </div>
           </div>
           <div class="dw-log-head">
             <span>실시간 타격 로그</span>
-            <button id="btnClearLog" style="font-size:11px;color:#cbd5e1;">초기화</button>
+            <button id="btnClearLog" style="font-size:11px;color:#42586b;">초기화</button>
           </div>
           <div id="dwHitLog" class="dw-log tabular"></div>
         </aside>
@@ -825,7 +836,7 @@ body:has(#titleScreen){overflow:hidden}
         <button id="btnCloseStageModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
-        <div style="font-size:11px;color:#bae6fd;">보스 처치 및 적정 레벨 달성 시 다음 사냥터가 개방됩니다.</div>
+        <div style="font-size:11px;color:#20597c;">보스 처치 및 적정 레벨 달성 시 다음 사냥터가 개방됩니다.</div>
         <div id="stageListBody" class="stack-sm" style="max-height:58vh;overflow-y:auto;"></div>
       </div>
     </div>
@@ -899,18 +910,18 @@ body:has(#titleScreen){overflow:hidden}
         <button id="btnCloseRebirthModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0;color:#f1f5f9;line-height:1.45;">
-          현재까지의 성장 상태(레벨·전직·사냥터·스탯 강화·장비 작)를 정산해 <strong style="color:#d8b4fe;">환생의 결정</strong>과 <strong style="color:#fde68a;">차등 영구 효과</strong>를 얻고, <strong id="startLevel">초보자</strong>부터 새 여정을 시작합니다.
+        <p style="margin:0;color:#344259;line-height:1.45;">
+          현재까지의 성장 상태(레벨·전직·사냥터·스탯 강화·장비 작)를 정산해 <strong style="color:#673199;">환생의 결정</strong>과 <strong style="color:#914209;">차등 영구 효과</strong>를 얻고, <strong id="startLevel">초보자</strong>부터 새 여정을 시작합니다.
         </p>
         <div class="rb-summary">
-          <div style="color:#e9d5ff;">획득 예정 환생의 결정</div>
+          <div style="color:#603689;">획득 예정 환생의 결정</div>
           <div id="rbModalGain" class="rb-gain tabular">+0</div>
-          <div id="rbModalInfo" class="tabular" style="color:#d8b4fe;font-size:11px;"></div>
-          <div id="rbModalEffects" class="tabular" style="color:#fde68a;font-size:11px;font-weight:800;margin-top:4px;"></div>
+          <div id="rbModalInfo" class="tabular" style="color:#673199;font-size:11px;"></div>
+          <div id="rbModalEffects" class="tabular" style="color:#914209;font-size:11px;font-weight:800;margin-top:4px;"></div>
         </div>
         <div class="rb-cols">
-          <div class="rb-col-red"><div style="font-weight:800;color:#fda4af;margin-bottom:2px;">초기화 항목</div>• 레벨 / 직업 / EXP<br>• 메소 / 일반 강화<br>• 스킬 레벨 / 사냥터<br>• 장비와 작, 보관 전리품</div>
-          <div class="rb-col-green"><div style="font-weight:800;color:#6ee7b7;margin-bottom:2px;">영구 유지 항목</div>• 표창과 카드, 펫, 도장<br>• 환생 횟수와 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 누적 처치 기록<br>• 누적 영구 환생 효과</div>
+          <div class="rb-col-red"><div style="font-weight:800;color:#ad2342;margin-bottom:2px;">초기화 항목</div>• 레벨 / 직업 / EXP<br>• 메소 / 일반 강화<br>• 스킬 레벨 / 사냥터<br>• 장비와 작, 보관 전리품</div>
+          <div class="rb-col-green"><div style="font-weight:800;color:#086344;margin-bottom:2px;">영구 유지 항목</div>• 표창과 카드, 펫, 도장<br>• 환생 횟수와 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 누적 처치 기록<br>• 누적 영구 환생 효과</div>
         </div>
         <div class="modal-actions">
           <button id="btnRbCancel" class="btn-muted" style="padding:10px;">취소</button>
@@ -924,7 +935,7 @@ body:has(#titleScreen){overflow:hidden}
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.3.2</span>
+        <span class="win-title">환경설정 · v0.3.3</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
@@ -933,8 +944,8 @@ body:has(#titleScreen){overflow:hidden}
           <label><input id="sfxOption" type="checkbox">효과음</label>
           <button id="tickTest" class="btn-blue">투척음 듣기</button>
         </div>
-        <div id="saveStatus" style="color:#6ee7b7;font-weight:800;">브라우저 자동 저장 활성화 (10초 주기)</div>
-        <p style="margin:0;color:#e2e8f0;line-height:1.4;">플레이 상태는 브라우저(<code>localStorage</code>)에 자동 저장되며, 화면 전환·종료 시에도 즉시 저장됩니다. 기기 이동·백업용으로 <strong>.json 파일 저장</strong> 또는 <strong>세이브 코드</strong>를 사용하세요. 1분 이상 자리를 비우면 현재 맵 기준 최대 12시간까지 정산합니다. 자동 보스 보상에는 가속 없이 잡은 기록이 필요합니다.</p>
+        <div id="saveStatus" style="color:#086344;font-weight:800;">브라우저 자동 저장 활성화 (10초 주기)</div>
+        <p style="margin:0;color:#33465a;line-height:1.4;">플레이 상태는 브라우저(<code>localStorage</code>)에 자동 저장되며, 화면 전환·종료 시에도 즉시 저장됩니다. 기기 이동·백업용으로 <strong>.json 파일 저장</strong> 또는 <strong>세이브 코드</strong>를 사용하세요. 1분 이상 자리를 비우면 현재 맵 기준 최대 12시간까지 정산합니다. 자동 보스 보상에는 가속 없이 잡은 기록이 필요합니다.</p>
         <div class="modal-actions">
           <button id="btnDownloadSave" class="btn-amber" style="padding:9px;font-size:11px;">파일로 저장 (.json)</button>
           <button id="btnUploadSave" class="btn-emerald" style="padding:9px;font-size:11px;">파일 불러오기</button>
@@ -1703,7 +1714,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
 };
 </script>
   <script>
-/* MapleClassicIdle (v0.3.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.3.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -3870,6 +3881,9 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const recEl = $("stageRecLv");
     if (recEl) recEl.textContent = st.recLv || "";
     $("stageProgress").textContent = activeBoss ? (activeBoss.floor ? `무릉 ${activeBoss.floor}층` : activeBoss.isTrial ? "전직 시험 중" : "보스전!") : `${state.stageKills}/10`;
+    const meter = $("huntMeter");
+    meter.hidden = !!activeBoss;
+    meter.style.setProperty("--kills", Math.min(10, Math.max(0, state.stageKills)));
     const wkEl = $("stageWeakness");
     if (wkEl) {
       if (st.starBadge) {
@@ -3991,11 +4005,11 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       return `<div class="dw-row">
         <div style="display:flex;align-items:center;gap:5px;min-width:0;">
           ${icon ? `<img src="${icon}" width="16" height="16" class="pixelated" alt=""/>` : ""}
-          <span class="truncate" style="color:#e2e8f0;max-width:118px;">${h.skillName} → ${h.mobName}<\/span>
+          <span class="truncate" style="color:#33465a;max-width:118px;">${h.skillName} → ${h.mobName}<\/span>
         <\/div>
-        <span style="font-weight:800;flex-shrink:0;color:${h.crit ? "#fde047" : "#fb923c"};">${h.crit ? "★" : ""}${fmt(h.dmg)}<\/span>
+        <span style="font-weight:800;flex-shrink:0;color:${h.crit ? "#a34308" : "#964012"};">${h.crit ? "★" : ""}${fmt(h.dmg)}<\/span>
       <\/div>`;
-    }).join("") || `<div style="text-align:center;color:#94a3b8;padding:12px;">공격 기록 대기중...<\/div>`;
+    }).join("") || `<div style="text-align:center;color:#53657a;padding:12px;">공격 기록 대기중...<\/div>`;
   }
 
   // ===================== BOTTOM TABS =====================
@@ -4215,16 +4229,16 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       <div class="star-hero">
         <div class="row-between">
           <div style="display:flex;align-items:center;gap:8px;">
-            <div class="icon-box" style="background:#0f172a;border-color:#38bdf8;">${curIcon ? `<img src="${curIcon}" class="pixelated" alt=""/>` : "★"}<\/div>
+            <div class="icon-box" style="background:#e2f3ff;border-color:#38bdf8;">${curIcon ? `<img src="${curIcon}" class="pixelated" alt=""/>` : "★"}<\/div>
             <div>
-              <div style="font-size:13px;font-weight:900;color:#fde68a;">${curStar ? `${curStar.name} (공+${cs.starInfo.total})` : "표창 미장착 (초보자)"}<\/div>
-              <div style="font-size:10px;color:#bae6fd;">${curStar ? `보유 ${cs.starInfo.count}/20통 (기본+${curStar.att} · 중복+${cs.starInfo.stackBonus})` : "Lv.10 로그 전직 시 수비 표창 지급 · 보스 드롭으로 파밍 가능!"}<\/div>
+              <div style="font-size:13px;font-weight:900;color:#914209;">${curStar ? `${curStar.name} (공+${cs.starInfo.total})` : "표창 미장착 (초보자)"}<\/div>
+              <div style="font-size:10px;color:#20597c;">${curStar ? `보유 ${cs.starInfo.count}/20통 (기본+${curStar.att} · 중복+${cs.starInfo.stackBonus})` : "Lv.10 로그 전직 시 수비 표창 지급 · 보스 드롭으로 파밍 가능!"}<\/div>
             <\/div>
           <\/div>
         <\/div>
         <div class="row-between tabular" style="font-size:11px;border-top:1px solid rgba(56,189,248,0.3);padding-top:5px;">
-          <span>도감 수집: <strong style="color:#6ee7b7;">${cs.starCollCount}/${DATA.THROWING_STARS.length}종<\/strong> (최종뎀 +${cs.starCollCount * 3}%)<\/span>
-          <span>드롭률 배수: <strong style="color:#fcd34d;">×${cs.starDropMult.toFixed(2)}<\/strong><\/span>
+          <span>도감 수집: <strong style="color:#086344;">${cs.starCollCount}/${DATA.THROWING_STARS.length}종<\/strong> (최종뎀 +${cs.starCollCount * 3}%)<\/span>
+          <span>드롭률 배수: <strong style="color:#88430b;">×${cs.starDropMult.toFixed(2)}<\/strong><\/span>
         <\/div>
       <\/div>
       <div style="font-size:11px;color:#334155;padding:0 2px;"><button id="starPin" class="btn-blue">${state.pinStar ? "장착 고정" : "자동 장착"}<\/button> 중복 3통마다 공격력 +1 · 5/10/20통 특성 강화 · 종당 최종뎀 +3% (환생 유지)<\/div>
@@ -4439,9 +4453,9 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
             ${s.starBadge ? `<span class="badge badge-sky">★ ${s.starBadge}<\/span>` : ""}
           <\/div>
           <div class="card-sub">${mobSummary}<\/div>
-          <div class="card-sub" style="color:${unlocked ? "#fcd34d" : "#94a3b8"};">보스: ${s.boss.name} (Lv.${s.boss.lv})<\/div>
+          <div class="card-sub" style="color:${unlocked ? "#88430b" : "#53657a"};">보스: ${s.boss.name} (Lv.${s.boss.lv})<\/div>
         <\/div>
-        <span class="badge ${isCurrent ? "badge-amber" : unlocked ? "badge-sky" : ""}" style="white-space:nowrap;${!unlocked ? "background:#334155;color:#cbd5e1;" : ""}">
+        <span class="badge ${isCurrent ? "badge-amber" : unlocked ? "badge-sky" : ""}" style="white-space:nowrap;${!unlocked ? "background:#e0e8ee;color:#42586b;" : ""}">
           ${isCurrent ? "현재 맵" : unlocked ? "이동" : lockText}
         <\/span>
       <\/div>`;
@@ -4497,7 +4511,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       }).join("");
       return `<div data-boss-card="${idx}" class="item-card stage-item-card ${isCurrent ? "current" : ""} ${unlocked ? "" : "locked"}">
         <div class="card-left">
-          <div class="icon-box" style="background:#0f172a;border-color:rgba(251,191,36,0.45);overflow:hidden;">${mobIconHtml}<\/div>
+          <div class="icon-box" style="background:#e2f3ff;border-color:rgba(251,191,36,0.45);overflow:hidden;">${mobIconHtml}<\/div>
           <div class="card-text">
             <div class="card-title-row">
               <span class="card-title truncate" style="font-size:12px;">Lv.${s.boss.lv} ${s.boss.name}<\/span>
@@ -4509,7 +4523,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
         <\/div>
         ${unlocked
           ? `<button data-boss-enter="${idx}" class="btn-amber" style="padding:6px 10px;font-size:11px;">입장<\/button>`
-          : `<span class="badge" style="background:#334155;color:#cbd5e1;white-space:nowrap;">${lockText}<\/span>`}
+          : `<span class="badge" style="background:#e0e8ee;color:#42586b;white-space:nowrap;">${lockText}<\/span>`}
       <\/div>`;
     }).join("");
     const enterBoss = (idx) => {
@@ -4764,30 +4778,30 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     container.innerHTML = `<div class="stack">
       <div class="rb-hero">
         <div class="row-between" style="font-size:12px;font-weight:800;">
-          <span style="color:#e9d5ff;">✦ 누적 환생: ${state.rebirthCount}회<\/span>
-          <span class="tabular" style="color:#fcd34d;">보유 결정: ${fmt(state.rebirthCrystals)}<\/span>
+          <span style="color:#603689;">✦ 누적 환생: ${state.rebirthCount}회<\/span>
+          <span class="tabular" style="color:#88430b;">보유 결정: ${fmt(state.rebirthCrystals)}<\/span>
         <\/div>
-        <div style="font-size:11px;color:#f3e8ff;">환생 조건 <strong>Lv.${target}+<\/strong> · 이번 생 10레벨 이상 성장 · 표창과 도감 유지<\/div>
+        <div style="font-size:11px;color:#483460;">환생 조건 <strong>Lv.${target}+<\/strong> · 이번 생 10레벨 이상 성장 · 표창과 도감 유지<\/div>
         <div class="ms-gauge-bg">
           <div class="ms-rb-fill" style="width:${progress}%"><\/div>
           <div class="gauge-label tabular">Lv.${state.level} / ${target} (성장점수 ${pv.growthScore} · ${pv.grade})<\/div>
         <\/div>
         <div class="rb-preview-box tabular">
           <div class="row-between" style="font-weight:800;">
-            <span style="color:#d8b4fe;">누적 영구 효과<\/span>
-            <span style="color:#6ee7b7;">최종뎀 +${rb.dmgPct}% · 공격력 +${rb.attPct}%<\/span>
+            <span style="color:#673199;">누적 영구 효과<\/span>
+            <span style="color:#086344;">최종뎀 +${rb.dmgPct}% · 공격력 +${rb.attPct}%<\/span>
           <\/div>
-          <div style="font-size:10px;color:#cbd5e1;">EXP +${rb.expPct}% · 메소 +${rb.mesoPct}%<\/div>
+          <div style="font-size:10px;color:#42586b;">EXP +${rb.expPct}% · 메소 +${rb.mesoPct}%<\/div>
           <div style="border-top:1px solid rgba(192,132,252,0.3);padding-top:4px;margin-top:2px;">
-            <div style="font-weight:800;color:#fde68a;margin-bottom:2px;">
+            <div style="font-weight:800;color:#914209;margin-bottom:2px;">
               ${pv.unlocked ? `지금 환생 시 획득 예정 (${pv.grade} · 결정 +${pv.crystals} ✦)` : `Lv.${target}부터 환생할 수 있어요`}
             <\/div>
-            ${pv.unlocked ? `<div class="rb-preview-grid" style="font-size:10px;color:#f8fafc;">
-              <span>• 최종 데미지 <strong style="color:#fde68a;">+${pv.gainDmgPct}%<\/strong><\/span>
-              <span>• 공격력 <strong style="color:#7dd3fc;">+${pv.gainAttPct}%<\/strong><\/span>
-              <span>• 경험치 <strong style="color:#86efac;">+${pv.gainExpPct}%<\/strong><\/span>
-              <span>• 메소 <strong style="color:#fcd34d;">+${pv.gainMesoPct}%<\/strong><\/span>
-            <\/div>` : `<div style="font-size:10px;color:#cbd5e1;">레벨·전직·표창 도감·사냥터·스탯 강화·장비 작을 높일수록 보상과 영구 효과가 크게 증가합니다.<\/div>`}
+            ${pv.unlocked ? `<div class="rb-preview-grid" style="font-size:10px;color:#433457;">
+              <span>• 최종 데미지 <strong style="color:#914209;">+${pv.gainDmgPct}%<\/strong><\/span>
+              <span>• 공격력 <strong style="color:#135980;">+${pv.gainAttPct}%<\/strong><\/span>
+              <span>• 경험치 <strong style="color:#186334;">+${pv.gainExpPct}%<\/strong><\/span>
+              <span>• 메소 <strong style="color:#88430b;">+${pv.gainMesoPct}%<\/strong><\/span>
+            <\/div>` : `<div style="font-size:10px;color:#42586b;">레벨·전직·표창 도감·사냥터·스탯 강화·장비 작을 높일수록 보상과 영구 효과가 크게 증가합니다.<\/div>`}
           <\/div>
         <\/div>
         <button id="btnOpenRebirth" ${!pv.unlocked ? "disabled" : ""} class="btn-purple full-btn tabular">
@@ -4913,7 +4927,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -5058,10 +5072,27 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
       if (state.sound) { unlockAudio(); SFX.click(); }
     });
 
-    const icons = ["4000000","4001344","2070006","1472007","4101004","2000006","2000005"];
-    document.querySelectorAll(".tab-btn").forEach((b,i) => {
+    // Dedicated pixel icons keep the journal and crystal distinct from potion items.
+    const pixelIcon = paths => "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" shape-rendering="crispEdges">' +
+      paths.map(([fill,d]) => `<path fill="#${fill}" d="${d}"/>`).join("") + '<\/svg>');
+    const tabIcons = {
+      stats: getSkillIcon("4000000"), skills: getSkillIcon("4001344"),
+      stars: getItemSrc("2070006"), equip: getItemSrc("1472007"), job: getSkillIcon("4101004"),
+      rebirth: pixelIcon([
+        ["402457","M1 8L6 2H16L21 8V10L11 21L1 10Z"],
+        ["ba74ff","M2 9L7 3H15L20 9L11 19Z"],["793ed1","M2 9H20L11 19Z"],
+        ["edbeff","M7 9L11 3L15 9L11 18Z"],["ffffff","M7 9L11 3L15 9ZM3 2H4V7H3ZM1 4H6V5H1Z"]
+      ]),
+      book: pixelIcon([
+        ["523126","M2 4H4V2H18V4H20V20H2Z"],["b15424","M3 4H18V19H3Z"],
+        ["ffac42","M4 3H17V16H4Z"],["fff4c4","M4 16H19V19H4ZM7 5H15V10H7Z"],
+        ["8b492b","M5 3H6V16H5ZM8 7H14V8H8Z"],["e3262d","M13 14H16V21L14 19L13 21Z"]
+      ])
+    };
+    document.querySelectorAll(".tab-btn").forEach(b => {
       const img = new Image(); img.alt = ""; img.className = "pixelated";
-      img.src = getSkillIcon(icons[i]) || getItemSrc(icons[i]) || getItemSrc(i ? "2000006":"1302000");
+      img.src = tabIcons[b.dataset.tab] || getItemSrc("1302000");
       b.prepend(img);
     });
     bindQuests();

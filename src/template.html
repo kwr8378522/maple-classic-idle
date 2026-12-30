@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#54738b">
-  <title>MapleClassicIdle v0.3.2 — 2007 나이트로드 (표도)</title>
+  <meta name="supported-color-schemes" content="light">
+  <meta name="theme-color" content="#c8e9ff">
+  <title>MapleClassicIdle v0.3.3 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <!-- STYLE_PLACEHOLDER -->
 </head>
@@ -24,9 +25,10 @@
               <span id="stageRecLv" class="stage-lv-pill tabular">Lv.1~15</span>
             </div>
             <div class="stage-sub tabular">
+              <i id="huntMeter" aria-hidden="true"></i>
               <span id="stageProgress">0/10</span>
               <span id="stageWeakness" class="weak-tag hidden"></span>
-              <span style="color:#93c5fd;font-size:9px;">MAP ▾</span>
+              <span style="color:#236184;font-size:9px;">MAP ▾</span>
             </div>
           </button>
           <button id="btnNextStage" class="nav-btn" title="다음 사냥터">▶</button>
@@ -94,29 +96,29 @@
           </div>
           <div class="dw-stats tabular">
             <div class="dw-stat-top">
-              <span style="color:#bae6fd;">스탯 공격력</span>
-              <span id="dwStatRange" style="color:#fde68a;">0 ~ 0</span>
+              <span style="color:#20597c;">스탯 공격력</span>
+              <span id="dwStatRange" style="color:#914209;">0 ~ 0</span>
             </div>
             <div class="dw-grid">
-              <div class="dw-kv"><span style="color:#cbd5e1;">실시간 DPS</span><span id="dwDps" style="color:#6ee7b7;font-weight:800;">0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">최고 타격</span><span id="dwMaxDmg" style="color:#fda4af;font-weight:800;">0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">공격력(ATT)</span><span id="dwATT" style="color:#bae6fd;font-weight:800;">0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">LUK / DEX</span><span id="dwLukDex" style="font-weight:800;">0/0</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">크리</span><span id="dwCrit" style="color:#fde047;font-weight:800;">0%</span></div>
-              <div class="dw-kv"><span style="color:#cbd5e1;">총 처치</span><span id="dwKills" style="font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">실시간 DPS</span><span id="dwDps" style="color:#086344;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">최고 타격</span><span id="dwMaxDmg" style="color:#ad2342;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">공격력(ATT)</span><span id="dwATT" style="color:#20597c;font-weight:800;">0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">LUK / DEX</span><span id="dwLukDex" style="font-weight:800;">0/0</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">크리</span><span id="dwCrit" style="color:#a34308;font-weight:800;">0%</span></div>
+              <div class="dw-kv"><span style="color:#42586b;">총 처치</span><span id="dwKills" style="font-weight:800;">0</span></div>
             </div>
             <div class="dw-last">
-              <span style="color:#cbd5e1;">장착 표창</span>
-              <span id="dwStar" class="truncate" style="color:#fcd34d;font-weight:800;max-width:135px;">-</span>
+              <span style="color:#42586b;">장착 표창</span>
+              <span id="dwStar" class="truncate" style="color:#88430b;font-weight:800;max-width:135px;">-</span>
             </div>
             <div class="dw-last">
-              <span style="color:#cbd5e1;">최근 스킬</span>
-              <span id="dwLastSkill" class="truncate" style="color:#a5f3fc;font-weight:800;max-width:135px;">-</span>
+              <span style="color:#42586b;">최근 스킬</span>
+              <span id="dwLastSkill" class="truncate" style="color:#086877;font-weight:800;max-width:135px;">-</span>
             </div>
           </div>
           <div class="dw-log-head">
             <span>실시간 타격 로그</span>
-            <button id="btnClearLog" style="font-size:11px;color:#cbd5e1;">초기화</button>
+            <button id="btnClearLog" style="font-size:11px;color:#42586b;">초기화</button>
           </div>
           <div id="dwHitLog" class="dw-log tabular"></div>
         </aside>
@@ -201,7 +203,7 @@
         <button id="btnCloseStageModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
-        <div style="font-size:11px;color:#bae6fd;">보스 처치 및 적정 레벨 달성 시 다음 사냥터가 개방됩니다.</div>
+        <div style="font-size:11px;color:#20597c;">보스 처치 및 적정 레벨 달성 시 다음 사냥터가 개방됩니다.</div>
         <div id="stageListBody" class="stack-sm" style="max-height:58vh;overflow-y:auto;"></div>
       </div>
     </div>
@@ -275,18 +277,18 @@
         <button id="btnCloseRebirthModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0;color:#f1f5f9;line-height:1.45;">
-          현재까지의 성장 상태(레벨·전직·사냥터·스탯 강화·장비 작)를 정산해 <strong style="color:#d8b4fe;">환생의 결정</strong>과 <strong style="color:#fde68a;">차등 영구 효과</strong>를 얻고, <strong id="startLevel">초보자</strong>부터 새 여정을 시작합니다.
+        <p style="margin:0;color:#344259;line-height:1.45;">
+          현재까지의 성장 상태(레벨·전직·사냥터·스탯 강화·장비 작)를 정산해 <strong style="color:#673199;">환생의 결정</strong>과 <strong style="color:#914209;">차등 영구 효과</strong>를 얻고, <strong id="startLevel">초보자</strong>부터 새 여정을 시작합니다.
         </p>
         <div class="rb-summary">
-          <div style="color:#e9d5ff;">획득 예정 환생의 결정</div>
+          <div style="color:#603689;">획득 예정 환생의 결정</div>
           <div id="rbModalGain" class="rb-gain tabular">+0</div>
-          <div id="rbModalInfo" class="tabular" style="color:#d8b4fe;font-size:11px;"></div>
-          <div id="rbModalEffects" class="tabular" style="color:#fde68a;font-size:11px;font-weight:800;margin-top:4px;"></div>
+          <div id="rbModalInfo" class="tabular" style="color:#673199;font-size:11px;"></div>
+          <div id="rbModalEffects" class="tabular" style="color:#914209;font-size:11px;font-weight:800;margin-top:4px;"></div>
         </div>
         <div class="rb-cols">
-          <div class="rb-col-red"><div style="font-weight:800;color:#fda4af;margin-bottom:2px;">초기화 항목</div>• 레벨 / 직업 / EXP<br>• 메소 / 일반 강화<br>• 스킬 레벨 / 사냥터<br>• 장비와 작, 보관 전리품</div>
-          <div class="rb-col-green"><div style="font-weight:800;color:#6ee7b7;margin-bottom:2px;">영구 유지 항목</div>• 표창과 카드, 펫, 도장<br>• 환생 횟수와 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 누적 처치 기록<br>• 누적 영구 환생 효과</div>
+          <div class="rb-col-red"><div style="font-weight:800;color:#ad2342;margin-bottom:2px;">초기화 항목</div>• 레벨 / 직업 / EXP<br>• 메소 / 일반 강화<br>• 스킬 레벨 / 사냥터<br>• 장비와 작, 보관 전리품</div>
+          <div class="rb-col-green"><div style="font-weight:800;color:#086344;margin-bottom:2px;">영구 유지 항목</div>• 표창과 카드, 펫, 도장<br>• 환생 횟수와 결정<br>• 환생 축복 6종<br>• 최고 데미지 기록<br>• 누적 처치 기록<br>• 누적 영구 환생 효과</div>
         </div>
         <div class="modal-actions">
           <button id="btnRbCancel" class="btn-muted" style="padding:10px;">취소</button>
@@ -300,7 +302,7 @@
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.3.2</span>
+        <span class="win-title">환경설정 · v0.3.3</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
@@ -309,8 +311,8 @@
           <label><input id="sfxOption" type="checkbox">효과음</label>
           <button id="tickTest" class="btn-blue">투척음 듣기</button>
         </div>
-        <div id="saveStatus" style="color:#6ee7b7;font-weight:800;">브라우저 자동 저장 활성화 (10초 주기)</div>
-        <p style="margin:0;color:#e2e8f0;line-height:1.4;">플레이 상태는 브라우저(<code>localStorage</code>)에 자동 저장되며, 화면 전환·종료 시에도 즉시 저장됩니다. 기기 이동·백업용으로 <strong>.json 파일 저장</strong> 또는 <strong>세이브 코드</strong>를 사용하세요. 1분 이상 자리를 비우면 현재 맵 기준 최대 12시간까지 정산합니다. 자동 보스 보상에는 가속 없이 잡은 기록이 필요합니다.</p>
+        <div id="saveStatus" style="color:#086344;font-weight:800;">브라우저 자동 저장 활성화 (10초 주기)</div>
+        <p style="margin:0;color:#33465a;line-height:1.4;">플레이 상태는 브라우저(<code>localStorage</code>)에 자동 저장되며, 화면 전환·종료 시에도 즉시 저장됩니다. 기기 이동·백업용으로 <strong>.json 파일 저장</strong> 또는 <strong>세이브 코드</strong>를 사용하세요. 1분 이상 자리를 비우면 현재 맵 기준 최대 12시간까지 정산합니다. 자동 보스 보상에는 가속 없이 잡은 기록이 필요합니다.</p>
         <div class="modal-actions">
           <button id="btnDownloadSave" class="btn-amber" style="padding:9px;font-size:11px;">파일로 저장 (.json)</button>
           <button id="btnUploadSave" class="btn-emerald" style="padding:9px;font-size:11px;">파일 불러오기</button>

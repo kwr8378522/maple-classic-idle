@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.3.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.3.3) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -2165,6 +2165,9 @@
     const recEl = $("stageRecLv");
     if (recEl) recEl.textContent = st.recLv || "";
     $("stageProgress").textContent = activeBoss ? (activeBoss.floor ? `무릉 ${activeBoss.floor}층` : activeBoss.isTrial ? "전직 시험 중" : "보스전!") : `${state.stageKills}/10`;
+    const meter = $("huntMeter");
+    meter.hidden = !!activeBoss;
+    meter.style.setProperty("--kills", Math.min(10, Math.max(0, state.stageKills)));
     const wkEl = $("stageWeakness");
     if (wkEl) {
       if (st.starBadge) {
@@ -2286,11 +2289,11 @@
       return `<div class="dw-row">
         <div style="display:flex;align-items:center;gap:5px;min-width:0;">
           ${icon ? `<img src="${icon}" width="16" height="16" class="pixelated" alt=""/>` : ""}
-          <span class="truncate" style="color:#e2e8f0;max-width:118px;">${h.skillName} → ${h.mobName}</span>
+          <span class="truncate" style="color:#33465a;max-width:118px;">${h.skillName} → ${h.mobName}</span>
         </div>
-        <span style="font-weight:800;flex-shrink:0;color:${h.crit ? "#fde047" : "#fb923c"};">${h.crit ? "★" : ""}${fmt(h.dmg)}</span>
+        <span style="font-weight:800;flex-shrink:0;color:${h.crit ? "#a34308" : "#964012"};">${h.crit ? "★" : ""}${fmt(h.dmg)}</span>
       </div>`;
-    }).join("") || `<div style="text-align:center;color:#94a3b8;padding:12px;">공격 기록 대기중...</div>`;
+    }).join("") || `<div style="text-align:center;color:#53657a;padding:12px;">공격 기록 대기중...</div>`;
   }
 
   // ===================== BOTTOM TABS =====================
@@ -2510,16 +2513,16 @@
       <div class="star-hero">
         <div class="row-between">
           <div style="display:flex;align-items:center;gap:8px;">
-            <div class="icon-box" style="background:#0f172a;border-color:#38bdf8;">${curIcon ? `<img src="${curIcon}" class="pixelated" alt=""/>` : "★"}</div>
+            <div class="icon-box" style="background:#e2f3ff;border-color:#38bdf8;">${curIcon ? `<img src="${curIcon}" class="pixelated" alt=""/>` : "★"}</div>
             <div>
-              <div style="font-size:13px;font-weight:900;color:#fde68a;">${curStar ? `${curStar.name} (공+${cs.starInfo.total})` : "표창 미장착 (초보자)"}</div>
-              <div style="font-size:10px;color:#bae6fd;">${curStar ? `보유 ${cs.starInfo.count}/20통 (기본+${curStar.att} · 중복+${cs.starInfo.stackBonus})` : "Lv.10 로그 전직 시 수비 표창 지급 · 보스 드롭으로 파밍 가능!"}</div>
+              <div style="font-size:13px;font-weight:900;color:#914209;">${curStar ? `${curStar.name} (공+${cs.starInfo.total})` : "표창 미장착 (초보자)"}</div>
+              <div style="font-size:10px;color:#20597c;">${curStar ? `보유 ${cs.starInfo.count}/20통 (기본+${curStar.att} · 중복+${cs.starInfo.stackBonus})` : "Lv.10 로그 전직 시 수비 표창 지급 · 보스 드롭으로 파밍 가능!"}</div>
             </div>
           </div>
         </div>
         <div class="row-between tabular" style="font-size:11px;border-top:1px solid rgba(56,189,248,0.3);padding-top:5px;">
-          <span>도감 수집: <strong style="color:#6ee7b7;">${cs.starCollCount}/${DATA.THROWING_STARS.length}종</strong> (최종뎀 +${cs.starCollCount * 3}%)</span>
-          <span>드롭률 배수: <strong style="color:#fcd34d;">×${cs.starDropMult.toFixed(2)}</strong></span>
+          <span>도감 수집: <strong style="color:#086344;">${cs.starCollCount}/${DATA.THROWING_STARS.length}종</strong> (최종뎀 +${cs.starCollCount * 3}%)</span>
+          <span>드롭률 배수: <strong style="color:#88430b;">×${cs.starDropMult.toFixed(2)}</strong></span>
         </div>
       </div>
       <div style="font-size:11px;color:#334155;padding:0 2px;"><button id="starPin" class="btn-blue">${state.pinStar ? "장착 고정" : "자동 장착"}</button> 중복 3통마다 공격력 +1 · 5/10/20통 특성 강화 · 종당 최종뎀 +3% (환생 유지)</div>
@@ -2734,9 +2737,9 @@
             ${s.starBadge ? `<span class="badge badge-sky">★ ${s.starBadge}</span>` : ""}
           </div>
           <div class="card-sub">${mobSummary}</div>
-          <div class="card-sub" style="color:${unlocked ? "#fcd34d" : "#94a3b8"};">보스: ${s.boss.name} (Lv.${s.boss.lv})</div>
+          <div class="card-sub" style="color:${unlocked ? "#88430b" : "#53657a"};">보스: ${s.boss.name} (Lv.${s.boss.lv})</div>
         </div>
-        <span class="badge ${isCurrent ? "badge-amber" : unlocked ? "badge-sky" : ""}" style="white-space:nowrap;${!unlocked ? "background:#334155;color:#cbd5e1;" : ""}">
+        <span class="badge ${isCurrent ? "badge-amber" : unlocked ? "badge-sky" : ""}" style="white-space:nowrap;${!unlocked ? "background:#e0e8ee;color:#42586b;" : ""}">
           ${isCurrent ? "현재 맵" : unlocked ? "이동" : lockText}
         </span>
       </div>`;
@@ -2792,7 +2795,7 @@
       }).join("");
       return `<div data-boss-card="${idx}" class="item-card stage-item-card ${isCurrent ? "current" : ""} ${unlocked ? "" : "locked"}">
         <div class="card-left">
-          <div class="icon-box" style="background:#0f172a;border-color:rgba(251,191,36,0.45);overflow:hidden;">${mobIconHtml}</div>
+          <div class="icon-box" style="background:#e2f3ff;border-color:rgba(251,191,36,0.45);overflow:hidden;">${mobIconHtml}</div>
           <div class="card-text">
             <div class="card-title-row">
               <span class="card-title truncate" style="font-size:12px;">Lv.${s.boss.lv} ${s.boss.name}</span>
@@ -2804,7 +2807,7 @@
         </div>
         ${unlocked
           ? `<button data-boss-enter="${idx}" class="btn-amber" style="padding:6px 10px;font-size:11px;">입장</button>`
-          : `<span class="badge" style="background:#334155;color:#cbd5e1;white-space:nowrap;">${lockText}</span>`}
+          : `<span class="badge" style="background:#e0e8ee;color:#42586b;white-space:nowrap;">${lockText}</span>`}
       </div>`;
     }).join("");
     const enterBoss = (idx) => {
@@ -3059,30 +3062,30 @@
     container.innerHTML = `<div class="stack">
       <div class="rb-hero">
         <div class="row-between" style="font-size:12px;font-weight:800;">
-          <span style="color:#e9d5ff;">✦ 누적 환생: ${state.rebirthCount}회</span>
-          <span class="tabular" style="color:#fcd34d;">보유 결정: ${fmt(state.rebirthCrystals)}</span>
+          <span style="color:#603689;">✦ 누적 환생: ${state.rebirthCount}회</span>
+          <span class="tabular" style="color:#88430b;">보유 결정: ${fmt(state.rebirthCrystals)}</span>
         </div>
-        <div style="font-size:11px;color:#f3e8ff;">환생 조건 <strong>Lv.${target}+</strong> · 이번 생 10레벨 이상 성장 · 표창과 도감 유지</div>
+        <div style="font-size:11px;color:#483460;">환생 조건 <strong>Lv.${target}+</strong> · 이번 생 10레벨 이상 성장 · 표창과 도감 유지</div>
         <div class="ms-gauge-bg">
           <div class="ms-rb-fill" style="width:${progress}%"></div>
           <div class="gauge-label tabular">Lv.${state.level} / ${target} (성장점수 ${pv.growthScore} · ${pv.grade})</div>
         </div>
         <div class="rb-preview-box tabular">
           <div class="row-between" style="font-weight:800;">
-            <span style="color:#d8b4fe;">누적 영구 효과</span>
-            <span style="color:#6ee7b7;">최종뎀 +${rb.dmgPct}% · 공격력 +${rb.attPct}%</span>
+            <span style="color:#673199;">누적 영구 효과</span>
+            <span style="color:#086344;">최종뎀 +${rb.dmgPct}% · 공격력 +${rb.attPct}%</span>
           </div>
-          <div style="font-size:10px;color:#cbd5e1;">EXP +${rb.expPct}% · 메소 +${rb.mesoPct}%</div>
+          <div style="font-size:10px;color:#42586b;">EXP +${rb.expPct}% · 메소 +${rb.mesoPct}%</div>
           <div style="border-top:1px solid rgba(192,132,252,0.3);padding-top:4px;margin-top:2px;">
-            <div style="font-weight:800;color:#fde68a;margin-bottom:2px;">
+            <div style="font-weight:800;color:#914209;margin-bottom:2px;">
               ${pv.unlocked ? `지금 환생 시 획득 예정 (${pv.grade} · 결정 +${pv.crystals} ✦)` : `Lv.${target}부터 환생할 수 있어요`}
             </div>
-            ${pv.unlocked ? `<div class="rb-preview-grid" style="font-size:10px;color:#f8fafc;">
-              <span>• 최종 데미지 <strong style="color:#fde68a;">+${pv.gainDmgPct}%</strong></span>
-              <span>• 공격력 <strong style="color:#7dd3fc;">+${pv.gainAttPct}%</strong></span>
-              <span>• 경험치 <strong style="color:#86efac;">+${pv.gainExpPct}%</strong></span>
-              <span>• 메소 <strong style="color:#fcd34d;">+${pv.gainMesoPct}%</strong></span>
-            </div>` : `<div style="font-size:10px;color:#cbd5e1;">레벨·전직·표창 도감·사냥터·스탯 강화·장비 작을 높일수록 보상과 영구 효과가 크게 증가합니다.</div>`}
+            ${pv.unlocked ? `<div class="rb-preview-grid" style="font-size:10px;color:#433457;">
+              <span>• 최종 데미지 <strong style="color:#914209;">+${pv.gainDmgPct}%</strong></span>
+              <span>• 공격력 <strong style="color:#135980;">+${pv.gainAttPct}%</strong></span>
+              <span>• 경험치 <strong style="color:#186334;">+${pv.gainExpPct}%</strong></span>
+              <span>• 메소 <strong style="color:#88430b;">+${pv.gainMesoPct}%</strong></span>
+            </div>` : `<div style="font-size:10px;color:#42586b;">레벨·전직·표창 도감·사냥터·스탯 강화·장비 작을 높일수록 보상과 영구 효과가 크게 증가합니다.</div>`}
           </div>
         </div>
         <button id="btnOpenRebirth" ${!pv.unlocked ? "disabled" : ""} class="btn-purple full-btn tabular">
@@ -3208,7 +3211,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.3.3", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3353,10 +3356,27 @@
       if (state.sound) { unlockAudio(); SFX.click(); }
     });
 
-    const icons = ["4000000","4001344","2070006","1472007","4101004","2000006","2000005"];
-    document.querySelectorAll(".tab-btn").forEach((b,i) => {
+    // Dedicated pixel icons keep the journal and crystal distinct from potion items.
+    const pixelIcon = paths => "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" shape-rendering="crispEdges">' +
+      paths.map(([fill,d]) => `<path fill="#${fill}" d="${d}"/>`).join("") + '</svg>');
+    const tabIcons = {
+      stats: getSkillIcon("4000000"), skills: getSkillIcon("4001344"),
+      stars: getItemSrc("2070006"), equip: getItemSrc("1472007"), job: getSkillIcon("4101004"),
+      rebirth: pixelIcon([
+        ["402457","M1 8L6 2H16L21 8V10L11 21L1 10Z"],
+        ["ba74ff","M2 9L7 3H15L20 9L11 19Z"],["793ed1","M2 9H20L11 19Z"],
+        ["edbeff","M7 9L11 3L15 9L11 18Z"],["ffffff","M7 9L11 3L15 9ZM3 2H4V7H3ZM1 4H6V5H1Z"]
+      ]),
+      book: pixelIcon([
+        ["523126","M2 4H4V2H18V4H20V20H2Z"],["b15424","M3 4H18V19H3Z"],
+        ["ffac42","M4 3H17V16H4Z"],["fff4c4","M4 16H19V19H4ZM7 5H15V10H7Z"],
+        ["8b492b","M5 3H6V16H5ZM8 7H14V8H8Z"],["e3262d","M13 14H16V21L14 19L13 21Z"]
+      ])
+    };
+    document.querySelectorAll(".tab-btn").forEach(b => {
       const img = new Image(); img.alt = ""; img.className = "pixelated";
-      img.src = getSkillIcon(icons[i]) || getItemSrc(icons[i]) || getItemSrc(i ? "2000006":"1302000");
+      img.src = tabIcons[b.dataset.tab] || getItemSrc("1302000");
       b.prepend(img);
     });
     bindQuests();
