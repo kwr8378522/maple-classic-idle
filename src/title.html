@@ -1,6 +1,7 @@
 <section id="titleScreen" data-scene="ready" aria-label="메이플스토리 클래식 방치형 시작 화면">
   <div id="prologue">
     <button id="playIntro"><span aria-hidden="true">♪</span> 소리와 함께 시작</button>
+    <p id="introStatus" role="status">인트로를 준비하고 있어요…</p>
     <div class="studio wz" aria-label="Wizet">
       <strong>W<span>i</span>zet</strong>
       <svg class="orangePointer" viewBox="0 0 100 100" aria-hidden="true">
@@ -42,10 +43,14 @@
               <button id="replayIntro">인트로 다시 보기</button>
               <button id="introSound" aria-pressed="true">인트로 소리 켬</button>
             </div>
+            <div class="plank titleAudioLine">
+              <button id="titleBgm" aria-pressed="false" aria-describedby="titleMusicStatus">타이틀 음악 재생</button>
+              <small id="titleMusicStatus" role="status">기존 헤네시스 BGM · 타이틀 원곡 아님</small>
+            </div>
           </div>
         </div>
         <div class="titleCredit">MapleClassicIdle &nbsp; · &nbsp; 비공식 팬 게임</div>
-        <div class="ver">Ver. 0.7.4</div>
+        <div class="ver">Ver. 0.7.5</div>
         <svg aria-hidden="true" class="pressedLeaf" viewBox="0 0 104 112">
           <defs>
             <linearGradient id="mapleAutumn" x2=".36" y2="1">

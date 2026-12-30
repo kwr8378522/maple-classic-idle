@@ -20,8 +20,8 @@ def enter_game(page):
     page.wait_for_selector("#tabBody .item-card")
 
 
-def launch(browser, save, stepped=False, title=False, device_scale_factor=1):
-    page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", device_scale_factor=device_scale_factor)
+def launch(browser, save, stepped=False, title=False, device_scale_factor=1, **page_options):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", device_scale_factor=device_scale_factor, **page_options)
     page.set_default_timeout(5000)
     page.on("pageerror", lambda e: ERRORS.append(str(e)))
     page.on("console", lambda m: ERRORS.append(m.text) if m.type == "error" else None)
@@ -68,15 +68,31 @@ def tab(page, name):
     page.click(f'[role="tab"][data-tab="{name}"]')
 
 
+def assert_same_paint(normal, dark):
+    if normal != dark:
+        # Chromium may quantize a few antialiased composite pixels by one
+        # or two RGB levels when Auto Dark is toggled. Still reject *any*
+        # substantive recoloring and keep the computed-style checks above.
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        before = Image.open(BytesIO(normal)).convert("RGB")
+        after = Image.open(BytesIO(dark)).convert("RGB")
+        assert before.size == after.size
+        delta = ImageChops.difference(before, after)
+        assert max(hi for _, hi in delta.getextrema()) <= 2
+        changed = sum(any(pixel) for pixel in delta.getdata())
+        assert changed <= before.width * before.height * .001, changed
+
+
 def title_screen(browser):
     page = launch(browser, None, title=True, stepped=True)
     assert page.is_visible("#playIntro")
     page.evaluate("""() => {
-        window.introNotes = [];
+        window.introNotes = [];window.titleLoops=[];
         for (const [source,kind] of [[AudioBufferSourceNode,"string"],[OscillatorNode,"bell"]]) {
           const original = source.prototype.start;
           source.prototype.start = function(t,...args) {
-            introNotes.push([kind,t,this.context.state]);
+            if(this.loop===true)titleLoops.push([this.buffer.duration,this.context.state]);else introNotes.push([kind,t,this.context.state]);
             return original.call(this,t,...args);
           };
         }
@@ -84,12 +100,15 @@ def title_screen(browser):
     page.click("#playIntro")
     for scene in ("wz", "nexon", "book"):
         page.wait_for_selector(f"#titleScreen[data-scene={scene}]")
+    page.wait_for_selector('#titleBgm[data-status="playing"]')
+    assert page.evaluate("titleLoops.length===1 && titleLoops[0][0]>1 && titleLoops[0][1]==='running'")
     notes = page.evaluate("introNotes")
     assert [n[0] for n in notes] == ["string"] * 8 + ["bell"] * 9
     assert .6 < notes[2][1] - notes[0][1] < .63
     assert notes[8][2] == "running" and notes[8][1] > notes[7][1]
     assert page.inner_text("#startGame") == "게임 시작"
     assert page.inner_text("#mapPreview") == "헤네시스 사냥터 I"
+    page.click("#titleBgm");assert page.inner_text("#titleBgm")=="타이틀 음악 끔"
     page.click("#introSound")
     page.click("#replayIntro")
     assert page.is_visible(".orangePointer")
@@ -106,12 +125,21 @@ def title_screen(browser):
               return [s.color,s.backgroundColor,s.backgroundImage,s.colorScheme]
             })"""))
     assert colors[0] == colors[1]
-    for w, h in ((320, 568), (390, 844), (740, 320), (1360, 800)):
+    page.emulate_media(color_scheme="light",reduced_motion="reduce")
+    title=page.locator("#titleScreen");normal=title.screenshot(animations="disabled")
+    page.emulate_media(color_scheme="dark",reduced_motion="reduce")
+    cdp=page.context.new_cdp_session(page);cdp.send("Emulation.setAutoDarkModeOverride",{"enabled":True})
+    assert_same_paint(normal,title.screenshot(animations="disabled"))
+    cdp.send("Emulation.setAutoDarkModeOverride",{"enabled":False})
+    page.emulate_media(color_scheme="dark",reduced_motion="no-preference")
+    for w, h in ((320, 480), (320, 568), (390, 844), (740, 320), (768, 1024), (1360, 800)):
         page.set_viewport_size({"width": w, "height": h})
-        assert page.evaluate("""() => [startGame,savePreview,document.querySelector('.tome')].every(el=>{
+        assert page.evaluate("""() => [startGame,savePreview,titleBgm,document.querySelector('.tome')].every(el=>{
           const r=el.getBoundingClientRect();
           return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
         })"""), (w, h)
+        assert page.evaluate("""() => document.querySelector('.forestTitle').getBoundingClientRect().bottom <
+          document.querySelector('.sign').getBoundingClientRect().top"""), (w,h)
     page.evaluate("Date.now = () => performance.timeOrigin + 300000")
     page.fill("#nicknameInput","테스트캐릭터")
     page.keyboard.press("Enter")
@@ -140,6 +168,45 @@ def title_screen(browser):
     page.close()
     print("Intro, skip, keyboard, motion, title layouts, save and offline timing OK", flush=True)
 
+
+
+def title_touch(browser):
+    # Physical tap events in a mobile-sized, touch-capable Chromium profile
+    # with a gesture-required autoplay policy. No real player save is read.
+    for width, height in ((320,700),(430,932)):
+        page = launch(browser,None,title=True,stepped=True,is_mobile=True,has_touch=True)
+        page.set_viewport_size({"width":width,"height":height})
+        page.evaluate("""() => {
+          window.musicEvents=[];
+          const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;
+          AudioBufferSourceNode.prototype.start=function(...a){if(this.loop)musicEvents.push(['start',this.context.state]);return start.apply(this,a)};
+          AudioBufferSourceNode.prototype.stop=function(...a){if(this.loop)musicEvents.push(['stop']);return stop.apply(this,a)};
+        }""")
+        page.tap("#playIntro")
+        page.wait_for_selector("#titleScreen[data-scene=wz]")
+        page.touchscreen.tap(10,10)
+        assert page.locator("#titleScreen").get_attribute("data-scene")=="wz"
+        page.wait_for_selector("#titleScreen[data-scene=nexon]")
+        page.wait_for_selector("#titleBgm[data-status=playing]")
+        assert page.evaluate("musicEvents") == [["start","running"]]
+        page.wait_for_timeout(500)
+        assert page.evaluate("""() => {
+          const title=document.querySelector('.forestTitle').getBoundingClientRect(),
+            sign=document.querySelector('.sign').getBoundingClientRect(),
+            forest=document.querySelector('.forest').getBoundingClientRect();
+          return title.bottom<sign.top && sign.bottom<=forest.bottom && sign.left>=forest.left && sign.right<=forest.right;
+        }"""),width
+        page.tap("#titleBgm")
+        assert page.locator("#titleBgm").get_attribute("data-status")=="off"
+        page.tap("#titleBgm")
+        page.wait_for_selector("#titleBgm[data-status=playing]")
+        assert page.evaluate("musicEvents") == [["start","running"],["stop"],["start","running"]]
+        page.fill("#nicknameInput","테스트캐릭터")
+        page.tap("#startGame")
+        page.wait_for_selector("#titleScreen",state="detached")
+        assert page.evaluate("musicEvents.slice(0,4)") == [["start","running"],["stop"],["start","running"],["stop"]]
+        page.close()
+    print("320/430px touch, studio states, title music start/stop, and non-overlapping title layout OK",flush=True)
 
 
 def display(browser):
@@ -182,19 +249,7 @@ def display(browser):
     page.emulate_media(color_scheme="dark")
     page.context.new_cdp_session(page).send("Emulation.setAutoDarkModeOverride", {"enabled": True})
     dark = panel.screenshot(animations="disabled")
-    if normal != dark:
-        # Chromium may quantize a few antialiased composite pixels by one
-        # or two RGB levels when Auto Dark is toggled. Still reject *any*
-        # substantive recoloring and keep the computed-style checks above.
-        from io import BytesIO
-        from PIL import Image, ImageChops
-        before = Image.open(BytesIO(normal)).convert("RGB")
-        after = Image.open(BytesIO(dark)).convert("RGB")
-        assert before.size == after.size
-        delta = ImageChops.difference(before, after)
-        assert max(hi for _, hi in delta.getextrema()) <= 2
-        changed = sum(any(pixel) for pixel in delta.getdata())
-        assert changed <= before.width * before.height * .001, changed
+    assert_same_paint(normal, dark)
     page.close()
     print("7 tabs × 5 widths, light/dark colors and auto-dark settings pixels OK", flush=True)
 
@@ -488,9 +543,10 @@ def away(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        chromium = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        chromium = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"),args=["--autoplay-policy=user-gesture-required"])
         try:
             title_screen(chromium)
+            title_touch(chromium)
             display(chromium)
             progression(chromium)
             progress(chromium)

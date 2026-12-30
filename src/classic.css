@@ -1,5 +1,7 @@
-/* A fixed, light game palette. The system's high-contrast accessibility mode stays available. */
+/* The original game palette is always light, including native UI and pseudo-elements.
+   Keep forced-colors accessibility available: never override forced-color-adjust. */
 :root {
+  color-scheme: light;
   color-scheme: only light;
   --ink:#323c48; --steel:#526378; --edge:#354456; --gold:#ffcc41; --paper:#fffbea;
   --metal:linear-gradient(#fcfeff,#d0dce6 42%,#a8bacc 46%,#ccd9e2);
@@ -9,9 +11,15 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:13px/1.4 Tahoma,"돋움",Dotum,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#87ceee;user-select:none}
-body,button,input,textarea,select,canvas{color-scheme:only light}
-@media (prefers-color-scheme:dark){
-  :root,body,body *{color-scheme:only light!important}
+/* Unconditional: browser auto-darkening need not expose prefers-color-scheme.
+   Keep native form UI, canvas and pseudo-elements in the same authored scheme.
+   The light fallback also applies in engines without the `only` keyword. */
+:root,:root *,:root *::before,:root *::after{
+  color-scheme:light;
+  color-scheme:only light!important
+}
+:where(input:not([type]),input[type="text"],textarea,select){
+  background-color:#fff;color:#273e56
 }
 .hidden,[hidden]{display:none!important}
 button{cursor:pointer;font:inherit;font-weight:bold;border:1px solid #455972;color:#273e56;padding:5px 9px;border-radius:5px;background:var(--metal);box-shadow:var(--ridge);white-space:nowrap;touch-action:manipulation}

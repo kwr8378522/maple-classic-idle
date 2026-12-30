@@ -2,15 +2,18 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Parse the fixed light palette before the rest of the game document. -->
   <meta name="color-scheme" content="only light">
   <meta name="supported-color-schemes" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#c8e9ff">
-  <title>MapleClassicIdle v0.7.4 — 2007 나이트로드 (표도)</title>
+  <title>MapleClassicIdle v0.7.5 — 2007 나이트로드 (표도)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e3a5f' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='16' text-anchor='middle' fill='%23fbbf24'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <style>
-/* A fixed, light game palette. The system's high-contrast accessibility mode stays available. */
+/* The original game palette is always light, including native UI and pseudo-elements.
+   Keep forced-colors accessibility available: never override forced-color-adjust. */
 :root {
+  color-scheme: light;
   color-scheme: only light;
   --ink:#323c48; --steel:#526378; --edge:#354456; --gold:#ffcc41; --paper:#fffbea;
   --metal:linear-gradient(#fcfeff,#d0dce6 42%,#a8bacc 46%,#ccd9e2);
@@ -20,9 +23,15 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:13px/1.4 Tahoma,"돋움",Dotum,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#87ceee;user-select:none}
-body,button,input,textarea,select,canvas{color-scheme:only light}
-@media (prefers-color-scheme:dark){
-  :root,body,body *{color-scheme:only light!important}
+/* Unconditional: browser auto-darkening need not expose prefers-color-scheme.
+   Keep native form UI, canvas and pseudo-elements in the same authored scheme.
+   The light fallback also applies in engines without the `only` keyword. */
+:root,:root *,:root *::before,:root *::after{
+  color-scheme:light;
+  color-scheme:only light!important
+}
+:where(input:not([type]),input[type="text"],textarea,select){
+  background-color:#fff;color:#273e56
 }
 .hidden,[hidden]{display:none!important}
 button{cursor:pointer;font:inherit;font-weight:bold;border:1px solid #455972;color:#273e56;padding:5px 9px;border-radius:5px;background:var(--metal);box-shadow:var(--ridge);white-space:nowrap;touch-action:manipulation}
@@ -816,26 +825,32 @@ body:has(#titleScreen){overflow:hidden}
 #playIntro span,#skipIntro span{color:#ee7700;font-size:19px;vertical-align:middle}
 #skipIntro{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));font-size:13px}
 [data-scene=ready] #playIntro{display:block}
-.studio{display:none;position:absolute;place-items:center;align-items:center;line-height:1}
-[data-scene=wz] .wz{display:grid;inset:0}
-.wz strong{color:#25232a;font:900 italic clamp(58px,15vw,112px)/1 Arial,sans-serif;letter-spacing:-.09em;animation:wzFlash var(--wz-time) linear both}
+/* Keep both pre-existing studio cards centred at all aspect ratios.
+   The bundled graphics are approximations, not the original official logos. */
+#introStatus{display:none;color:#686868;font:600 14px/1.4 Tahoma,sans-serif}
+[data-scene=starting] #introStatus{display:block}
+.studio{display:none;position:absolute;inset:0;place-items:center;align-items:center;line-height:1;pointer-events:none;overflow:hidden}
+[data-scene=wz] .wz{display:grid}
+.wz strong{color:#25232a;font:900 italic clamp(62px,16vw,122px)/1 Arial,sans-serif;letter-spacing:-.09em;animation:wzFlash var(--wz-time) linear both}
 .wz strong span{color:#ff8500}
-.orangePointer{position:absolute;width:clamp(44px,8vw,93px);animation:arrowHop var(--wz-time) linear both;filter:drop-shadow(1px 3px 1px #a859001f)}
+.orangePointer{position:absolute;width:clamp(44px,10vw,96px);animation:arrowHop var(--wz-time) linear both;filter:drop-shadow(1px 3px 1px #a8590026)}
 @keyframes arrowHop{
-  0%,4%{transform:translate(60vw,55vh);animation-timing-function:cubic-bezier(.2,.6,.45,1)}
-  21%{transform:translate(29vw,6vh);animation-timing-function:cubic-bezier(.35,0,.8,.35)}
-  33%{transform:translate(19vw,23vh) scale(1.07,.88);animation-timing-function:cubic-bezier(.3,.53,.7,1)}
-  57%,100%{transform:translate(-65vw,-70vh)}
+  0%,3%{transform:translate(62vw,58vh);animation-timing-function:cubic-bezier(.22,.55,.45,1)}
+  25%{transform:translate(21vw,8vh);animation-timing-function:cubic-bezier(.4,0,.82,1)}
+  33%{transform:translate(19vw,20vh) scale(1.09,.88)}
+  42%{transform:translate(10vw,2vh) scale(.99,1.03)}
+  65%,100%{transform:translate(-68vw,-64vh)}
 }
 @keyframes wzFlash{
-  0%,39%{opacity:0;transform:scale(.91)}
-  50%,85%{opacity:1;transform:scale(1)}
-  100%{opacity:0}
+  0%,33%{opacity:0;transform:scale(.94)}
+  46%,100%{opacity:1;transform:scale(1)}
 }
-[data-scene=nexon] .nexon{display:flex;gap:.16em;font-size:clamp(34px,10vw,76px);animation:nxChime var(--nx-time) ease both}
-.nexon svg{width:1.26em}
+[data-scene=nexon] .nexon{display:flex;justify-content:center;align-items:center;gap:.16em;font-size:clamp(34px,10vw,82px);animation:nxChime var(--nx-time) ease both}
+.nexon svg{width:1.26em;height:auto;flex:none}
 .nexon b{font:900 1em/1 Arial,sans-serif;color:#10131b;letter-spacing:-.055em}
-@keyframes nxChime{0%,100%{opacity:0}16%,80%{opacity:1}0%{transform:scale(.97)}24%,100%{transform:scale(1)}}
+@keyframes nxChime{0%{opacity:.65;transform:scale(.97)}18%,100%{opacity:1;transform:scale(1)}}
+#skipIntro{z-index:3}
+@media(prefers-reduced-motion:reduce){.orangePointer{transform:translate(18vw,12vh)}}
 
 #titleWorld{background:radial-gradient(ellipse,#5d472a,#1f1912 82%);animation:inFromWhite .48s ease-out}
 @keyframes inFromWhite{from{opacity:0}}
@@ -852,7 +867,7 @@ body:has(#titleScreen){overflow:hidden}
 .forestTitle{position:absolute;left:47%;top:26%;transform:translate(-50%,-50%);font:italic bold 8.2cqw/.95 Georgia,"Times New Roman",serif;letter-spacing:-.075em;margin:0;color:#201818;text-shadow:0 1px 1px white,0 0 5px #fff,0 0 9px #fff,0 0 15px #fff,0 0 23px #fff;white-space:nowrap}
 .forestTitle:after{content:"";position:absolute;right:-21%;top:-45%;width:31%;aspect-ratio:1;transform:rotate(29deg);background:linear-gradient(100deg,#a00e07,#e0200c 56%,#ff6a1b);clip-path:polygon(50% 0,60% 28%,70% 18%,66% 47%,82% 30%,81% 40%,100% 28%,89% 55%,98% 58%,69% 74%,76% 83%,53% 77%,54% 100%,50% 100%,48% 77%,24% 86%,30% 76%,1% 60%,13% 55%,1% 32%,19% 40%,19% 30%,35% 48%,29% 19%,40% 28%);z-index:-1}
 .forestTitle span{display:block;font:700 .19em/1.6 Georgia,serif;color:#552b16;letter-spacing:.42em;text-align:center;padding-left:.5em}
-.sign{position:absolute;right:6%;bottom:21%;width:52%;min-width:min(335px,94%);display:grid;gap:.52em;font:700 clamp(12px,1.6cqw,18px)/1.25 Tahoma,"돋움",sans-serif;filter:drop-shadow(2px 4px 2px #38210680)}
+.sign{position:absolute;right:6%;bottom:19%;width:52%;min-width:min(335px,94%);display:grid;gap:.52em;font:700 clamp(12px,1.6cqw,18px)/1.25 Tahoma,"돋움",sans-serif;filter:drop-shadow(2px 4px 2px #38210680)}
 .signPost{position:absolute;inset:20% 8% -26%;z-index:-1;pointer-events:none}
 .signPost:before,.signPost:after{content:"";position:absolute;top:0;bottom:0;width:11%;background:repeating-linear-gradient(85deg,transparent 0 4px,#19090233 5px 6px),linear-gradient(90deg,#4a200a,#a6581e 18%,#6d3009 72%,#351508);border:2px solid #431f0d;border-radius:4px}
 .signPost:after{right:0}
@@ -880,8 +895,8 @@ body:has(#titleScreen){overflow:hidden}
 @media(max-aspect-ratio:1/1){
   .tome{width:99vw;height:min(95dvh,164vw);padding:1.6% 1.6% 3%}
   .forest{inset:5% 3% 6% 7%;background-position:left center}
-  .forestTitle{font-size:12.5cqw;left:46%;top:23%}
-  .sign{width:90%;right:5%;bottom:32%;min-width:0;font-size:clamp(11px,3.55cqw,18px)}
+  .forestTitle{font-size:12.5cqw;left:46%;top:21%}
+  .sign{width:90%;right:5%;bottom:20%;min-width:0;font-size:clamp(11px,3.55cqw,18px)}
   .plank{padding:.85em .88em;gap:.42em}
   .sign .signMenu{padding:.55em .88em}
   .signMenu button,#startGame{padding:.55em .46em}
@@ -891,12 +906,16 @@ body:has(#titleScreen){overflow:hidden}
   .sign{width:70%;bottom:19%}
   .forestTitle{font-size:10.5cqw}
 }
+@media(max-height:540px) and (orientation:portrait){
+  .sign{bottom:8%}
+  .forestTitle{top:18%}
+}
 @media(max-height:490px) and (orientation:landscape){
   .tome{width:min(97vw,156dvh)}
-  .sign{font-size:clamp(10px,2.8dvh,13px);right:3%;bottom:16%;min-width:66%;gap:.38em}
+  .sign{font-size:clamp(10px,2.8dvh,13px);right:3%;bottom:10%;min-width:66%;gap:.38em}
   .plank,.sign .signMenu{padding:.52em 1em}
   .characterSlot strong{padding:.32em}
-  .forestTitle{top:21%}
+  .forestTitle{top:12%;font-size:6.4cqw}
 }
 @media(prefers-reduced-motion:reduce){
   #titleScreen,#titleScreen *{animation:none!important}
@@ -912,6 +931,15 @@ body:has(#titleScreen){overflow:hidden}
 #nicknameHint{grid-column:1 / -1;font-size:.72em;color:#ffe9b2;min-width:0;line-height:1.1;text-align:left}
 #nicknameHint.nickname-error{color:#ffcfc3;font-weight:900}
 @media(max-height:490px) and (orientation:landscape){#nicknameInput{padding:.32em .36em}#nicknameHint{font-size:.65em}}
+
+/* Title audio is an independent, accessible playback control. Keep the
+   compact classic wooden sign without forcing a browser platform media UI. */
+.titleAudioLine{align-items:center;padding:.45em 1.05em;gap:.55em}
+.titleAudioLine button{color:#fff8d3;border:1px solid #5c270a;border-radius:4px;background:linear-gradient(#e69741,#b6631c 46%,#a14610 49%,#c67124);box-shadow:inset 1px 1px #ffcd75,0 2px #622904;text-shadow:1px 2px 1px #592004;padding:.54em .58em;white-space:nowrap;flex:none}
+.titleAudioLine button[aria-pressed=true]{background:linear-gradient(#ffcf69,#fc9824 42%,#da6607 48%,#f38f1a)}
+.titleAudioLine small{color:#fff5d6;line-height:1.25;min-width:0;font-size:.76em;text-shadow:1px 1px #592004;overflow-wrap:anywhere}
+@media(max-aspect-ratio:1/1){.titleAudioLine{padding:.45em .86em;gap:.38em}.titleAudioLine button{min-height:44px;font-size:.86em}}
+@media(max-height:490px) and (orientation:landscape){.titleAudioLine{padding:.3em .9em}}
 
 /* Classic metallic chat rail, with a drawer that overlays the field only when open. */
 #worldChatMount{position:relative;flex:none;min-width:0;z-index:7;color:#1c3145;font:11px/1.5 Tahoma,"돋움",sans-serif;background:#e5edf7;border-top:1px solid #334a63}
@@ -1111,6 +1139,7 @@ body:has(#titleScreen){overflow:hidden}
   <section id="titleScreen" data-scene="ready" aria-label="메이플스토리 클래식 방치형 시작 화면">
   <div id="prologue">
     <button id="playIntro"><span aria-hidden="true">♪</span> 소리와 함께 시작</button>
+    <p id="introStatus" role="status">인트로를 준비하고 있어요…</p>
     <div class="studio wz" aria-label="Wizet">
       <strong>W<span>i</span>zet</strong>
       <svg class="orangePointer" viewBox="0 0 100 100" aria-hidden="true">
@@ -1152,10 +1181,14 @@ body:has(#titleScreen){overflow:hidden}
               <button id="replayIntro">인트로 다시 보기</button>
               <button id="introSound" aria-pressed="true">인트로 소리 켬</button>
             </div>
+            <div class="plank titleAudioLine">
+              <button id="titleBgm" aria-pressed="false" aria-describedby="titleMusicStatus">타이틀 음악 재생</button>
+              <small id="titleMusicStatus" role="status">기존 헤네시스 BGM · 타이틀 원곡 아님</small>
+            </div>
           </div>
         </div>
         <div class="titleCredit">MapleClassicIdle &nbsp; · &nbsp; 비공식 팬 게임</div>
-        <div class="ver">Ver. 0.7.4</div>
+        <div class="ver">Ver. 0.7.5</div>
         <svg aria-hidden="true" class="pressedLeaf" viewBox="0 0 104 112">
           <defs>
             <linearGradient id="mapleAutumn" x2=".36" y2="1">
@@ -1468,7 +1501,7 @@ body:has(#titleScreen){overflow:hidden}
   <div id="saveModal" class="modal-backdrop hidden">
     <div class="ms-window modal-card">
       <div class="win-head">
-        <span class="win-title">환경설정 · v0.7.4</span>
+        <span class="win-title">환경설정 · v0.7.5</span>
         <button id="btnCloseSaveModal" class="win-close" aria-label="닫기">×</button>
       </div>
       <div class="modal-body">
@@ -2845,7 +2878,7 @@ window.MAPLE_LEADERBOARD = (() => {
 })();
 
 </script>
-  <script>/* Original intro cues. The arrow lands one third of the way through the first card. */
+  <script>/* Existing fan-game intro cues and a title player for the already bundled music. */
 window.showMapleTitle = function ({ readSave, data, enterGame }) {
   const $ = id => document.getElementById(id);
   const screen = $("titleScreen");
@@ -2862,8 +2895,70 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
   const wzTime = 2400, nxTime = 1950;
   screen.style.setProperty("--wz-time", wzTime + "ms");
   screen.style.setProperty("--nx-time", nxTime + "ms");
-  let sound = readSave()?.sound !== false;
-  let timer, audio, output;
+  const savedPreferences=readSave();
+  let sound = savedPreferences?.sound !== false;
+  let musicEnabled=savedPreferences?.bgm!==false;
+  let timer,audio,output,musicBuffer,musicDecode,musicSource,musicGain;
+  let sceneEpoch=0,musicEpoch=0,musicStatus=musicEnabled?"ready":"off";
+
+  function audioContext(){
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio??=new AC();}catch{}
+    return audio;
+  }
+  // Always call resume directly from the initiating tap/keypress. Waiting
+  // for it before starting the logo clock prevents silent/out-of-sync cues.
+  async function unlockTitleAudio(){
+    const c=audioContext();if(!c)return false;
+    if(c.state==="running")return true;
+    try{
+      const resumed=c.resume();
+      await Promise.race([resumed,new Promise(resolve=>setTimeout(resolve,850))]);
+      return c.state==="running";
+    }catch{return false;}
+  }
+  function updateMusic(){
+    const b=$("titleBgm");
+    b.dataset.status=musicStatus;
+    b.textContent=musicStatus==="playing"?"타이틀 음악 켬":musicStatus==="loading"?"음악 준비 중":musicStatus==="off"?"타이틀 음악 끔":"타이틀 음악 재생";
+    b.setAttribute("aria-pressed",String(musicStatus==="playing"));
+    $("titleMusicStatus").textContent=musicStatus==="blocked"?"브라우저가 자동 재생을 막았어요. 음악 버튼을 눌러 주세요.":"기존 헤네시스 BGM · 타이틀 원곡 아님";
+  }
+  function stopMusic(){
+    musicEpoch++;
+    if(musicSource){try{musicSource.stop();musicSource.disconnect();musicGain?.disconnect();}catch{}}
+    musicSource=null;musicGain=null;
+    musicStatus=musicEnabled?"ready":"off";updateMusic();
+  }
+  function decodeTitleMusic(){
+    if(musicBuffer)return Promise.resolve(musicBuffer);
+    if(musicDecode)return musicDecode;
+    const track=window.__MAPLE_ASSETS__?.bgm?.henesys_hg?.b64;
+    if(!track||!audio)return Promise.resolve(null);
+    try{
+      const bytes=Uint8Array.from(atob(track),ch=>ch.charCodeAt(0));
+      musicDecode=audio.decodeAudioData(bytes.buffer).then(buf=>{musicBuffer=buf;return buf;}).catch(()=>null).finally(()=>{musicDecode=null;});
+      return musicDecode;
+    }catch{return Promise.resolve(null);}
+  }
+  async function startMusic(gesture=false){
+    if(!musicEnabled||screen.dataset.scene!=="book"||musicSource)return;
+    if(musicStatus==="loading"&&!gesture)return;
+    const request=++musicEpoch;
+    if(gesture){
+      if(!await unlockTitleAudio()){if(request===musicEpoch){musicStatus="blocked";updateMusic();}return;}
+    }else if(audio?.state!=="running"){musicStatus="ready";updateMusic();return;}
+    if(request!==musicEpoch||screen.dataset.scene!=="book")return;
+    musicStatus="loading";updateMusic();
+    const buf=await decodeTitleMusic();
+    if(request!==musicEpoch||!musicEnabled||screen.dataset.scene!=="book")return;
+    if(!buf||audio?.state!=="running"){musicStatus="blocked";updateMusic();return;}
+    try{
+      musicSource=audio.createBufferSource();musicSource.buffer=buf;musicSource.loop=true;
+      musicGain=audio.createGain();musicGain.gain.value=.34;musicSource.connect(musicGain).connect(audio.destination);musicSource.start(0);
+      musicStatus="playing";
+    }catch{musicSource=null;musicStatus="blocked";}
+    updateMusic();
+  }
 
   function silence() {
     if (!output) return;
@@ -2873,16 +2968,9 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     output = null;
   }
 
-  function connectSound() {
-    if (!sound) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      audio ??= new AC();
-      if (audio.state === "suspended") audio.resume().catch(() => {});
-      output = audio.createGain();
-      output.gain.value = .55;
-      output.connect(audio.destination);
-    } catch { output = null; }
+  function connectSound(){
+    if(!sound||audio?.state!=="running")return;
+    try{output=audio.createGain();output.gain.value=.55;output.connect(audio.destination);}catch{output=null;}
   }
 
   // Pluck a damped string using a filtered delay loop with fractional tuning.
@@ -2957,30 +3045,37 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     nicknameNotice();
   }
 
-  function showBook() {
-    clearTimeout(timer);
-    silence();
-    screen.dataset.scene = "book";
-    $("prologue").hidden = true;
-    $("titleWorld").hidden = false;
-    preview();
-    start.focus({preventScroll:true});
-    window.addEventListener("storage", preview);
+  function showBook(){
+    ++sceneEpoch;
+    clearTimeout(timer);silence();
+    screen.dataset.scene="book";
+    $("prologue").hidden=true;$("titleWorld").hidden=false;
+    preview();start.focus({preventScroll:true});
+    window.addEventListener("storage",preview);
+    startMusic();
   }
 
-  function play() {
-    if (!["book", "ready"].includes(screen.dataset.scene)) return;
-    window.removeEventListener("storage", preview);
-    $("titleWorld").hidden = true;
-    $("prologue").hidden = false;
-    screen.dataset.scene = "wz";
-    connectSound();
-    guitar();
-    timer = setTimeout(() => {
-      screen.dataset.scene = "nexon";
-      chime();
-      timer = setTimeout(showBook, nxTime);
-    }, wzTime);
+  function skipIntro(event){
+    // Explicit button or keyboard activation (not an accidental background tap).
+    if(event?.isTrusted&&(sound||musicEnabled)){
+      const ready=unlockTitleAudio();
+      showBook();ready.then(ok=>{if(ok)startMusic();else if(screen.dataset.scene==="book"&&musicEnabled){musicStatus="blocked";updateMusic();}});
+    }else showBook();
+  }
+
+  async function play(event){
+    if(!["book","ready"].includes(screen.dataset.scene))return;
+    const epoch=++sceneEpoch;
+    window.removeEventListener("storage",preview);stopMusic();silence();
+    $("titleWorld").hidden=true;$("prologue").hidden=false;screen.dataset.scene="starting";
+    if(event?.isTrusted&&(sound||musicEnabled))await unlockTitleAudio();
+    if(epoch!==sceneEpoch)return;
+    screen.dataset.scene="wz";connectSound();guitar();
+    timer=setTimeout(()=>{
+      if(epoch!==sceneEpoch)return;
+      screen.dataset.scene="nexon";chime();
+      timer=setTimeout(()=>{if(epoch===sceneEpoch)showBook();},nxTime);
+    },wzTime);
   }
 
   function enter(event) {
@@ -2988,6 +3083,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     if (screen.dataset.scene !== "book") return;
     const nickname = validNickname(readSave()?.nickname) || validNickname(nick.value);
     if(!nickname){nicknameNotice(true);nick.focus({preventScroll:true});return;}
+    ++sceneEpoch;clearTimeout(timer);stopMusic();silence();
     screen.dataset.scene = "opening";
     window.removeEventListener("storage", preview);
     document.removeEventListener("keydown", shortcuts);
@@ -3007,7 +3103,7 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     const scene = screen.dataset.scene;
     if (event.key === "Escape" && scene !== "book") {
       event.preventDefault();
-      showBook();
+      skipIntro(event);
       return;
     }
     if (event.target instanceof HTMLInputElement) {
@@ -3018,27 +3114,32 @@ window.showMapleTitle = function ({ readSave, data, enterGame }) {
     if (event.repeat) { event.preventDefault(); return; }
     if (event.target instanceof HTMLButtonElement) return;
     event.preventDefault();
-    if (scene === "ready") play();
+    if (scene === "ready") play(event);
     else if (scene === "book") enter(event);
-    else showBook();
+    else skipIntro(event);
   }
 
   function updateSound() {
     $("introSound").textContent = sound ? "인트로 소리 켬" : "인트로 소리 끔";
     $("introSound").setAttribute("aria-pressed", String(sound));
   }
-  updateSound();
-  document.addEventListener("keydown", shortcuts);
-  $("prologue").addEventListener("click", event => {
-    if (event.target.closest("#skipIntro") || screen.dataset.scene !== "ready") showBook();
-    else play();
+  updateSound();updateMusic();
+  document.addEventListener("keydown",shortcuts);
+  $("playIntro").addEventListener("click",play);
+  $("skipIntro").addEventListener("click",skipIntro);
+  $("replayIntro").addEventListener("click",play);
+  $("introSound").addEventListener("click",()=>{sound=!sound;updateSound();});
+  $("titleBgm").addEventListener("click",()=>{
+    if(musicStatus==="playing"||musicStatus==="loading"){musicEnabled=false;stopMusic();}
+    else{musicEnabled=true;startMusic(true);}
   });
-  $("replayIntro").addEventListener("click", play);
-  $("introSound").addEventListener("click", () => { sound = !sound; updateSound(); });
+  // Reduced motion retains the logo cards as static images when explicitly
+  // replayed. A silent saved session can show the cards without unlocking audio.
   nick.addEventListener("input",()=>nicknameNotice());
-  start.addEventListener("click", enter);
-  if (reduced.matches) showBook();
-  else if (!sound) play();
+  start.addEventListener("click",enter);
+  if(reduced.matches)showBook();
+  else if(!sound&&!musicEnabled)play();
+
 };
 </script>
   <script>
@@ -3893,7 +3994,7 @@ window.MAPLE_DAMAGE_SPACING = {"retro":{"NoRed0":{"glyphs":{"0":{"left":0.0,"rig
 
 </script>
   <script>
-/* MapleClassicIdle (v0.7.4) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.7.5) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -7574,7 +7675,7 @@ window.MAPLE_DAMAGE_SPACING = {"retro":{"NoRed0":{"glyphs":{"0":{"left":0.0,"rig
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.4", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.5", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
