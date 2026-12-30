@@ -20,8 +20,8 @@ def enter_game(page):
     page.wait_for_selector("#tabBody .item-card")
 
 
-def launch(browser, save, stepped=False, title=False):
-    page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark")
+def launch(browser, save, stepped=False, title=False, device_scale_factor=1):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", device_scale_factor=device_scale_factor)
     page.set_default_timeout(5000)
     page.on("pageerror", lambda e: ERRORS.append(str(e)))
     page.on("console", lambda m: ERRORS.append(m.text) if m.type == "error" else None)

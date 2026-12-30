@@ -22,3 +22,13 @@ test('all three original damage palettes have matching embedded Korean units',()
    }
  }
 });
+
+test('HD glyphs have 4x native pixels for digits and Hangul in every palette',()=>{
+ require('../src/damage-hd.js');
+ for(const set of ['NoRed0','NoCri0','NoViolet0']){
+   for(const symbol of '0123456789만억조경해자양구간정재극'){
+     const g=window.MAPLE_DAMAGE_HD[set][symbol],png=Buffer.from(g.src.split(',')[1],'base64');
+     assert(g.hd);assert.equal(png.readUInt32BE(16),g.w*4);assert.equal(png.readUInt32BE(20),g.h*4);
+   }
+ }
+});

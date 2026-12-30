@@ -1,4 +1,4 @@
-/* MapleClassicIdle (v0.7.1) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
+/* MapleClassicIdle (v0.7.2) — 2007년 빅뱅 이전 메이플스토리 표도(나이트로드) 스탠드얼론 엔진 */
 (() => {
   "use strict";
 
@@ -66,7 +66,7 @@
   }
 
   function getDamageSprite(setName, key) {
-    const raw = RAW_ASSETS.damage?.[setName]?.[key] || window.MAPLE_DAMAGE_UNITS?.[setName]?.[key];
+    const raw = window.MAPLE_DAMAGE_HD?.[setName]?.[key] || RAW_ASSETS.damage?.[setName]?.[key] || window.MAPLE_DAMAGE_UNITS?.[setName]?.[key];
     if (!raw) return null;
     const ck = `${setName}:${key}`;
     if (!_cache.damage[ck]) _cache.damage[ck] = { ...raw, img: makeImg(raw.src) };
@@ -523,7 +523,7 @@
   let lastSavedAt = 0;
 
   // ===================== RUNTIME COMBAT STATE =====================
-  let canvas, ctx, canvasWrap;
+  let canvas, ctx, canvasWrap, damageCanvas, damageCtx;
   let viewW = 390, viewH = 220;
   let groundY = 176;
 
@@ -1927,6 +1927,11 @@
     canvas.height = Math.floor(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    if(damageCanvas&&damageCtx){
+      const hdDpr=Math.min(window.devicePixelRatio||1,3);
+      damageCanvas.width=Math.round(w*hdDpr);damageCanvas.height=Math.round(h*hdDpr);
+      damageCtx.setTransform(hdDpr,0,0,hdDpr,0,0);damageCtx.imageSmoothingEnabled=true;damageCtx.imageSmoothingQuality="high";
+    }
     groundY = computeMapViewport().gy;
     player.x = clamp(player.x, 48, Math.max(90, viewW * 0.30));
     player.y = groundY;
@@ -1950,7 +1955,7 @@
     return true;
   }
 
-  // Both digits and Hangul units share the original pixel-atlas style.
+  // Both digits and Hangul units share the new antialiased 4× atlas.
   // Long values are uniformly scaled, never squashed into a plain-text label.
   function damageLayout(d){
     const ratio=clamp(d.age/d.life,0,1);
@@ -1964,7 +1969,7 @@
       if(!sp.img?.complete||!sp.img.naturalWidth)ready=false;
       const unit=!/^\d$/.test(ch);
       // Extra tracking on long strings keeps the outline and syllables distinct.
-      const adv=large?Math.round(sp.w*(unit?.99:.89)):Math.max(14,Math.round(sp.w*.78));
+      const adv=large?sp.w-(unit?2:3):Math.max(12,sp.w-4);
       sprites.push({sp,adv,i,unit});refH=Math.max(refH,sp.h);
       totalW+=i===str.length-1?sp.w:adv;
     }
@@ -1983,7 +1988,7 @@
     if(l.large&&!placement)return;
     const margin=l.totalW*l.scale*.5+3;
     const x=placement?placement.x:clamp(d.x,margin,viewW-margin),y=placement?placement.y:l.y;
-    ctx.save();ctx.globalAlpha=l.alpha;ctx.translate(Math.round(x),Math.round(y));ctx.scale(l.scale,l.scale);ctx.imageSmoothingEnabled=false;
+    ctx.save();ctx.globalAlpha=l.alpha;ctx.translate(x,y);ctx.scale(l.scale,l.scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
     if(!l.ready){
       // During initial image decoding only, use matching gradient and outline.
       ctx.font="bold "+l.refH+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";
@@ -1996,23 +2001,17 @@
     }
     let cursorX=-l.totalW/2;
     if(d.crit){
-      const eff=getDamageSprite("NoCri1","effect");
-      if(eff?.img?.complete&&eff.img.naturalWidth){
-        if(l.large){
-          // Keep the existing critical flash inside the long label's own lane.
-          ctx.globalAlpha=l.alpha*.72;
-          ctx.drawImage(eff.img,cursorX,-l.refH,Math.min(eff.w*.76,l.refH*1.45),l.refH);
-          ctx.globalAlpha=l.alpha;
-        }else{
-          const ew=eff.w*.82,eh=eff.h*.82;
-          ctx.drawImage(eff.img,cursorX-ew*.42,-l.refH*.5-eh*.56,ew,eh);
-        }
-      }
+      // Soft HD critical burst, contained within the label's own box.
+      ctx.save();ctx.globalAlpha=l.alpha*.66;
+      const fx=cursorX+Math.min(14,l.totalW*.25),fy=-l.refH*.58,fr=l.refH*.63;
+      const g=ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
+      g.addColorStop(0,"#fff5c6aa");g.addColorStop(.5,"#ffb9da55");g.addColorStop(1,"#ff88ba00");
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(fx,fy,fr,0,Math.PI*2);ctx.fill();ctx.restore();
     }
     for(const item of l.sprites){
-      const waveY=l.large?0:Math.round(Math.sin(item.i*1.9)*1.2);
-      const baseTop=-l.refH+Math.round((l.refH-item.sp.h)*.5)+(item.unit?1:0);
-      ctx.drawImage(item.sp.img,Math.round(cursorX),baseTop+waveY);
+      const waveY=0;
+      const baseTop=-l.refH+(l.refH-item.sp.h)*.5+(item.unit?1:0);
+      ctx.drawImage(item.sp.img,cursorX,baseTop+waveY,item.sp.w,item.sp.h);
       cursorX+=item.adv;
     }
     ctx.restore();
@@ -2045,7 +2044,8 @@
     if (canvasWrap && canvasWrap.clientWidth > 40 && Math.abs(canvasWrap.clientWidth - viewW) > 4) resizeCanvas();
 
     ctx.save();
-    if (screenShake > 0) ctx.translate(rand(-screenShake * 10, screenShake * 10), rand(-screenShake * 6, screenShake * 6));
+    const shakeX=screenShake>0?rand(-screenShake*10,screenShake*10):0,shakeY=screenShake>0?rand(-screenShake*6,screenShake*6):0;
+    if(screenShake>0)ctx.translate(shakeX,shakeY);
 
     const vp = computeMapViewport();
     const { mapEntry, worldScale, dw, dh, dx, dy } = vp;
@@ -2255,17 +2255,21 @@
       if (s) drawSheet(s, player.x, groundY - 6, (jobUpEff.t / jobUpEff.dur) * s.frames, false, (s.natScale || 1) * worldScale * 0.85, 1);
     }
 
-    const large=[],layouts=new Map();
-    ctx.save();
-    for(const d of dmgPopups.slice().reverse()){
-      if(d.age<0)continue;
-      d.worldScale=worldScale;
-      const l=damageLayout(d);layouts.set(d,l);
-      if(l.large)large.push({key:d,x:d.x,y:l.y,width:l.totalW*l.scale+6,height:l.refH*l.scale+4});
-    }
-    ctx.restore();
-    const placed=window.MAPLE_DAMAGE.place(large,viewW,34,Math.max(34,groundY-25));
-    for(const d of dmgPopups) drawMapleDamage(d,placed.get(d),layouts.get(d));
+    const mainCtx=ctx;
+    if(damageCtx){ctx=damageCtx;ctx.clearRect(0,0,viewW,viewH);ctx.save();ctx.translate(shakeX,shakeY);}
+    try{
+      const large=[],layouts=new Map();
+      ctx.save();
+      for(const d of dmgPopups.slice().reverse()){
+        if(d.age<0)continue;
+        d.worldScale=worldScale;
+        const l=damageLayout(d);layouts.set(d,l);
+        if(l.large)large.push({key:d,x:d.x,y:l.y,width:l.totalW*l.scale+6,height:l.refH*l.scale+4});
+      }
+      ctx.restore();
+      const placed=window.MAPLE_DAMAGE.place(large,viewW,34,Math.max(34,groundY-25));
+      for(const d of dmgPopups) drawMapleDamage(d,placed.get(d),layouts.get(d));
+    }finally{if(damageCtx){ctx.restore();ctx=mainCtx;}}
 
     if (screenFlash > 0) {
       ctx.fillStyle = `rgba(224,242,254,${screenFlash * 0.55})`;
@@ -3606,7 +3610,7 @@
   function downloadSaveFile() {
     try {
       saveGame(true);
-      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.1", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "MapleClassicIdle", version: "0.7.2", savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3881,6 +3885,7 @@
     resetBattle();
     canvas = $("gameCanvas");
     ctx = canvas.getContext("2d");
+    damageCanvas=$("damageCanvas");damageCtx=damageCanvas?.getContext("2d")||null;
     canvasWrap = $("canvasWrap");
 
     syncShellHeight();
